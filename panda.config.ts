@@ -1,0 +1,377 @@
+import { defineConfig } from '@pandacss/dev';
+import presetBase from '@pandacss/preset-base';
+import type { Hue } from './src/common/styles/palette';
+import { hues, palette } from './src/common/styles/palette';
+
+type Value = Record<string, string> | string;
+
+interface Token {
+  value: Value;
+}
+
+interface TokenTree {
+  [key: string]: Token | TokenTree;
+}
+
+const ink = '#18181b';
+const white = '#ffffff';
+
+const neutral = {
+  dark: [
+    '#0c0c0e',
+    '#151518',
+    '#18181b',
+    '#1b1b1f',
+    '#f4f4f51c',
+    '#f4f4f52b',
+    '#4a4a52',
+    '#b1b1ba',
+    '#f4f4f5',
+  ],
+  light: [
+    '#fcfcfc',
+    white,
+    '#f8f8f9',
+    '#f2f2f4',
+    '#18181b17',
+    '#18181b24',
+    '#a8a8b0',
+    '#5f5f68',
+    ink,
+  ],
+};
+
+const activity = {
+  dark: ['#1c1c20', '#2e2e34', '#4a4a52', '#7a7a84', '#b4b4bc'],
+  light: ['#ececef', '#d4d4d9', '#a8a8b0', '#71717a', '#3f3f46'],
+};
+
+function themed(light: string, dark: string): Token {
+  return { value: { _dark: dark, base: light } };
+}
+
+function oklch(lightness: number, chroma: number, angle: number) {
+  return `oklch(${lightness} ${chroma} ${angle})`;
+}
+
+function translucent(lightness: number, chroma: number, angle: number, alpha: number) {
+  return `oklch(${lightness} ${chroma} ${angle} / ${alpha}%)`;
+}
+
+function mixWithInk(color: string, percent: number) {
+  return `color-mix(in oklab, ${color} ${percent}%, {colors.neutral.9})`;
+}
+
+function capitalize(word: string) {
+  return `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+}
+
+function scale(values: { dark: string[]; light: string[] }) {
+  const tree: TokenTree = {};
+  for (const [index, light] of values.light.entries()) {
+    tree[String(index + 1)] = themed(light, values.dark[index] ?? light);
+  }
+  return tree;
+}
+
+function perHue(make: (hue: Hue) => Token | TokenTree) {
+  const tree: TokenTree = {};
+  for (const hue of hues) {
+    tree[hue] = make(hue);
+  }
+  return tree;
+}
+
+function byScheme(pick: (hue: Hue) => string): Token {
+  const value: Record<string, string> = { base: pick('green') };
+  for (const hue of hues) {
+    value[`_scheme${capitalize(hue)}`] = pick(hue);
+  }
+  return { value };
+}
+
+function hueSteps(hue: Hue): TokenTree {
+  const { angle, dark, light, solid } = palette[hue];
+  return {
+    4: themed(oklch(0.965, 0.024, angle), oklch(0.27, 0.06, angle)),
+    5: themed(
+      translucent(light.lightness, light.chroma, angle, 22),
+      translucent(dark.lightness, dark.chroma, angle, 26),
+    ),
+    7: { value: oklch(solid.lightness, solid.chroma, angle) },
+    8: themed(
+      oklch(light.lightness, light.chroma, angle),
+      oklch(dark.lightness, dark.chroma, angle),
+    ),
+  };
+}
+
+const schemeConditions: Record<string, string> = {};
+for (const hue of hues) {
+  schemeConditions[`scheme${capitalize(hue)}`] = `[data-scheme=${hue}] &`;
+}
+
+export default defineConfig({
+  conditions: {
+    extend: {
+      dark: '.dark &',
+      hover: { '@media (hover: hover)': { '&:is(:hover, [data-hover])': '@slot' } },
+      ...schemeConditions,
+    },
+  },
+  globalCss: {
+    '::selection': { bg: 'border.scheme', color: 'text.neutral.strong' },
+    ':focus-visible': { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: '2px' },
+    '*, ::before, ::after': { cornerShape: 'squircle' },
+    a: { color: 'inherit', textDecoration: 'none' },
+    body: {
+      bg: 'bg.base',
+      color: 'text.neutral.strong',
+      fontFamily: 'sans',
+      fontFeatureSettings: "'ss01', 'cv11'",
+      letterSpacing: 'body',
+      WebkitFontSmoothing: 'antialiased',
+    },
+  },
+  include: ['./src/**/*.{ts,tsx}'],
+  jsxFramework: 'react',
+  outdir: 'styled-system',
+  presets: [presetBase],
+  strictPropertyValues: true,
+  strictTokens: true,
+  theme: {
+    semanticTokens: {
+      colors: {
+        activity: scale(activity),
+        bg: {
+          backdrop: themed('#18181b38', '#000000a6'),
+          base: { value: '{colors.neutral.1}' },
+          block: { value: '{colors.neutral.3}' },
+          danger: {
+            soft: { value: '{colors.bg.red.soft}' },
+            solid: { value: '{colors.bg.red.solid}' },
+          },
+          neutral: {
+            soft: { value: '{colors.neutral.4}' },
+            solid: { value: '{colors.neutral.9}' },
+          },
+          scheme: {
+            soft: byScheme((hue) => `{colors.bg.${hue}.soft}`),
+            solid: byScheme((hue) => `{colors.bg.${hue}.solid}`),
+          },
+          surface: { value: '{colors.neutral.2}' },
+          ...perHue((hue) => ({
+            soft: { value: `{colors.${hue}.4}` },
+            solid: { value: `{colors.${hue}.7}` },
+          })),
+        },
+        border: {
+          danger: { value: '{colors.border.red}' },
+          neutral: {
+            DEFAULT: { value: '{colors.neutral.5}' },
+            strong: { value: '{colors.neutral.6}' },
+          },
+          scheme: byScheme((hue) => `{colors.border.${hue}}`),
+          ...perHue((hue) => ({ value: `{colors.${hue}.5}` })),
+        },
+        neutral: scale(neutral),
+        text: {
+          code: {
+            function: themed(mixWithInk('{colors.text.blue}', 82), '{colors.text.blue}'),
+            keyword: themed(mixWithInk('{colors.text.violet}', 82), '{colors.text.violet}'),
+            number: themed(mixWithInk('{colors.text.orange}', 82), '{colors.text.orange}'),
+            string: themed(mixWithInk('{colors.text.green}', 82), '{colors.text.green}'),
+            type: themed(mixWithInk('{colors.text.teal}', 82), '{colors.text.teal}'),
+          },
+          danger: { value: '{colors.text.red}' },
+          neutral: {
+            DEFAULT: { value: '{colors.neutral.8}' },
+            strong: { value: '{colors.neutral.9}' },
+          },
+          on: {
+            danger: {
+              soft: { value: '{colors.text.on.red.soft}' },
+              solid: { value: '{colors.text.on.red.solid}' },
+            },
+            neutral: {
+              soft: { value: '{colors.neutral.9}' },
+              solid: { value: '{colors.neutral.1}' },
+            },
+            scheme: {
+              soft: byScheme((hue) => `{colors.text.on.${hue}.soft}`),
+              solid: byScheme((hue) => `{colors.text.on.${hue}.solid}`),
+            },
+            ...perHue((hue) => ({
+              soft: themed(mixWithInk(`{colors.${hue}.8}`, 88), `{colors.${hue}.8}`),
+              solid: { value: palette[hue].onSolid === 'white' ? white : ink },
+            })),
+          },
+          scheme: byScheme((hue) => `{colors.text.${hue}}`),
+          ...perHue((hue) => ({ value: `{colors.${hue}.8}` })),
+        },
+        ...perHue(hueSteps),
+      },
+      shadows: {
+        hairline: themed(
+          'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 9%, transparent)',
+          'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 11%, transparent)',
+        ),
+        lift: themed(
+          '0 1px 2px #18181b0f, 0 12px 28px -8px #18181b29',
+          '0 1px 2px #00000066, 0 14px 32px -10px #000000b3',
+        ),
+        rest: themed('0 1px 2px #18181b14', '0 0 0 0 #0000'),
+      },
+    },
+    textStyles: {
+      body: {
+        b1: { value: { color: 'text.neutral', fontSize: 'b1', lineHeight: 'relaxed' } },
+        b2: { value: { color: 'text.neutral', fontSize: 'b2', lineHeight: 'relaxed' } },
+        b3: { value: { color: 'text.neutral', fontSize: 'b3', lineHeight: 'body' } },
+      },
+      caption: {
+        c1: {
+          value: {
+            color: 'text.neutral',
+            fontSize: 'c1',
+            fontWeight: 'medium',
+            letterSpacing: 'none',
+            lineHeight: 'tight',
+          },
+        },
+        c2: {
+          value: {
+            color: 'text.neutral',
+            fontSize: 'c2',
+            fontWeight: 'medium',
+            letterSpacing: 'none',
+            lineHeight: 'tight',
+          },
+        },
+      },
+      code: {
+        c1: {
+          value: {
+            color: 'text.neutral',
+            fontFamily: 'mono',
+            fontSize: 'c1',
+            letterSpacing: 'none',
+            lineHeight: 'snug',
+          },
+        },
+      },
+      headline: {
+        h1: {
+          value: { fontSize: 'h1', fontWeight: 'bold', letterSpacing: 'h1', lineHeight: 'h1' },
+        },
+        h2: {
+          value: { fontSize: 'h2', fontWeight: 'bold', letterSpacing: 'h2', lineHeight: 'h2' },
+        },
+        h3: {
+          value: { fontSize: 'h3', fontWeight: 'bold', letterSpacing: 'h3', lineHeight: 'h3' },
+        },
+        h4: {
+          value: { fontSize: 'h4', fontWeight: 'bold', letterSpacing: 'h4', lineHeight: 'h4' },
+        },
+        h5: {
+          value: { fontSize: 'h5', fontWeight: 'heading', letterSpacing: 'h5', lineHeight: 'h4' },
+        },
+        h6: {
+          value: { fontSize: 'h6', fontWeight: 'heading', letterSpacing: 'h6', lineHeight: 'h3' },
+        },
+      },
+    },
+    tokens: {
+      durations: {
+        fast: { value: '150ms' },
+        normal: { value: '250ms' },
+        press: { value: '90ms' },
+        slow: { value: '440ms' },
+      },
+      easings: {
+        out: { value: 'cubic-bezier(.2, 0, 0, 1)' },
+        spring: { value: 'cubic-bezier(.34, 1.56, .64, 1)' },
+      },
+      fonts: {
+        mono: { value: "'Geist Mono Variable', ui-monospace, monospace" },
+        sans: { value: "'Pretendard GOV Variable', system-ui, sans-serif" },
+      },
+      fontSizes: {
+        b1: { value: '16px' },
+        b2: { value: '14px' },
+        b3: { value: '13px' },
+        c1: { value: '12px' },
+        c2: { value: '11px' },
+        h1: { value: '40px' },
+        h2: { value: '28px' },
+        h3: { value: '22px' },
+        h4: { value: '18px' },
+        h5: { value: '16px' },
+        h6: { value: '15px' },
+        prose: {
+          h1: { value: '28px' },
+          h2: { value: '24px' },
+          h3: { value: '20px' },
+          h4: { value: '18px' },
+        },
+      },
+      fontWeights: {
+        bold: { value: '700' },
+        heading: { value: '650' },
+        medium: { value: '500' },
+        regular: { value: '400' },
+      },
+      letterSpacings: {
+        body: { value: '-0.006em' },
+        h1: { value: '-0.03em' },
+        h2: { value: '-0.025em' },
+        h3: { value: '-0.02em' },
+        h4: { value: '-0.018em' },
+        h5: { value: '-0.015em' },
+        h6: { value: '-0.01em' },
+        none: { value: '0' },
+      },
+      lineHeights: {
+        body: { value: '1.65' },
+        h1: { value: '1.12' },
+        h2: { value: '1.2' },
+        h3: { value: '1.3' },
+        h4: { value: '1.4' },
+        prose: { value: '28px' },
+        relaxed: { value: '1.8' },
+        snug: { value: '1.4' },
+        tight: { value: '1.2' },
+      },
+      opacity: {
+        disabled: { value: '0.45' },
+        hover: { value: '0.06' },
+        press: { value: '0.1' },
+        solidHover: { value: '0.12' },
+        solidPress: { value: '0.2' },
+      },
+      radii: {
+        container: { value: '16px' },
+        full: { value: '999px' },
+        indicator: { value: '4px' },
+        standard: { value: '12px' },
+      },
+      sizes: {
+        control: {
+          DEFAULT: { value: '32px' },
+          tiny: { value: '26px' },
+          touch: { value: '44px' },
+        },
+        icon: { DEFAULT: { value: '16px' }, tiny: { value: '14px' } },
+        page: { value: '600px' },
+      },
+      spacing: {
+        lg: { value: '24px' },
+        md: { value: '16px' },
+        sm: { value: '8px' },
+        xl: { value: '32px' },
+        xs: { value: '4px' },
+        xxl: { value: '48px' },
+      },
+    },
+  },
+});

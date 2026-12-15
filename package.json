@@ -7,20 +7,26 @@
     "check": "vp check",
     "deploy": "cf deploy",
     "dev": "vp dev --port 4321",
-    "gen": "tsr generate && cf workers types",
+    "gen": "tsr generate && cf workers types && panda codegen --silent",
     "postinstall": "bun run gen",
     "preview": "vp preview",
     "test": "vp test"
   },
   "dependencies": {
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
+    "pretendard-gov": "1.3.9",
     "react": "^19.2",
     "react-dom": "^19.2"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.3.0",
     "@cloudflare/vite-plugin": "^2.0.0",
+    "@pandacss/dev": "2.7.0",
+    "@pandacss/eslint-plugin": "2.7.0",
+    "@pandacss/preset-base": "2.7.0",
+    "@pandacss/vite": "2.7.0",
     "@tanstack/router-cli": "^1.168.2",
     "@types/node": "^24",
     "@types/react": "^19.2",

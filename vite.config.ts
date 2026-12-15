@@ -1,5 +1,6 @@
 import cloudflareLint from '@cloudflare/oxlint-config/vite-plus';
 import { cloudflare } from '@cloudflare/vite-plugin';
+import { pandacss } from '@pandacss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { defineConfig, lazyPlugins } from 'vite-plus';
@@ -24,7 +25,7 @@ const sorting = {
 
 export default defineConfig({
   fmt: {
-    ignorePatterns: ['bun.lock', 'src/routeTree.gen.ts'],
+    ignorePatterns: ['bun.lock', 'src/routeTree.gen.ts', 'styled-system/**'],
     printWidth: 100,
     singleQuote: true,
     sortImports: { newlinesBetween: false },
@@ -33,8 +34,16 @@ export default defineConfig({
   lint: {
     env: cloudflareLint.env,
     extends: [cloudflareLint, sorting],
-    ignorePatterns: [...cloudflareLint.ignorePatterns, 'dist/**', 'src/routeTree.gen.ts'],
-    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+    ignorePatterns: [
+      ...cloudflareLint.ignorePatterns,
+      'dist/**',
+      'src/routeTree.gen.ts',
+      'styled-system/**',
+    ],
+    jsPlugins: [
+      { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
+      { name: '@pandacss', specifier: '@pandacss/eslint-plugin/oxlint' },
+    ],
     overrides: [
       {
         files: ['**/*.tsx'],
@@ -51,12 +60,27 @@ export default defineConfig({
       },
     ],
     rules: {
+      '@pandacss/extraction-diagnostics': 'error',
+      '@pandacss/file-not-included': 'error',
+      '@pandacss/no-debug': 'error',
+      '@pandacss/no-deprecated': 'error',
+      '@pandacss/no-dynamic-styling': 'error',
+      '@pandacss/no-important': 'error',
+      '@pandacss/no-invalid-nesting': 'error',
+      '@pandacss/no-invalid-token-paths': 'error',
+      '@pandacss/no-physical-properties': 'error',
+      '@pandacss/no-primitive-token': 'error',
+      '@pandacss/no-shorthand-longhand-mix': 'error',
+      '@pandacss/no-unsafe-token-fn-usage': 'error',
+      '@pandacss/prefer-text-style': 'error',
+      '@pandacss/prefer-token': 'error',
       '@typescript-eslint/array-type': ['error', { default: 'array' }],
       'import/no-default-export': 'error',
       'vite-plus/prefer-vite-plus-imports': 'error',
     },
   },
   plugins: lazyPlugins(() => [
+    pandacss({ transform: true }),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tanstackStart(),
     viteReact(),
