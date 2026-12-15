@@ -1,5 +1,6 @@
 import cloudflareLint from '@cloudflare/oxlint-config/vite-plus';
 import { cloudflare } from '@cloudflare/vite-plugin';
+import { pandacss } from '@pandacss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { defineConfig, lazyPlugins } from 'vite-plus';
@@ -24,7 +25,7 @@ const sorting = {
 
 export default defineConfig({
   fmt: {
-    ignorePatterns: ['bun.lock', 'src/routeTree.gen.ts'],
+    ignorePatterns: ['bun.lock', 'src/routeTree.gen.ts', 'styled-system/**'],
     printWidth: 100,
     singleQuote: true,
     sortImports: { newlinesBetween: false },
@@ -33,7 +34,12 @@ export default defineConfig({
   lint: {
     env: cloudflareLint.env,
     extends: [cloudflareLint, sorting],
-    ignorePatterns: [...cloudflareLint.ignorePatterns, 'dist/**', 'src/routeTree.gen.ts'],
+    ignorePatterns: [
+      ...cloudflareLint.ignorePatterns,
+      'dist/**',
+      'src/routeTree.gen.ts',
+      'styled-system/**',
+    ],
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     overrides: [
       {
@@ -57,6 +63,7 @@ export default defineConfig({
     },
   },
   plugins: lazyPlugins(() => [
+    pandacss({ transform: true }),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tanstackStart(),
     viteReact(),
