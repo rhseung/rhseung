@@ -1,1 +1,4 @@
 @layer reset, base, tokens, recipes, utilities;
+
+@import 'pretendard-gov/dist/web/variable/pretendardvariable-gov-dynamic-subset.css';
+@import '@fontsource-variable/geist-mono/wght.css';
