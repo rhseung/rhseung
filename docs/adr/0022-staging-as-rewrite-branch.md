@@ -20,5 +20,7 @@
 ## 결과
 
 - 만드는 중인 새 사이트를 `stg.rhseung.me` 에서 Access 뒤에 띄워 볼 수 있다.
-- staging 의 Workers Builds trigger 는 Astro 빌드 명령을 돌린다. 새 앱이 빌드될 때까지 멈추고, 새 빌드
-  명령과 설정으로 바꾼다. Cloudflare 계정 설정이므로 바꿀 때 사용자에게 확인한다.
+- staging 의 Workers Builds 설정을 새 앱용으로 바꿨다 (2026-12-16). build 는
+  `bun install --frozen-lockfile && bun run build --mode staging`, deploy 는
+  `bunx cf deploy --prebuilt --mode staging` 이다. `cloudflare.config.ts` 가 mode 가 `staging` 일 때 worker
+  이름을 `rhseung-staging` 으로 바꾼다. production 의 `main` trigger 는 그대로다.

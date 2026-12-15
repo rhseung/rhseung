@@ -1,6 +1,6 @@
 # 0023. 저장소 도구: Bun, cloudflare/oxlint-config, Vite+ hook
 
-- 상태: lint 규칙과 패키지 매니저는 확정, 나머지는 제안
+- 상태: lint, 패키지 매니저, hook, CI, GitHub 설정은 확정. Renovate 는 제안
 - 날짜: 2026-12-16
 
 ## 맥락
@@ -34,25 +34,29 @@
 
 - Oxfmt. import 정렬과 `package.json` 정렬을 켠다.
 
-**git hook (제안)**
+**git hook**
 
-- Vite+ hook 을 쓴다. pre-commit 은 `vp staged` 로 staged 파일만 `vp check --fix`, pre-push 는 테스트.
+- Vite+ hook 을 쓴다. pre-commit 은 `vp staged` 로 staged 파일만 `vp check --fix` 한다. pre-push 는 테스트가 생기면 넣는다.
 - 커밋 제목 형식(`type: title`)은 hook 의 정규식 한 줄로 검사한다. commitlint 는 넣지 않는다.
 - `vp config` 는 공유 `.git/config` 의 `core.hooksPath` 를 바꾼다. 옛 checkout 이 husky 를 쓰는 동안은
-  worktree 에서 돌리지 않는다.
+  worktree 에서 돌리지 않는다. 지금은 재작성 worktree 에만
+  `git config --worktree core.hooksPath .vite-hooks/_` 로 건다. `vp hooks enable` 은 공유 값까지 덮어쓰므로
+  돌렸다면 공유 값을 `.husky/_` 로 되돌린다.
 
-**CI (제안)**
+**CI**
 
-- workflow 하나: install -> `vp check` -> 단위, story 테스트 -> build -> e2e. action 은 SHA 로 고정하고
-  `persist-credentials: false`.
+- workflow 하나, job 이름은 `ci` (main 의 옛 CI 와 같은 필수 check 이름). install -> `vp check` -> build.
+  테스트와 e2e 는 생기면 넣는다. action 은 SHA 로 고정하고 `persist-credentials: false`.
 - 배포는 Cloudflare Workers Builds 가 한다. GitHub 에 Cloudflare token 을 두지 않는다 (0001).
 
-**GitHub (제안)**
+**GitHub**
 
-- squash merge 만, 병합 뒤 브랜치 자동 삭제, auto-merge 허용.
-- 룰셋: `main`, `staging` 에 PR 필수, CI 통과 필수, force push 와 삭제 금지. 승인 수는 0.
+- 기능 PR 은 squash merge 한다. 제목은 PR 제목을 쓴다. merge commit 은 전환 PR(`staging` -> `main`) 하나를
+  위해 남긴다. 재작성 이력을 한 커밋으로 뭉개지 않기 위해서다. rebase merge 는 끈다.
+- 병합 뒤 브랜치 자동 삭제, auto-merge 허용.
+- 룰셋 `main and staging`: PR 필수(승인 0), 필수 check `ci`, force push 와 삭제 금지. 우회 권한은 없다.
 - 코드 리뷰는 `rhseung/claude-review-plugin` 을 그대로 쓰되 필수 check 로 두지 않는다.
-- 의존성 갱신은 Renovate. 묶어서 받고 배포 뒤 며칠 지난 버전만 받는다.
+- (제안) 의존성 갱신은 Renovate. 묶어서 받고 배포 뒤 며칠 지난 버전만 받는다.
 
 ## 확인할 것
 
