@@ -6,5 +6,7 @@ export default defineConfig(({ mode }) => ({
     compatibilityFlags: ['nodejs_compat'],
     entrypoint: '@tanstack/react-start/server-entry',
     name: mode === 'staging' ? 'rhseung-staging' : 'rhseung',
+    previewUrls: false,
+    workersDev: false,
   },
 }));
