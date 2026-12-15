@@ -40,7 +40,10 @@ export default defineConfig({
       'src/routeTree.gen.ts',
       'styled-system/**',
     ],
-    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+    jsPlugins: [
+      { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
+      { name: '@pandacss', specifier: '@pandacss/eslint-plugin/oxlint' },
+    ],
     overrides: [
       {
         files: ['**/*.tsx'],
@@ -57,6 +60,20 @@ export default defineConfig({
       },
     ],
     rules: {
+      '@pandacss/extraction-diagnostics': 'error',
+      '@pandacss/file-not-included': 'error',
+      '@pandacss/no-debug': 'error',
+      '@pandacss/no-deprecated': 'error',
+      '@pandacss/no-dynamic-styling': 'error',
+      '@pandacss/no-important': 'error',
+      '@pandacss/no-invalid-nesting': 'error',
+      '@pandacss/no-invalid-token-paths': 'error',
+      '@pandacss/no-physical-properties': 'error',
+      '@pandacss/no-primitive-token': 'error',
+      '@pandacss/no-shorthand-longhand-mix': 'error',
+      '@pandacss/no-unsafe-token-fn-usage': 'error',
+      '@pandacss/prefer-text-style': 'error',
+      '@pandacss/prefer-token': 'error',
       '@typescript-eslint/array-type': ['error', { default: 'array' }],
       'import/no-default-export': 'error',
       'vite-plus/prefer-vite-plus-imports': 'error',
