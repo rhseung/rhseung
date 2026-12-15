@@ -1,7 +1,7 @@
 import { defineConfig } from '@pandacss/dev';
 import presetBase from '@pandacss/preset-base';
-import type { Hue } from './src/common/styles/palette';
-import { hues, palette } from './src/common/styles/palette';
+import type { Hue } from './src/shared/styles/palette';
+import { hues, palette } from './src/shared/styles/palette';
 
 type Value = Record<string, string> | string;
 
