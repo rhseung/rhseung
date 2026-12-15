@@ -1,0 +1,45 @@
+{
+  "name": "rhseung",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vp build",
+    "check": "vp check",
+    "deploy": "cf deploy",
+    "dev": "vp dev --port 4321",
+    "gen": "tsr generate && cf workers types",
+    "postinstall": "bun run gen",
+    "preview": "vp preview",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-start": "^1.170.1",
+    "react": "^19.2",
+    "react-dom": "^19.2"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.3.0",
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "@tanstack/router-cli": "^1.168.2",
+    "@types/node": "^24",
+    "@types/react": "^19.2",
+    "@types/react-dom": "^19.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.1.0",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "typescript": "^7.0.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.2000",
+    "vite-plus": "1.10.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.2000"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": "1.4.5",
+      "onFail": "download"
+    }
+  }
+}
