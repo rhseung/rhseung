@@ -1,4 +1,0 @@
-@layer reset, base, katex, tokens, recipes, utilities;
-
-@import 'katex/dist/katex.min.css' layer(katex);
-@import './fonts.css';
