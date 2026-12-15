@@ -1,7 +1,6 @@
 # 재작성 결정 기록 (ADR)
 
-rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. **지금 Astro 사이트에는 아직 적용되지
-않았다.** 지금 코드의 규칙은 `AGENTS.md`, 지금 배포는 `docs/deploy.md` 가 맞다.
+rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. 재작성은 `staging` 브랜치에서 한다 (0022).
 
 **0001 이 다른 모든 결정보다 앞선다.** 어떤 결정이 과금 가능성을 만들면 그 결정을 바꾼다.
 
@@ -25,8 +24,8 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. **지�
 | [0003](0003-single-domain.md)               | 도메인은 하나만 쓴다              | 확정                   |
 | [0004](0004-content-and-admin.md)           | 콘텐츠는 D1, admin 은 같은 앱     | 제안                   |
 | [0005](0005-admin-editor.md)                | admin 에디터는 Markdown 원문 편집 | 확정                   |
-| [0006](0006-previews-instead-of-staging.md) | staging 대신 Worker Previews      | 제안                   |
-| [0007](0007-toolchain.md)                   | Vite+, Oxlint, TypeScript 7       | TS 7 확정, 나머지 제안 |
+| [0006](0006-previews-instead-of-staging.md) | staging 대신 Worker Previews      | 제안, 시점은 0022      |
+| [0007](0007-toolchain.md)                   | Vite+, Oxlint, TypeScript 7       | TS 7 확정, lint 는 0023 |
 | [0008](0008-i18n-paraglide.md)              | i18n 은 Paraglide JS 2            | 확정                   |
 | [0009](0009-dates-temporal.md)              | 날짜는 Temporal                   | 확정                   |
 | [0010](0010-icons-keyline-via-iconify.md)   | 아이콘은 Keyline, Iconify 로      | 확정                   |
@@ -41,6 +40,11 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. **지�
 | [0019](0019-site-content-scope.md)          | 사이트는 소개와 기록              | 확정                   |
 | [0020](0020-folder-structure.md)            | 폴더는 FSD 2.1 을 줄여서          | 확정                   |
 | [0021](0021-show-research-and-posts.md)     | 연구와 글도 공개한다              | 확정                   |
+| [0022](0022-staging-as-rewrite-branch.md)   | 재작성 동안 staging 이 통합 브랜치 | 확정                   |
+| [0023](0023-repository-tooling.md)          | Bun, cloudflare/oxlint-config     | lint 확정, 나머지 제안 |
+| [0024](0024-squircle-corners.md)            | 모든 모서리는 squircle            | 확정                   |
+| [0025](0025-profile-readme.md)              | 프로필 README 는 사이트 컴포넌트로 | 확정                   |
+| [0026](0026-no-note-graph.md)               | 노트 그래프는 넣지 않는다         | 확정                   |
 
 ## 형식
 
