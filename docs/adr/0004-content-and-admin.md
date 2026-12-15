@@ -1,0 +1,52 @@
+# 0004. 콘텐츠는 D1, admin 은 같은 앱
+
+- 상태: 제안. DB 코드의 위치는 0020 을 따른다
+- 날짜: 2026-11-28
+
+## 맥락
+
+지금 콘텐츠는 저장소 안의 MDX 와 TS 파일이다. 2026-09-30 부터 CMS 로 옮길 계획이었다. 사용자는
+Obsidian 을 쓰지 않고, CMS 를 별도 앱이 아니라 같은 앱의 admin 으로 생각한다.
+
+## 결정
+
+**저장과 접근**
+
+- 데이터는 **D1** 에 둔다. ORM 은 **Drizzle v1** 이다. 아직 RC 라 정확한 버전으로 고정한다.
+- schema 하나에서 TS 타입, zod schema, SQL migration 이 나온다. 같은 migration 을 production D1 과
+  Preview D1 에 적용한다.
+- D1 에는 일반 transaction 이 없어서, 같이 성공해야 하는 쓰기는 `db.batch([...])` 로 묶는다.
+- DB 접근은 feature 의 `server/` 폴더에서만 한다.
+
+**admin**
+
+- `/admin` 은 경로 기반 self-hosted Access 앱이 막는다. worker 는 `Cf-Access-Jwt-Assertion` 을
+  검증한다.
+- 쓰기 API 는 `/admin/api/*` 아래에만 둔다. 공개 server function 은 읽기만 한다.
+- 글은 revision 을 남긴다. 노트 사이 링크는 `[[slug]]` 로 쓴다.
+
+**발행**
+
+- 상태는 `draft`, `wip`, `published` 세 가지다. 지금의 빌드 타임 WIP gate 를 데이터 상태로 바꾼다.
+- `published` 로 바꾸면 Workers Builds deploy hook 을 불러 다시 빌드한다.
+- 빌드는 첫 단계에서 production D1 을 SQLite 파일로 내보내고, Drizzle 의 `bun:sqlite` driver 로
+  읽는다. Worker 는 같은 schema 와 query 를 D1 binding 으로 쓴다. query 코드를 admin 과 빌드가
+  나눠 쓴다.
+
+**미디어**
+
+- 원본은 KV 에 둔다 (0001). 빌드가 가져가 sharp 로 변환해 정적 자산으로 낸다.
+
+## 결과
+
+- `docs/deploy.md` 의 "쓰지 않기로 한 제품" 표에서 D1 을 뺀 이유는 이 결정으로 더 이상 맞지 않는다.
+  재작성 때 그 표를 다시 쓴다.
+- 공개 페이지 요청은 DB 를 읽지 않는다. DB 를 읽는 것은 admin 요청과 빌드뿐이다.
+- 빌드 때 내보내기는 D1 읽기 한도(하루 500만 행)를 쓰지만 이 규모에서는 닿지 않는다.
+
+뺀 대안: Payload, Obsidian, 저장소의 MDX 유지, 별도 백엔드 앱.
+
+## 확인할 것
+
+- 정식 Drizzle 1.0 이 나왔는지. v1 에서 zod 연동이 본체에 들어왔는지.
+- D1 을 SQLite 파일로 내보내는 cf 명령과 Workers Builds 안에서의 인증.
