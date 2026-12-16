@@ -12,7 +12,6 @@ export const contentTables = [
 ] as const;
 export const projectProgress = ['in-progress', 'done'] as const;
 export const positionKinds = ['experience', 'education'] as const;
-export const researchKinds = ['paper', 'project'] as const;
 
 export interface ContentLink {
   kind: string;
@@ -105,7 +104,6 @@ export const awards = snakeCase.table('awards', {
 
 export const research = snakeCase.table('research', {
   end: yearMonth(),
-  kind: text({ enum: researchKinds }).notNull(),
   links: json<ContentLink[]>().notNull().default([]),
   slug: text().primaryKey(),
   start: yearMonth().notNull(),
