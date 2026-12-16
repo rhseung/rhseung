@@ -121,7 +121,12 @@ export default defineConfig({
   },
   globalCss: {
     '::selection': { bg: 'border.scheme', color: 'text.neutral.strong' },
+    // 스크롤바가 있는 페이지와 없는 페이지에서 가운데 정렬이 밀리지 않게 자리를 늘 비워 둔다.
+    // 한국어는 어절 단위로만 줄을 바꾸고, 한 단어가 줄보다 길 때만 그 안에서 끊는다.
+    html: { overflowWrap: 'break-word', scrollbarGutter: 'stable', wordBreak: 'keep-all' },
+    // Paper Mono 의 x-height(0.509)를 Pretendard GOV(0.530)에 맞춘다. 수식은 자기 글꼴 비율을 써야 해서 뺀다.
     ':focus-visible': { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: '2px' },
+    '*': { fontSizeAdjust: 'ex-height 0.53' },
     '*, ::before, ::after': { cornerShape: 'squircle' },
     a: { color: 'inherit', textDecoration: 'none' },
     body: {
@@ -132,6 +137,7 @@ export default defineConfig({
       letterSpacing: 'body',
       WebkitFontSmoothing: 'antialiased',
     },
+    'math, math *': { fontSizeAdjust: 'none' },
   },
   include: ['./src/**/*.{ts,tsx}'],
   jsxFramework: 'react',
@@ -293,7 +299,7 @@ export default defineConfig({
         spring: { value: 'cubic-bezier(.34, 1.56, .64, 1)' },
       },
       fonts: {
-        mono: { value: "'Geist Mono Variable', ui-monospace, monospace" },
+        mono: { value: "'Paper Mono Variable', ui-monospace, monospace" },
         sans: { value: "'Pretendard GOV Variable', system-ui, sans-serif" },
       },
       fontSizes: {

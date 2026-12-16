@@ -23,6 +23,20 @@ const sorting = {
   },
 } satisfies OxlintConfig;
 
+// 글꼴 패키지는 font-display: swap 이다. 한국어 글꼴이 글자 범위별 조각으로 나뉘어 있어, swap 이면 새로고침 때 조각이 올 때마다
+// 글자가 대체 글꼴에서 바뀌며 줄이 다시 맞춰진다. 기다렸다가 한 번에 그리도록 block 으로 바꾼다.
+// CSS 안의 @import 는 플러그인 transform 을 거치지 않으므로 글꼴 CSS 는 __root 에서 ?url 로 따로 불러야 한다.
+const fontDisplayBlock = {
+  enforce: 'pre' as const,
+  name: 'font-display-block',
+  transform(code: string, id: string) {
+    if (!/pretendard-gov|paper-mono/.test(id) || !id.includes('.css')) {
+      return null;
+    }
+    return code.replaceAll(/font-display:\s*swap/g, 'font-display: block');
+  },
+};
+
 export default defineConfig({
   fmt: {
     ignorePatterns: ['bun.lock', 'src/routeTree.gen.ts', 'styled-system/**'],
@@ -80,6 +94,7 @@ export default defineConfig({
     },
   },
   plugins: lazyPlugins(() => [
+    fontDisplayBlock,
     pandacss({ transform: true }),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tanstackStart(),
