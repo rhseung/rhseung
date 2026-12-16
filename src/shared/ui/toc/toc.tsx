@@ -60,7 +60,6 @@ const styles = {
     flexDirection: 'column',
     textStyle: 'block.toc',
   }),
-  sideLabel: css({ marginBlockEnd: 'control.gap', textStyle: 'caption.c1' }),
   stick: css({
     display: 'flex',
     flexDirection: 'column',
@@ -120,7 +119,6 @@ export function SideToc({ active, entries }: { active: string; entries: Heading[
 
   return (
     <div className={styles.stick} ref={box}>
-      <span className={styles.sideLabel}>{m.toc_title()}</span>
       <Links active={active} className={styles.side} entries={entries} />
     </div>
   );
