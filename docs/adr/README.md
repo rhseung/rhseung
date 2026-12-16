@@ -47,6 +47,7 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. 재작�
 | [0026](0026-no-note-graph.md)                 | 노트 그래프는 넣지 않는다            | 확정                    |
 | [0027](0027-paper-mono-and-blocking-fonts.md) | 고정폭은 Paper Mono, 글꼴은 block    | 확정                    |
 | [0028](0028-section-scheme.md)                | 영역 색은 data-scheme, 기본은 무채색 | 확정                    |
+| [0029](0029-folder-registries.md)             | 레지스트리는 폴더로, 타입은 생성     | 확정                    |
 
 ## 형식
 

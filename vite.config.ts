@@ -6,6 +6,7 @@ import viteReact from '@vitejs/plugin-react';
 import Icons from 'unplugin-icons/vite';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
+import { registries } from './scripts/registries';
 
 const sorting = {
   jsPlugins: [
@@ -40,7 +41,12 @@ const fontDisplayBlock = {
 
 export default defineConfig({
   fmt: {
-    ignorePatterns: ['bun.lock', 'src/routeTree.gen.ts', 'styled-system/**'],
+    ignorePatterns: [
+      'bun.lock',
+      'src/routeTree.gen.ts',
+      'src/**/registry.gen.ts',
+      'styled-system/**',
+    ],
     printWidth: 100,
     singleQuote: true,
     sortImports: { newlinesBetween: false },
@@ -53,6 +59,7 @@ export default defineConfig({
       ...cloudflareLint.ignorePatterns,
       'dist/**',
       'src/routeTree.gen.ts',
+      'src/**/registry.gen.ts',
       'styled-system/**',
     ],
     jsPlugins: [
@@ -96,6 +103,7 @@ export default defineConfig({
   },
   plugins: lazyPlugins(() => [
     fontDisplayBlock,
+    registries(),
     pandacss({ transform: true }),
     // vitest 는 Worker 런타임 없이 돈다. Cloudflare 와 Start 플러그인은 dev 서버를 띄우려다 실패한다.
     ...(process.env['VITEST']
