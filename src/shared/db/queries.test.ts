@@ -14,8 +14,18 @@ beforeEach(() => {
   db = openMemory().db;
 });
 
-test('wip projects stay hidden and the rest are listed newest start first', async () => {
+test('wip projects stay hidden and the rest are listed pinned first, then newest start first', async () => {
   await db.insert(projects).values([
+    {
+      category: 'lab',
+      pinned: true,
+      progress: 'done',
+      slug: 'pinned',
+      start: { year: 2020 },
+      summary,
+      title,
+      wip: false,
+    },
     {
       category: 'lab',
       progress: 'done',
@@ -44,7 +54,7 @@ test('wip projects stay hidden and the rest are listed newest start first', asyn
       wip: true,
     },
   ]);
-  expect((await listProjects(db)).map((project) => project.slug)).toEqual(['new', 'old']);
+  expect((await listProjects(db)).map((project) => project.slug)).toEqual(['pinned', 'new', 'old']);
   expect(await getProject(db, 'secret')).toBeUndefined();
 });
 

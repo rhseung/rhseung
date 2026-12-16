@@ -22,6 +22,7 @@ export const projects = snakeCase.table('projects', {
   cover: text(),
   end: yearMonth(),
   links: json<Links>().notNull().default({}),
+  pinned: integer({ mode: 'boolean' }).notNull().default(false),
   progress: text({ enum: projectProgress }).notNull(),
   slug: text().primaryKey(),
   start: yearMonth().notNull(),

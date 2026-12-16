@@ -11,14 +11,22 @@ export function matchesQuery(project: Project, query: string, locale: Locale) {
   );
 }
 
-export function groupByYear(projects: Project[]) {
-  const groups: { items: Project[]; year: number }[] = [];
+export type ProjectGroup =
+  | { items: Project[]; kind: 'pinned' }
+  | { items: Project[]; kind: 'year'; year: number };
+
+export function groupProjects(projects: Project[]) {
+  const pinned = projects.filter((project) => project.pinned);
+  const groups: ProjectGroup[] = pinned.length > 0 ? [{ items: pinned, kind: 'pinned' }] : [];
   for (const project of projects) {
+    if (project.pinned) {
+      continue;
+    }
     const last = groups.at(-1);
-    if (last?.year === project.start.year) {
+    if (last?.kind === 'year' && last.year === project.start.year) {
       last.items.push(project);
     } else {
-      groups.push({ items: [project], year: project.start.year });
+      groups.push({ items: [project], kind: 'year', year: project.start.year });
     }
   }
   return groups;

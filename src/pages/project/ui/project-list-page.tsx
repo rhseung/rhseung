@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { css, cx } from 'styled-system/css';
+import PinIcon from '~icons/keyline-icons/pin';
 import SearchIcon from '~icons/keyline-icons/search';
 import type { Project } from '@/shared/db';
 import { projects } from '@/shared/db';
@@ -9,7 +10,7 @@ import { periodLabel } from '@/shared/lib/period';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { Segmented } from '@/shared/ui/segmented';
 import { TextField } from '@/shared/ui/text-field';
-import { groupByYear, matchesQuery } from '../model/project-list';
+import { groupProjects, matchesQuery } from '../model/project-list';
 import { section } from '../section';
 
 const categories = [
@@ -93,7 +94,11 @@ const styles = {
     justifyContent: 'space-between',
   }),
   year: css({
+    '& > svg': { height: 'icon.tiny', width: 'icon.tiny' },
+    alignItems: 'center',
     color: 'text.neutral',
+    display: 'flex',
+    gap: 'control.gap',
     marginBlockEnd: 'xs',
     paddingInline: 'row',
     textStyle: 'list.year',
@@ -183,9 +188,21 @@ export function ProjectListPage() {
       {visible.length === 0 ? (
         <p className={styles.empty}>{m.project_empty()}</p>
       ) : (
-        groupByYear(visible).map((group) => (
-          <section className={styles.yearGroup} key={group.year}>
-            <h2 className={styles.year}>{group.year}</h2>
+        groupProjects(visible).map((group) => (
+          <section
+            className={styles.yearGroup}
+            key={group.kind === 'pinned' ? 'pinned' : group.year}
+          >
+            <h2 className={styles.year}>
+              {group.kind === 'pinned' ? (
+                <>
+                  <PinIcon aria-hidden />
+                  {m.project_pinned()}
+                </>
+              ) : (
+                group.year
+              )}
+            </h2>
             {group.items.map((project) => (
               <ProjectRow key={project.slug} project={project} />
             ))}

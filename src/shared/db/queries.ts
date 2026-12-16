@@ -3,7 +3,11 @@ import type { Database } from './database';
 import { awards, notes, positions, posts, projects } from './schema';
 
 export function listProjects(db: Database) {
-  return db.select().from(projects).where(eq(projects.wip, false)).orderBy(desc(projects.start));
+  return db
+    .select()
+    .from(projects)
+    .where(eq(projects.wip, false))
+    .orderBy(desc(projects.pinned), desc(projects.start));
 }
 
 export async function getProject(db: Database, slug: string) {
