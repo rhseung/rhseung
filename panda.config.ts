@@ -177,6 +177,7 @@ export default defineConfig({
             soft: { value: '{colors.neutral.4}' },
             solid: { value: '{colors.neutral.9}' },
           },
+          paper: { value: '{colors.paper}' },
           scheme: {
             deep: byScheme((hue) => `{colors.bg.${hue}.deep}`, '{colors.neutral.9}'),
             soft: byScheme((hue) => `{colors.bg.${hue}.soft}`, '{colors.neutral.4}'),
@@ -256,6 +257,7 @@ export default defineConfig({
           'inset 0 0 0 1px {colors.border.neutral}, 0 1px 2px #00000066, 0 14px 32px -10px #000000b3',
         ),
         rest: themed('0 1px 2px #18181b14', '0 0 0 0 #0000'),
+        ring: { value: 'inset 0 0 0 1px {colors.border.neutral}' },
         segment: themed(
           '0 1px 2px #18181b14, inset 0 0 0 1px {colors.border.neutral}',
           '0 0 0 0 #0000',
@@ -289,6 +291,38 @@ export default defineConfig({
             fontWeight: 'medium',
             letterSpacing: 'none',
             lineHeight: 'tight',
+          },
+        },
+      },
+      career: {
+        alias: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'b3',
+            fontWeight: 'regular',
+            letterSpacing: 'none',
+          },
+        },
+        award: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'b2',
+            fontWeight: 'semibold',
+            lineHeight: 'normal',
+          },
+        },
+        initial: {
+          value: { fontFamily: 'sans', fontSize: 'b3', fontWeight: 'semibold', lineHeight: 'none' },
+        },
+        line: { value: { fontFamily: 'sans', fontSize: 'b2', lineHeight: 'body' } },
+        note: { value: { fontFamily: 'sans', fontSize: 'b3', lineHeight: 'normal' } },
+        org: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'h4',
+            fontWeight: 'bold',
+            letterSpacing: 'h5',
+            lineHeight: 'normal',
           },
         },
       },
@@ -486,6 +520,7 @@ export default defineConfig({
     },
     tokens: {
       colors: {
+        paper: { value: white },
         scrim: { dark: { value: '#000000a6' }, light: { value: '#18181b38' } },
       },
       durations: {
@@ -577,6 +612,7 @@ export default defineConfig({
         tile: { md: { value: '8px' }, sm: { value: '6px' } },
       },
       sizes: {
+        avatar: { value: '28px' },
         control: {
           DEFAULT: { value: '32px' },
           tiny: { value: '26px' },
@@ -594,6 +630,7 @@ export default defineConfig({
         menu: { value: '148px' },
         option: { value: '34px' },
         page: { DEFAULT: { value: '760px' }, end: { value: '96px' } },
+        rail: { value: '120px' },
         screen: { value: '100dvh' },
         search: {
           DEFAULT: { value: '620px' },
@@ -605,14 +642,18 @@ export default defineConfig({
         zero: { value: '0' },
       },
       spacing: {
+        career: { job: { value: '28px' }, rail: { value: '14px' } },
         control: {
           gap: { value: '6px' },
           inline: { DEFAULT: { value: '14px' }, tiny: { value: '10px' } },
         },
         dialog: { actions: { value: '12px' }, inset: { value: '22px' } },
+        dot: { value: '7px' },
         focus: { value: '2px' },
         heading: { value: '12px' },
+        inner: { value: '10px' },
         lg: { value: '24px' },
+        list: { value: '18px' },
         md: { value: '16px' },
         none: { value: '0' },
         option: { gap: { value: '10px' } },

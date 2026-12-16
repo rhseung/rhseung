@@ -32,5 +32,11 @@
   "project_categories": "분류",
   "project_search": "프로젝트 검색",
   "project_search_placeholder": "제목, 설명, 기술로 찾기",
-  "project_empty": "조건에 맞는 프로젝트가 없다. 분류를 바꾸거나 검색어를 지워 보자."
+  "project_empty": "조건에 맞는 프로젝트가 없다. 분류를 바꾸거나 검색어를 지워 보자.",
+  "career_experience": "경력",
+  "career_education": "학력",
+  "career_awards": "수상과 참가",
+  "resume": "이력서",
+  "period_current": "현재",
+  "now": "지금"
 }

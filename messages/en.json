@@ -32,5 +32,11 @@
   "project_categories": "Category",
   "project_search": "Search projects",
   "project_search_placeholder": "Find by title, summary or tech",
-  "project_empty": "No projects match. Try another category or clear the search."
+  "project_empty": "No projects match. Try another category or clear the search.",
+  "career_experience": "Experience",
+  "career_education": "Education",
+  "career_awards": "Awards and programs",
+  "resume": "Résumé",
+  "period_current": "Present",
+  "now": "Now"
 }
