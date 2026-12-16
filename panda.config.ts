@@ -116,8 +116,11 @@ export default defineConfig({
   conditions: {
     extend: {
       dark: '.dark &',
+      ending: '&[data-ending-style]',
       hover: { '@media (hover: hover)': { '&:is(:hover, [data-hover])': '@slot' } },
       ...schemeConditions,
+      starting: '&[data-starting-style]',
+      swiping: '&[data-swiping]',
     },
   },
   globalCss: {
@@ -140,6 +143,7 @@ export default defineConfig({
   include: ['./src/**/*.{ts,tsx}'],
   jsxFramework: 'react',
   outdir: 'styled-system',
+  preflight: true,
   presets: [presetBase],
   strictPropertyValues: true,
   strictTokens: true,
@@ -148,7 +152,7 @@ export default defineConfig({
       colors: {
         activity: scale(activity),
         bg: {
-          backdrop: themed('#18181b38', '#000000a6'),
+          backdrop: themed('{colors.scrim.light}', '{colors.scrim.dark}'),
           base: { value: '{colors.neutral.1}' },
           block: { value: '{colors.neutral.3}' },
           danger: {
@@ -164,6 +168,7 @@ export default defineConfig({
             soft: byScheme((hue) => `{colors.bg.${hue}.soft}`, '{colors.neutral.4}'),
             solid: byScheme((hue) => `{colors.bg.${hue}.solid}`, '{colors.neutral.9}'),
           },
+          segment: themed('{colors.neutral.2}', '{colors.neutral.5}'),
           surface: { value: '{colors.neutral.2}' },
           ...perHue((hue) => ({
             deep: { value: `{colors.${hue}.deep}` },
@@ -228,7 +233,15 @@ export default defineConfig({
           '0 1px 2px #18181b0f, 0 12px 28px -8px #18181b29',
           '0 1px 2px #00000066, 0 14px 32px -10px #000000b3',
         ),
+        popup: themed(
+          'inset 0 0 0 1px {colors.border.neutral}, 0 1px 2px #18181b0f, 0 12px 28px -8px #18181b29',
+          'inset 0 0 0 1px {colors.border.neutral}, 0 1px 2px #00000066, 0 14px 32px -10px #000000b3',
+        ),
         rest: themed('0 1px 2px #18181b14', '0 0 0 0 #0000'),
+        segment: themed(
+          '0 1px 2px #18181b14, inset 0 0 0 1px {colors.border.neutral}',
+          '0 0 0 0 #0000',
+        ),
       },
     },
     textStyles: {
@@ -310,8 +323,12 @@ export default defineConfig({
       },
     },
     tokens: {
+      colors: {
+        scrim: { dark: { value: '#000000a6' }, light: { value: '#18181b38' } },
+      },
       durations: {
         fast: { value: '150ms' },
+        instant: { value: '0s' },
         normal: { value: '250ms' },
         press: { value: '90ms' },
         slow: { value: '440ms' },
@@ -373,6 +390,7 @@ export default defineConfig({
       },
       opacity: {
         disabled: { value: '0.45' },
+        hidden: { value: '0' },
         hover: { value: '0.06' },
         press: { value: '0.1' },
         solidHover: { value: '0.12' },
@@ -383,6 +401,7 @@ export default defineConfig({
         container: { value: '16px' },
         full: { value: '999px' },
         indicator: { value: '4px' },
+        sheet: { value: '20px' },
         standard: { value: '12px' },
       },
       sizes: {
@@ -391,7 +410,12 @@ export default defineConfig({
           tiny: { value: '26px' },
           touch: { value: '44px' },
         },
+        dialog: { value: '400px' },
+        drawer: { DEFAULT: { value: '320px' }, max: { value: 'calc(100vw - 48px)' } },
+        full: { value: '100%' },
+        grab: { height: { value: '4px' }, width: { value: '36px' } },
         icon: { DEFAULT: { value: '16px' }, tiny: { value: '14px' } },
+        option: { value: '34px' },
         page: { value: '760px' },
       },
       spacing: {
@@ -401,10 +425,16 @@ export default defineConfig({
         },
         lg: { value: '24px' },
         md: { value: '16px' },
+        none: { value: '0' },
+        segment: { gap: { value: '2px' }, inset: { value: '3px' } },
         sm: { value: '8px' },
         xl: { value: '32px' },
         xs: { value: '4px' },
         xxl: { value: '48px' },
+      },
+      zIndex: {
+        overlay: { value: '40' },
+        popup: { value: '50' },
       },
     },
   },
@@ -422,6 +452,7 @@ export default defineConfig({
               background: 'currentColor',
               borderRadius: 'inherit',
               content: '""',
+              cornerShape: 'inherit',
               inset: '0',
               opacity: '0',
               pointerEvents: 'none',
@@ -432,6 +463,7 @@ export default defineConfig({
               zIndex: '-1',
             },
             '&:active:not([data-disabled])::before': { opacity: `{${press}}` },
+            '&[data-highlighted]::before': { opacity: `{${hover}}` },
             isolation: 'isolate',
             position: 'relative',
           };
