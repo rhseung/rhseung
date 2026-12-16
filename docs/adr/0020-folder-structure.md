@@ -84,6 +84,7 @@ messages/  drizzle/  scripts/  .storybook/
   - `ui/`: 페이지 컴포넌트와 그 페이지 전용 부품
   - `model/`: 그 페이지 전용 로직 (프로젝트 목록의 카테고리 탭과 연도별 묶음, 편집 중 상태)
   - `api/`: 그 페이지만 쓰는 server function
+  - `section.ts`: 그 화면이 메뉴에 나오는 섹션이면 이름, 아이콘, 색, 경로를 낸다 (0029)
 - **`shared/`**: 비즈니스 화면을 모르는 기반이다. segment 끼리는 서로 import 할 수 있다.
   - `db/` 에 DB 의 모든 것(테이블, query, mutation, 연결)이 있다. query 는 `db` 를 인자로 받아서
     Worker 는 D1 을, `build/` 는 SQLite 를 넘긴다.
@@ -122,7 +123,7 @@ Steiger 는 쓰지 않는다. FSD 를 그대로 쓰지 않으므로, 규칙은 O
 
 ### 생성물
 
-편집하지도 커밋하지도 않는다: `src/routeTree.gen.ts`, `src/shared/i18n/paraglide/`, `styled-system/`,
+편집하지도 커밋하지도 않는다: `src/routeTree.gen.ts`, `src/registries.gen.ts`, `src/shared/i18n/paraglide/`, `styled-system/`,
 `worker-configuration.d.ts`, 빌드가 만든 PDF, OG, 미디어, 검색 색인.
 
 `drizzle/` 의 migration 은 생성되지만 커밋한다. production D1 에 적용되는 SQL 이라 리뷰가 필요하다.

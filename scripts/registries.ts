@@ -1,14 +1,16 @@
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
 
-// 레지스트리는 폴더로 정의한다. `registry.ts` 가 있는 폴더가 레지스트리이고, 그 아래 `<id>/index.ts` 하나가 항목 하나다.
-// 이름은 폴더 이름에서 나온다: `sections/` 는 `sections`, `sectionIds`, `SectionId`, 항목 export 는 `section`,
-// 정의 타입은 registry.ts 의 `SectionDefinition` 이다. 항목을 더하려면 폴더를 만들기만 하면 된다.
+// 레지스트리 하나는 정의 파일 하나와 항목 파일 여럿이다.
+// - 정의: `src/shared/config/registries/<name>.ts` 가 `<Name>Definition` 과 `define<Name>` 을 낸다.
+// - 항목: `src/pages/<slice>/<name>.ts` 가 `export const <name> = define<Name>({...})` 를 낸다. id 는 slice 이름이다.
+// 생성물 `src/registries.gen.ts` 는 레지스트리마다 `<name>s`, `<Name>Id`, `<name>Ids`(order 순)를 낸다.
+// 항목은 pages 에 있고 쓰는 쪽(메뉴)은 shared 라서, 생성물을 pages 보다 위인 src 바로 아래에 둔다.
 
-const SOURCE = 'src';
-const MARKER = 'registry.ts';
-const OUTPUT = 'registry.gen.ts';
+const DEFINITIONS = 'src/shared/config/registries';
+const PAGES = 'src/pages';
+const OUTPUT = 'src/registries.gen.ts';
 
 function camel(kebab: string) {
   return kebab.replaceAll(/-(\w)/g, (_, char: string) => char.toUpperCase());
@@ -19,76 +21,77 @@ function pascal(kebab: string) {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 }
 
-function singular(plural: string) {
-  return plural.endsWith('s') ? plural.slice(0, -1) : plural;
-}
-
-function findRegistries(dir: string): string[] {
-  const found: string[] = [];
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) {
-      found.push(...findRegistries(path));
-    } else if (name === MARKER) {
-      found.push(dir);
-    }
+function registryNames(root: string) {
+  const dir = join(root, DEFINITIONS);
+  if (!existsSync(dir)) {
+    return [];
   }
-  return found;
-}
-
-function entryIds(registry: string) {
-  return readdirSync(registry)
-    .filter((name) => existsSync(join(registry, name, 'index.ts')))
+  return readdirSync(dir)
+    .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
+    .map((file) => basename(file, '.ts'))
     .toSorted();
 }
 
-function render(registry: string) {
-  const plural = basename(registry);
-  const one = singular(plural);
-  const collection = camel(plural);
-  const entry = camel(one);
-  const definition = `${pascal(one)}Definition`;
-  const idType = `${pascal(one)}Id`;
-  const ids = entryIds(registry);
-  const local = (id: string) => `${camel(id)}Entry`;
+function entryIds(root: string, name: string) {
+  const dir = join(root, PAGES);
+  if (!existsSync(dir)) {
+    return [];
+  }
+  return readdirSync(dir)
+    .filter((slice) => existsSync(join(dir, slice, `${name}.ts`)))
+    .toSorted();
+}
+
+function renderRegistry(name: string, ids: string[]) {
+  const entry = camel(name);
+  const collection = `${entry}s`;
+  const definition = `${pascal(name)}Definition`;
+  const idType = `${pascal(name)}Id`;
+  const local = (id: string) => `${camel(id)}${pascal(name)}`;
+  return {
+    body: [
+      `export const ${collection} = {`,
+      ...ids.map((id) => `  '${id}': { ...${local(id)}, id: '${id}' },`),
+      `} as const satisfies Record<string, ${definition} & { id: string }>;`,
+      '',
+      `export type ${idType} = keyof typeof ${collection};`,
+      '',
+      `export const ${entry}Ids: ${idType}[] = (Object.keys(${collection}) as ${idType}[]).toSorted(`,
+      `  (a, b) => ${collection}[a].order - ${collection}[b].order,`,
+      ');',
+      '',
+    ],
+    imports: [
+      `import type { ${definition} } from '@/shared/config/registries/${name}';`,
+      ...ids.map((id) => `import { ${entry} as ${local(id)} } from '@/pages/${id}/${name}';`),
+    ],
+  };
+}
+
+function render(root: string) {
+  const registries = registryNames(root).map((name) => renderRegistry(name, entryIds(root, name)));
   return [
-    `// 생성물이다. scripts/registries.ts 가 ${relative('.', registry)}/*/index.ts 를 읽어 만든다.`,
-    `import type { ${definition} } from './registry';`,
-    ...ids.map((id) => `import { ${entry} as ${local(id)} } from './${id}';`),
+    `// 생성물이다. scripts/registries.ts 가 ${DEFINITIONS}/*.ts 와 ${PAGES}/*/<이름>.ts 를 읽어 만든다.`,
+    ...registries.flatMap((registry) => registry.imports),
     '',
-    `export const ${collection} = {`,
-    ...ids.map((id) => `  '${id}': { ...${local(id)}, id: '${id}' },`),
-    `} as const satisfies Record<string, ${definition} & { id: string }>;`,
-    '',
-    `export type ${idType} = keyof typeof ${collection};`,
-    '',
-    `export const ${entry}Ids: ${idType}[] = (Object.keys(${collection}) as ${idType}[]).toSorted(`,
-    `  (a, b) => ${collection}[a].order - ${collection}[b].order,`,
-    ');',
-    '',
+    ...registries.flatMap((registry) => registry.body),
   ].join('\n');
 }
 
 export function generateRegistries(root = '.') {
-  const written: string[] = [];
-  for (const registry of findRegistries(join(root, SOURCE))) {
-    const output = join(registry, OUTPUT);
-    const next = render(registry);
-    if (existsSync(output) && readFileSync(output, 'utf8') === next) {
-      continue;
-    }
-    writeFileSync(output, next);
-    written.push(output);
+  const output = join(root, OUTPUT);
+  const next = render(root);
+  if (existsSync(output) && readFileSync(output, 'utf8') === next) {
+    return false;
   }
-  return written;
+  writeFileSync(output, next);
+  return true;
 }
 
 function regenerateOnChange(file: string) {
-  if (file.endsWith(OUTPUT)) {
-    return;
-  }
-  const owner = [dirname(file), dirname(dirname(file))];
-  if (owner.some((dir) => existsSync(join(dir, MARKER)))) {
+  const inPages = basename(dirname(dirname(file))) === 'pages';
+  const isDefinition = dirname(file).endsWith(DEFINITIONS);
+  if (inPages || isDefinition) {
     generateRegistries();
   }
 }
@@ -101,14 +104,11 @@ export function registries(): Plugin {
     configureServer(server) {
       server.watcher.on('add', regenerateOnChange);
       server.watcher.on('unlink', regenerateOnChange);
-      server.watcher.on('unlinkDir', regenerateOnChange);
     },
     name: 'registries',
   };
 }
 
-if (import.meta.main) {
-  for (const file of generateRegistries()) {
-    process.stdout.write(`registries: wrote ${file}\n`);
-  }
+if (import.meta.main && generateRegistries()) {
+  process.stdout.write(`registries: wrote ${OUTPUT}\n`);
 }

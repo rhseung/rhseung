@@ -1,6 +1,6 @@
 import HomeIcon from '~icons/keyline-icons/home';
+import { defineSection } from '@/shared/config/registries/section';
 import { m } from '@/shared/i18n';
-import { defineSection } from '../registry';
 
 export const section = defineSection({
   icon: HomeIcon,

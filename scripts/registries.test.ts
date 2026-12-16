@@ -6,43 +6,56 @@ import { generateRegistries } from './registries';
 
 let root = '';
 
-function entry(registry: string, id: string) {
-  mkdirSync(join(root, 'src', registry, id), { recursive: true });
-  writeFileSync(join(root, 'src', registry, id, 'index.ts'), '');
+function write(path: string) {
+  mkdirSync(join(root, path, '..'), { recursive: true });
+  writeFileSync(join(root, path), '');
+}
+
+function output() {
+  return readFileSync(join(root, 'src/registries.gen.ts'), 'utf8');
 }
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'registries-'));
-  mkdirSync(join(root, 'src/config/content-kinds'), { recursive: true });
-  writeFileSync(join(root, 'src/config/content-kinds/registry.ts'), '');
+  write('src/shared/config/registries/content-kind.ts');
 });
 
 afterEach(() => rmSync(root, { force: true, recursive: true }));
 
-function output() {
-  return readFileSync(join(root, 'src/config/content-kinds/registry.gen.ts'), 'utf8');
-}
-
-test('names come from the folder, kebab-case ids become camel-case locals', () => {
-  entry('config/content-kinds', 'post');
-  entry('config/content-kinds', 'side-project');
+test('a page slice with a file named after the registry is an entry', () => {
+  write('src/pages/post/content-kind.ts');
+  write('src/pages/side-project/content-kind.ts');
   generateRegistries(root);
-  expect(output()).toContain("import type { ContentKindDefinition } from './registry';");
-  expect(output()).toContain("import { contentKind as sideProjectEntry } from './side-project';");
-  expect(output()).toContain("'side-project': { ...sideProjectEntry, id: 'side-project' },");
+  expect(output()).toContain(
+    "import type { ContentKindDefinition } from '@/shared/config/registries/content-kind';",
+  );
+  expect(output()).toContain(
+    "import { contentKind as sideProjectContentKind } from '@/pages/side-project/content-kind';",
+  );
+  expect(output()).toContain("'side-project': { ...sideProjectContentKind, id: 'side-project' },");
   expect(output()).toContain('export type ContentKindId = keyof typeof contentKinds;');
   expect(output()).toContain('export const contentKindIds: ContentKindId[]');
 });
 
-test('a folder without index.ts is not an entry', () => {
-  entry('config/content-kinds', 'post');
-  mkdirSync(join(root, 'src/config/content-kinds/shared'));
+test('a page slice without the file is not an entry', () => {
+  write('src/pages/post/content-kind.ts');
+  write('src/pages/resume/ui/resume.tsx');
   generateRegistries(root);
-  expect(output()).not.toContain('shared');
+  expect(output()).not.toContain('resume');
 });
 
-test('an unchanged registry is not rewritten', () => {
-  entry('config/content-kinds', 'post');
-  expect(generateRegistries(root)).toHaveLength(1);
-  expect(generateRegistries(root)).toHaveLength(0);
+test('each registry only collects its own file name', () => {
+  write('src/shared/config/registries/section.ts');
+  write('src/pages/home/section.ts');
+  write('src/pages/post/content-kind.ts');
+  generateRegistries(root);
+  expect(output()).toContain("'home': { ...homeSection, id: 'home' },");
+  expect(output()).not.toContain('homeContentKind');
+  expect(output()).not.toContain('postSection');
+});
+
+test('unchanged registries are not rewritten', () => {
+  write('src/pages/post/content-kind.ts');
+  expect(generateRegistries(root)).toBe(true);
+  expect(generateRegistries(root)).toBe(false);
 });

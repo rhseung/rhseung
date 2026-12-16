@@ -13,17 +13,22 @@
 
 ## 결정
 
-- `registry.ts` 가 있는 폴더가 레지스트리다. 그 아래 `<id>/index.ts` 하나가 항목 하나다.
-- `registry.ts` 는 정의 타입(`SectionDefinition`)과 `defineSection` 을 낸다. 항목은 `index.ts` 에서
-  `export const section = defineSection({...})` 로 낸다. export 이름은 레지스트리 폴더 이름의 단수형이다.
-- `scripts/registries.ts` 가 `registry.gen.ts` 를 만든다. TanStack Router 의 `routeTree.gen.ts` 와 같은
-  방식이다. 생성물은 커밋하지 않고 `gen` 과 Vite 플러그인(빌드 시작, dev 에서 폴더 추가와 삭제)이 만든다.
-- 생성물은 `sections`, `SectionId`(폴더 이름 유니온), `sectionIds`(`order` 순)를 낸다. 모든 정의 타입은
-  `order: number` 를 가진다.
-- 항목이 다른 레지스트리나 라우트를 가리키면 생성된 유니온 타입으로 받는다. 영역의 `path` 는
+- 레지스트리 하나는 정의 파일 하나와 항목 파일 여럿이다.
+  - 정의: `src/shared/config/registries/<name>.ts` 가 `<Name>Definition` 타입과 `define<Name>` 을 낸다.
+  - 항목: `src/pages/<slice>/<name>.ts` 가 `export const <name> = define<Name>({...})` 를 낸다. id 는 slice
+    이름이다. 홈 섹션은 `src/pages/home/section.ts` 다.
+- 처음에는 `src/shared/config/sections/<id>/index.ts` 로 두었다. 너무 깊고, 섹션의 정보가 그 화면과 떨어져
+  있어서 화면 폴더(0020 의 page slice)로 옮겼다.
+- `scripts/registries.ts` 가 `src/registries.gen.ts` 하나를 만든다. TanStack Router 의 `routeTree.gen.ts` 와
+  같은 방식이다. 생성물은 커밋하지 않고 `gen` 과 Vite 플러그인(빌드 시작, dev 에서 파일 추가와 삭제)이 만든다.
+- 생성물은 레지스트리마다 `sections`, `SectionId`(slice 이름 유니온), `sectionIds`(`order` 순)를 낸다. 모든
+  정의 타입은 `order: number` 를 가진다.
+- 항목이 다른 레지스트리나 라우트를 가리키면 생성된 유니온 타입으로 받는다. 섹션의 `path` 는
   `FileRouteTypes['to']` 라서 없는 라우트를 적으면 타입 오류다.
+- 항목은 `pages` 에 있고 목록을 쓰는 메뉴는 `shared/ui` 에 있다. `shared` 가 `pages` 를 import 하지 않도록
+  생성물은 `src` 바로 아래(app 계층)에 두고, `routes` 가 읽어 메뉴에 props 로 넘긴다.
 
 ## 결과
 
-- 항목을 더하는 일은 폴더 하나를 만드는 것이다. 지우면 그 id 를 쓰던 곳이 타입 오류가 된다.
-- 레지스트리 폴더의 `index.ts` 가 배럴이다. 바깥은 배럴만 import 한다.
+- 섹션을 더하는 일은 화면 폴더에 `section.ts` 하나를 두는 것이다. 지우면 그 id 를 쓰던 곳이 타입 오류가 된다.
+- 생성물은 항목 파일을 직접 import 한다. "slice 밖에서는 `index.ts` 만" 규칙(0020)의 유일한 예외다.

@@ -47,7 +47,7 @@ export default defineConfig({
     ignorePatterns: [
       'bun.lock',
       'src/routeTree.gen.ts',
-      'src/**/registry.gen.ts',
+      'src/registries.gen.ts',
       'src/shared/i18n/paraglide/**',
       'styled-system/**',
     ],
@@ -63,7 +63,7 @@ export default defineConfig({
       ...cloudflareLint.ignorePatterns,
       'dist/**',
       'src/routeTree.gen.ts',
-      'src/**/registry.gen.ts',
+      'src/registries.gen.ts',
       'src/shared/i18n/paraglide/**',
       'styled-system/**',
     ],

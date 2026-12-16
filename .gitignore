@@ -12,7 +12,7 @@ dist-ssr
 __unconfig*
 todos.json
 src/routeTree.gen.ts
-src/**/registry.gen.ts
+src/registries.gen.ts
 .cloudflare
 styled-system
 project.inlang/cache
