@@ -21,13 +21,13 @@ export const pageTransitionCss: GlobalStyleObject = {
     objectFit: 'none',
     objectPosition: 'left center',
   },
+  ':root': { '--page-from': 'scale(.98)', '--page-to': 'scale(1)' },
   '@media (prefers-reduced-motion: reduce)': {
     '::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*)': {
       animation: 'none !important',
     },
     '[data-page-body]': { animation: 'none !important' },
   },
-  html: { '--page-from': 'scale(.98)', '--page-to': 'scale(1)' },
   'html:active-view-transition-type(ahead)': {
     '--page-from': 'translateX(12px)',
     '--page-to': 'translateX(-12px)',

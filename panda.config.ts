@@ -108,6 +108,14 @@ function hueSteps(hue: Hue): TokenTree {
   };
 }
 
+function disjoint<T extends object>(base: T, extra: T): T {
+  const shared = Object.keys(extra).filter((key) => key in base);
+  if (shared.length > 0) {
+    throw new Error(`globalCss keys defined twice: ${shared.join(', ')}`);
+  }
+  return { ...base, ...extra };
+}
+
 const schemeConditions: Record<string, string> = {};
 for (const hue of hues) {
   schemeConditions[`scheme${capitalize(hue)}`] = `[data-scheme=${hue}] &`;
@@ -124,24 +132,26 @@ export default defineConfig({
       swiping: '&[data-swiping]',
     },
   },
-  globalCss: {
-    '::selection': { bg: 'border.scheme', color: 'text.neutral.strong' },
-    ':focus-visible': { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: '2px' },
-    '*': { fontSizeAdjust: 'ex-height 0.53' },
-    '*, ::before, ::after': { cornerShape: 'squircle' },
-    a: { color: 'inherit', textDecoration: 'none' },
-    body: {
-      bg: 'bg.base',
-      color: 'text.neutral.strong',
-      fontFamily: 'sans',
-      fontFeatureSettings: "'ss01', 'cv11'",
-      letterSpacing: 'body',
-      WebkitFontSmoothing: 'antialiased',
+  globalCss: disjoint(
+    {
+      '::selection': { bg: 'border.scheme', color: 'text.neutral.strong' },
+      ':focus-visible': { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: '2px' },
+      '*': { fontSizeAdjust: 'ex-height 0.53' },
+      '*, ::before, ::after': { cornerShape: 'squircle' },
+      a: { color: 'inherit', textDecoration: 'none' },
+      body: {
+        bg: 'bg.base',
+        color: 'text.neutral.strong',
+        fontFamily: 'sans',
+        fontFeatureSettings: "'ss01', 'cv11'",
+        letterSpacing: 'body',
+        WebkitFontSmoothing: 'antialiased',
+      },
+      html: { overflowWrap: 'break-word', scrollbarGutter: 'stable', wordBreak: 'keep-all' },
+      'math, math *': { fontSizeAdjust: 'none' },
     },
-    html: { overflowWrap: 'break-word', scrollbarGutter: 'stable', wordBreak: 'keep-all' },
-    'math, math *': { fontSizeAdjust: 'none' },
-    ...pageTransitionCss,
-  },
+    pageTransitionCss,
+  ),
   include: ['./src/**/*.{ts,tsx}'],
   jsxFramework: 'react',
   outdir: 'styled-system',
