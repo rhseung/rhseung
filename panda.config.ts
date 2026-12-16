@@ -147,7 +147,12 @@ export default defineConfig({
         letterSpacing: 'body',
         WebkitFontSmoothing: 'antialiased',
       },
-      html: { overflowWrap: 'break-word', scrollbarGutter: 'stable', wordBreak: 'keep-all' },
+      html: {
+        lineHeight: 'normal',
+        overflowWrap: 'break-word',
+        scrollbarGutter: 'stable',
+        wordBreak: 'keep-all',
+      },
       'math, math *': { fontSizeAdjust: 'none' },
     },
     pageTransitionCss,
