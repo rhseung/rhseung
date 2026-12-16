@@ -12,6 +12,7 @@ import {
   listPositions,
   listProjectCategories,
   listProjects,
+  listRelations,
 } from '../src/shared/db/queries';
 import { markdownToTree } from '../src/shared/lib/markdown';
 import { resolveIcon } from './icons';
@@ -66,6 +67,7 @@ export function content(): Plugin {
           projectBodies,
           projectCategories: await listProjectCategories(db),
           projects,
+          relations: await listRelations(db),
         },
         resolve(root, 'src/shared/lib/temporal/index.ts'),
       );

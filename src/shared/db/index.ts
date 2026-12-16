@@ -6,6 +6,7 @@ export type {
   Position,
   Project,
   ProjectCategory,
+  Relation,
   SvgIcon,
 } from './content-types';
 export type { ContentLink } from './schema';
@@ -17,4 +18,6 @@ export {
   projectBodies,
   projectCategories,
   projects,
+  relations,
 } from 'virtual:content';
+export { relatedSlugs } from './relations';

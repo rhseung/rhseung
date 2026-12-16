@@ -1,7 +1,15 @@
-import { index, snakeCase } from 'drizzle-orm/sqlite-core';
+import { index, primaryKey, snakeCase } from 'drizzle-orm/sqlite-core';
 import type { Localized } from './columns';
 import { instant, integer, json, text, timestamps, wip, yearMonth } from './columns';
 
+export const contentTables = [
+  'awards',
+  'notes',
+  'positions',
+  'posts',
+  'projects',
+  'research',
+] as const;
 export const projectProgress = ['in-progress', 'done'] as const;
 export const positionKinds = ['experience', 'education'] as const;
 export const researchKinds = ['paper', 'project'] as const;
@@ -26,7 +34,6 @@ export const projectCategories = snakeCase.table('project_categories', {
 });
 
 export const projects = snakeCase.table('projects', {
-  awards: json<string[]>().notNull().default([]),
   body: json<Partial<Localized<string>>>().notNull().default({}),
   category: text()
     .notNull()
@@ -106,6 +113,19 @@ export const research = snakeCase.table('research', {
   wip: wip(),
   ...timestamps(),
 });
+
+export const relations = snakeCase.table(
+  'relations',
+  {
+    fromSlug: text().notNull(),
+    fromTable: text({ enum: contentTables }).notNull(),
+    toSlug: text().notNull(),
+    toTable: text({ enum: contentTables }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.fromTable, table.fromSlug, table.toTable, table.toSlug] }),
+  ],
+);
 
 export const revisions = snakeCase.table(
   'revisions',

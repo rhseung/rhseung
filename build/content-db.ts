@@ -13,6 +13,7 @@ import {
   posts,
   projectCategories,
   projects,
+  relations,
   research,
   revisions,
 } from '../src/shared/db/schema';
@@ -63,6 +64,7 @@ export function snapshot(mode: keyof typeof databases, path = snapshotPath) {
     posts,
     projectCategories,
     projects,
+    relations,
     research,
     revisions,
   ];

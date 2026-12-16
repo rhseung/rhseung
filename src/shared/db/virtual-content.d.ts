@@ -8,6 +8,7 @@ declare module 'virtual:content' {
     Position,
     Project,
     ProjectCategory,
+    Relation,
   } from '@/shared/db/content-types';
 
   export const awards: Award[];
@@ -17,4 +18,5 @@ declare module 'virtual:content' {
   export const projectCategories: ProjectCategory[];
   export const projectBodies: Record<string, Partial<Localized<Root>>>;
   export const projects: Project[];
+  export const relations: Relation[];
 }

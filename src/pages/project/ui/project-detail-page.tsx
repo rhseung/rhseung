@@ -1,7 +1,15 @@
 import { Link } from '@tanstack/react-router';
 import { css, cx } from 'styled-system/css';
 import type { ContentLink, Project, SvgIcon } from '@/shared/db';
-import { awards, linkKinds, projectBodies, projectCategories, projects } from '@/shared/db';
+import {
+  awards,
+  linkKinds,
+  projectBodies,
+  projectCategories,
+  projects,
+  relatedSlugs,
+  relations,
+} from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
 import { periodLabel, yearMonthLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
@@ -112,7 +120,8 @@ export function ProjectDetailPage({ project }: { project: Project }) {
   const previous = projects[index + 1];
   const next = projects[index - 1];
   const links = linkEntries(project.links);
-  const related = awards.filter((award) => project.awards.includes(award.slug));
+  const awardSlugs = relatedSlugs(relations, { slug: project.slug, table: 'projects' }, 'awards');
+  const related = awards.filter((award) => awardSlugs.includes(award.slug));
   const body = projectBodies[project.slug]?.[locale];
 
   return (
