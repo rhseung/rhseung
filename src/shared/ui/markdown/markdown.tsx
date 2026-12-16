@@ -12,8 +12,9 @@ import { headings } from './heading';
 import { Keys } from './keys';
 
 const prose = css({
+  '& :is([role=note], [role=alert]) :not(pre) > code': { bg: 'bg.base/60' },
   '& :is(h1, h2, h3, h4, h5, h6)': { color: 'text.neutral.strong', scrollMarginTop: 'lg' },
-  '& :is(h1, h2, h3, h4, h5, h6) code': {
+  '& :is(h1, h2, h3, h4, h5, h6) :not(pre) > code': {
     bg: 'transparent',
     padding: 'none',
     textStyle: 'prose.headingCode',
@@ -43,8 +44,8 @@ const prose = css({
     alignItems: 'center',
     appearance: 'none',
     bg: 'bg.base',
-    borderRadius: 'indicator',
-    boxShadow: 'ring',
+    borderRadius: 'tile.sm',
+    boxShadow: 'control.outline',
     display: 'grid',
     flex: 'none',
     height: 'icon',
@@ -53,9 +54,9 @@ const prose = css({
     width: 'icon',
   },
   '& .task-list-item input:checked::after': {
-    borderBlockEndWidth: 'stroke',
+    borderBlockEndWidth: 'tick',
     borderColor: 'text.on.neutral.solid',
-    borderInlineStartWidth: 'stroke',
+    borderInlineStartWidth: 'tick',
     content: '""',
     height: 'tick.height',
     transform: 'translateY(-1px) rotate(-45deg)',
@@ -147,6 +148,7 @@ const prose = css({
       fontWeight: 'medium',
       height: 'block.tableHead',
       paddingInline: 'md',
+      textAlign: 'start',
       whiteSpace: 'nowrap',
     },
     '& tr:not(:last-child) > td, & th': {

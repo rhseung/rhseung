@@ -1,1 +1,2 @@
 @layer reset, base, tokens, recipes, utilities;
+@import 'temml/dist/Temml-Local.css' layer(base);

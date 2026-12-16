@@ -19,7 +19,6 @@ const callout = cva({
   base: {
     '& :is(p, ul, ol)': { marginBlock: 'none' },
     '& :is(p + p, p + ul, p + ol, ul + p, ol + p)': { marginBlockStart: 'sm' },
-    '& :not(pre) > code': { bg: 'bg.base/60' },
     borderRadius: 'container',
     columnGap: 'stack',
     display: 'grid',

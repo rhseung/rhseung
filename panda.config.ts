@@ -629,6 +629,7 @@ export default defineConfig({
         paper: { value: white },
         scrim: { dark: { value: '#000000a6' }, light: { value: '#18181b38' } },
       },
+        tick: { value: '1.8px' },
       durations: {
         fast: { value: '150ms' },
         instant: { value: '0s' },
