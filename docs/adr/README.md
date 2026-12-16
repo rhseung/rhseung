@@ -49,6 +49,7 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. 재작�
 | [0028](0028-section-scheme.md)                | 영역 색은 data-scheme, 기본은 무채색 | 확정                    |
 | [0029](0029-folder-registries.md)             | 레지스트리는 폴더로, 타입은 생성     | 확정                    |
 | [0030](0030-paraglide-3-locale-urls.md)       | Paraglide 3, 두 언어 모두 접두사     | 확정                    |
+| [0031](0031-global-styles-and-state-layer.md) | 전역 스타일과 상태 막                | 확정                    |
 
 ## 형식
 

@@ -28,9 +28,6 @@ const sorting = {
   },
 } satisfies OxlintConfig;
 
-// 글꼴 패키지는 font-display: swap 이다. 한국어 글꼴이 글자 범위별 조각으로 나뉘어 있어, swap 이면 새로고침 때 조각이 올 때마다
-// 글자가 대체 글꼴에서 바뀌며 줄이 다시 맞춰진다. 기다렸다가 한 번에 그리도록 block 으로 바꾼다.
-// CSS 안의 @import 는 플러그인 transform 을 거치지 않으므로 글꼴 CSS 는 __root 에서 ?url 로 따로 불러야 한다.
 const fontDisplayBlock = {
   enforce: 'pre' as const,
   name: 'font-display-block',
@@ -41,6 +38,8 @@ const fontDisplayBlock = {
     return code.replaceAll(/font-display:\s*swap/g, 'font-display: block');
   },
 };
+
+const runsInWorker = !process.env['VITEST'] && !process.env['STORYBOOK'];
 
 export default defineConfig({
   fmt: {
@@ -129,10 +128,7 @@ export default defineConfig({
     paraglideVitePlugin({ project: './project.inlang' }),
     registries(),
     pandacss({ transform: true }),
-    // vitest 와 Storybook 은 Worker 런타임 없이 돈다. Cloudflare 와 Start 플러그인은 dev 서버를 띄우려다 실패한다.
-    ...(process.env['VITEST'] || process.env['STORYBOOK']
-      ? []
-      : [cloudflare({ viteEnvironment: { name: 'ssr' } }), tanstackStart()]),
+    ...(runsInWorker ? [cloudflare({ viteEnvironment: { name: 'ssr' } }), tanstackStart()] : []),
     viteReact(),
     Icons({ compiler: 'jsx', jsx: 'react' }),
   ]),

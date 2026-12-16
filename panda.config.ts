@@ -82,7 +82,6 @@ function perHue(make: (hue: Hue) => Token | TokenTree) {
   return tree;
 }
 
-// scheme 이 없는 곳(홈 등)은 강조 자리까지 무채색이다. 원색은 data-scheme 을 단 영역 안에서만 나온다.
 function byScheme(pick: (hue: Hue) => string, neutralValue: string): Token {
   const value: Record<string, string> = { base: neutralValue };
   for (const hue of hues) {
@@ -100,7 +99,6 @@ function hueSteps(hue: Hue): TokenTree {
       translucent(dark.lightness, dark.chroma, angle, 26),
     ),
     7: { value: oklch(solid.lightness, solid.chroma, angle) },
-    // 흰 글씨가 읽히도록 밝기를 0.56 까지만 낮춘 채움. 노랑, 초록처럼 밝은 원색도 흰 글씨를 쓸 수 있다.
     8: themed(
       oklch(light.lightness, light.chroma, angle),
       oklch(dark.lightness, dark.chroma, angle),
@@ -124,10 +122,6 @@ export default defineConfig({
   },
   globalCss: {
     '::selection': { bg: 'border.scheme', color: 'text.neutral.strong' },
-    // 스크롤바가 있는 페이지와 없는 페이지에서 가운데 정렬이 밀리지 않게 자리를 늘 비워 둔다.
-    // 한국어는 어절 단위로만 줄을 바꾸고, 한 단어가 줄보다 길 때만 그 안에서 끊는다.
-    html: { overflowWrap: 'break-word', scrollbarGutter: 'stable', wordBreak: 'keep-all' },
-    // Paper Mono 의 x-height(0.509)를 Pretendard GOV(0.530)에 맞춘다. 수식은 자기 글꼴 비율을 써야 해서 뺀다.
     ':focus-visible': { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: '2px' },
     '*': { fontSizeAdjust: 'ex-height 0.53' },
     '*, ::before, ::after': { cornerShape: 'squircle' },
@@ -140,6 +134,7 @@ export default defineConfig({
       letterSpacing: 'body',
       WebkitFontSmoothing: 'antialiased',
     },
+    html: { overflowWrap: 'break-word', scrollbarGutter: 'stable', wordBreak: 'keep-all' },
     'math, math *': { fontSizeAdjust: 'none' },
   },
   include: ['./src/**/*.{ts,tsx}'],
@@ -158,7 +153,6 @@ export default defineConfig({
           block: { value: '{colors.neutral.3}' },
           danger: {
             soft: { value: '{colors.bg.red.soft}' },
-            // 빨강 solid 는 sRGB 에서 흰 글씨 대비가 4.2 라 4.5 에 못 미친다. 경고 버튼은 흰 글씨용 deep 을 쓴다.
             solid: { value: '{colors.bg.red.deep}' },
           },
           neutral: {
@@ -416,8 +410,6 @@ export default defineConfig({
   },
   utilities: {
     extend: {
-      // 눌림과 hover 를 배경색 대신 글자색(currentColor) 막으로 칠한다. 배경이 투명, soft, solid 어느 것이든
-      // 같은 규칙으로 어두워지고, 영역 색이 바뀌어도 따로 적을 것이 없다. solid 는 막이 더 진해야 보인다.
       stateLayer: {
         transform(value: 'base' | 'solid') {
           const hover = value === 'solid' ? 'opacity.solidHover' : 'opacity.hover';

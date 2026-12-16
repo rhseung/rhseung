@@ -2,12 +2,6 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
 
-// 레지스트리 하나는 정의 파일 하나와 항목 파일 여럿이다.
-// - 정의: `src/shared/config/registries/<name>.ts` 가 `<Name>Definition` 과 `define<Name>` 을 낸다.
-// - 항목: `src/pages/<slice>/<name>.ts` 가 `export const <name> = define<Name>({...})` 를 낸다. id 는 slice 이름이다.
-// 생성물 `src/registries.gen.ts` 는 레지스트리마다 `<name>s`, `<Name>Id`, `<name>Ids`(order 순)를 낸다.
-// 항목은 pages 에 있고 쓰는 쪽(메뉴)은 shared 라서, 생성물을 pages 보다 위인 src 바로 아래에 둔다.
-
 const DEFINITIONS = 'src/shared/config/registries';
 const PAGES = 'src/pages';
 const OUTPUT = 'src/registries.gen.ts';

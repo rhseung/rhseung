@@ -15,7 +15,6 @@ export default definePreview({
       const dark = globals['theme'] === 'dark';
       const locale = locales.find((each) => each === globals['locale']) ?? baseLocale;
       const scheme = hues.find((hue) => hue === globals['scheme']);
-      // 사이트는 요청마다 언어가 정해지지만 Storybook 은 한 문서에서 언어를 바꾼다. 렌더 전에 덮어써야 메시지가 그 언어로 나온다.
       overwriteGetLocale(() => locale);
       useLayoutEffect(() => {
         document.documentElement.classList.toggle('dark', dark);
