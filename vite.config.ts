@@ -3,6 +3,7 @@ import { cloudflare } from '@cloudflare/vite-plugin';
 import { pandacss } from '@pandacss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
+import Icons from 'unplugin-icons/vite';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
 
@@ -99,6 +100,7 @@ export default defineConfig({
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tanstackStart(),
     viteReact(),
+    Icons({ compiler: 'jsx', jsx: 'react' }),
   ]),
   resolve: { tsconfigPaths: true },
   staged: {
