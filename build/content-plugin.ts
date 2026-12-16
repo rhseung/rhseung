@@ -3,7 +3,13 @@ import { resolve } from 'node:path';
 import type { Root } from 'hast';
 import type { Plugin } from 'vite';
 import type { Localized } from '../src/shared/db/columns';
-import type { PostEntry, Project, RenderedBody } from '../src/shared/db/content-types';
+import type {
+  NoteBody,
+  NoteEntry,
+  PostEntry,
+  Project,
+  RenderedBody,
+} from '../src/shared/db/content-types';
 import type { Database } from '../src/shared/db/database';
 import { openMemory, openSnapshot, snapshotPath } from '../src/shared/db/local.server';
 import {
@@ -16,7 +22,14 @@ import {
   listProjects,
   listRelations,
 } from '../src/shared/db/queries';
-import { markdownToTree, outline, readingMinutes } from '../src/shared/lib/markdown';
+import type { Mention } from '../src/shared/lib/markdown';
+import {
+  collectBacklinks,
+  markdownToTree,
+  noteMentions,
+  outline,
+  readingMinutes,
+} from '../src/shared/lib/markdown';
 import { fetchContributions } from './contributions';
 import { resolveIcon } from './icons';
 import { moduleSource } from './module-source';
@@ -37,6 +50,27 @@ async function renderBodies(projects: Project[]) {
   }
   return bodies;
 }
+async function renderNotes(db: Database) {
+  const notes = await listNotes(db);
+  const titles = new Map(notes.map((note) => [note.slug, note.title]));
+  const bodies: Record<string, NoteBody> = {};
+  const entries: NoteEntry[] = [];
+  const linked: { mentions: Mention[]; slug: string; title: string }[] = [];
+  for (const { body, ...note } of notes) {
+    const tree = await markdownToTree(body, { notes: titles });
+    bodies[note.slug] = { backlinks: [], outline: outline(tree), tree };
+    entries.push({ ...note, minutes: readingMinutes(body) });
+    linked.push({ mentions: noteMentions(tree), slug: note.slug, title: note.title });
+  }
+  for (const [slug, links] of collectBacklinks(linked)) {
+    const body = bodies[slug];
+    if (body) {
+      body.backlinks = links;
+    }
+  }
+  return { bodies, entries };
+}
+
 async function renderPosts(db: Database) {
   const posts = await listPosts(db);
   const bodies: Record<string, RenderedBody> = {};
@@ -69,6 +103,7 @@ export function content(): Plugin {
       const projects = await listProjects(db);
       const projectBodies = await renderBodies(projects);
       const posts = await renderPosts(db);
+      const notes = await renderNotes(db);
       return moduleSource(
         {
           awards: await listAwards(db),
@@ -79,7 +114,8 @@ export function content(): Plugin {
               icon: await resolveIcon(kind.icon),
             })),
           ),
-          notes: await listNotes(db),
+          noteBodies: notes.bodies,
+          notes: notes.entries,
           positions: await listPositions(db),
           postBodies: posts.bodies,
           posts: posts.entries,

@@ -2,7 +2,7 @@ import type { Element, Root } from 'hast';
 import { toString } from 'hast-util-to-string';
 import { visit } from 'unist-util-visit';
 import { expect, test } from 'vite-plus/test';
-import { markdownToTree, outline, readingMinutes } from '.';
+import { collectBacklinks, markdownToTree, noteMentions, outline, readingMinutes } from '.';
 
 function find(tree: Root, tagName: string) {
   const found: Element[] = [];
@@ -125,4 +125,48 @@ test('tables sit in a scroll frame and task boxes are named by their item', asyn
   const tree = await markdownToTree('| a |\n| - |\n| 1 |\n\n- [x] 끝낸 일');
   expect(find(tree, 'div').some((div) => 'dataTable' in div.properties)).toBe(true);
   expect(find(tree, 'input')[0]?.properties).toMatchObject({ ariaLabel: '끝낸 일', checked: true });
+});
+
+test('a wikilink names its note by title and points at the note', async () => {
+  const notes = new Map([['monte-carlo', '몬테카를로 적분']]);
+  const tree = await markdownToTree('[[monte-carlo]] 와 [[missing]] 을 본다.', { notes });
+  expect(find(tree, 'md-wikilink').map((link) => [link.properties, toString(link)])).toEqual([
+    [{ href: '/notes/monte-carlo', missing: false, slug: 'monte-carlo' }, '몬테카를로 적분'],
+    [{ href: '/notes/missing', missing: true, slug: 'missing' }, 'missing'],
+  ]);
+});
+
+test('wikilink syntax inside code stays as written', async () => {
+  const tree = await markdownToTree('`[[not-a-link]]`', { notes: new Map() });
+  expect(find(tree, 'md-wikilink')).toHaveLength(0);
+});
+
+test('a mention carries the paragraph around it as context, and missing notes are not mentions', async () => {
+  const notes = new Map([['path-tracing', '패스 트레이싱']]);
+  const tree = await markdownToTree('렌더링 방정식은 [[path-tracing]] 으로 푼다.\n\n[[nowhere]]', {
+    notes,
+  });
+  expect(noteMentions(tree)).toEqual([
+    { context: '렌더링 방정식은 패스 트레이싱 으로 푼다.', slug: 'path-tracing' },
+  ]);
+});
+
+test('backlinks list each linking note once and ignore a note linking to itself', () => {
+  const backlinks = collectBacklinks([
+    {
+      mentions: [
+        { context: 'a to b', slug: 'b' },
+        { context: 'a to b again', slug: 'b' },
+        { context: 'a to a', slug: 'a' },
+      ],
+      slug: 'a',
+      title: 'A',
+    },
+    { mentions: [{ context: 'c to b', slug: 'b' }], slug: 'c', title: 'C' },
+  ]);
+  expect(backlinks.get('b')).toEqual([
+    { context: 'a to b', slug: 'a', title: 'A' },
+    { context: 'c to b', slug: 'c', title: 'C' },
+  ]);
+  expect(backlinks.has('a')).toBe(false);
 });

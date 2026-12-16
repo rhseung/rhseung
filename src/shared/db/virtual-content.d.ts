@@ -5,7 +5,8 @@ declare module 'virtual:content' {
     Award,
     Contribution,
     LinkKind,
-    Note,
+    NoteBody,
+    NoteEntry,
     Position,
     PostEntry,
     Project,
@@ -17,7 +18,8 @@ declare module 'virtual:content' {
   export const awards: Award[];
   export const contributions: Contribution[];
   export const linkKinds: LinkKind[];
-  export const notes: Note[];
+  export const noteBodies: Record<string, NoteBody>;
+  export const notes: NoteEntry[];
   export const positions: Position[];
   export const postBodies: Record<string, RenderedBody>;
   export const posts: PostEntry[];
