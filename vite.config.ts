@@ -97,8 +97,10 @@ export default defineConfig({
   plugins: lazyPlugins(() => [
     fontDisplayBlock,
     pandacss({ transform: true }),
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
-    tanstackStart(),
+    // vitest 는 Worker 런타임 없이 돈다. Cloudflare 와 Start 플러그인은 dev 서버를 띄우려다 실패한다.
+    ...(process.env['VITEST']
+      ? []
+      : [cloudflare({ viteEnvironment: { name: 'ssr' } }), tanstackStart()]),
     viteReact(),
     Icons({ compiler: 'jsx', jsx: 'react' }),
   ]),
