@@ -174,6 +174,13 @@ export default defineConfig({
       colors: {
         activity: scale(activity),
         bg: {
+          activity: {
+            0: { value: '{colors.activity.1}' },
+            1: { value: '{colors.activity.2}' },
+            2: { value: '{colors.activity.3}' },
+            3: { value: '{colors.activity.4}' },
+            4: { value: '{colors.activity.5}' },
+          },
           backdrop: themed('{colors.scrim.light}', '{colors.scrim.dark}'),
           base: { value: '{colors.neutral.1}' },
           block: { value: '{colors.neutral.3}' },
@@ -479,6 +486,10 @@ export default defineConfig({
           },
         },
       },
+      mosaic: {
+        summary: { value: { fontSize: 'b3', lineHeight: 'summary' } },
+        title: { value: { fontWeight: 'heading', letterSpacing: 'h6', lineHeight: 'compact' } },
+      },
       nav: {
         name: {
           value: {
@@ -712,18 +723,22 @@ export default defineConfig({
         },
         relaxed: { value: '1.8' },
         snug: { value: '1.4' },
+        summary: { value: '1.55' },
         tight: { value: '1.2' },
       },
       opacity: {
         disabled: { value: '0.45' },
         hidden: { value: '0' },
         hover: { value: '0.06' },
+        muted: { value: '0.85' },
         press: { value: '0.1' },
         solidHover: { value: '0.12' },
         solidPress: { value: '0.2' },
         visible: { value: '1' },
+        watermark: { value: '0.16' },
       },
       radii: {
+        activity: { value: '35%' },
         card: { value: '24px' },
         code: { value: '0.36em' },
         container: { value: '16px' },
@@ -737,6 +752,7 @@ export default defineConfig({
         tile: { md: { value: '8px' }, sm: { value: '6px' } },
       },
       sizes: {
+        activity: { legend: { value: '10px' } },
         anchor: { value: '1.2em' },
         avatar: { value: '28px' },
         block: { fold: { value: '296px' }, step: { value: '24px' }, tableHead: { value: '40px' } },
@@ -753,11 +769,18 @@ export default defineConfig({
         full: { value: '100%' },
         grab: { height: { value: '4px' }, width: { value: '36px' } },
         hairline: { value: '1px' },
+        home: {
+          avatar: { value: '64px' },
+          avatarCompact: { value: '52px' },
+          link: { value: '18px' },
+          signature: { value: '48px' },
+        },
         icon: { DEFAULT: { value: '16px' }, heading: { value: '0.8em' }, tiny: { value: '14px' } },
         input: { value: '240px' },
         kbd: { value: '20px' },
         max: { value: 'max-content' },
         menu: { value: '148px' },
+        mosaic: { cell: { value: '84px' }, mark: { value: '44px' }, markFirst: { value: '72px' } },
         option: { value: '34px' },
         page: {
           DEFAULT: { value: `${String(pageWidth)}px` },
@@ -779,6 +802,7 @@ export default defineConfig({
         zero: { value: '0' },
       },
       spacing: {
+        activity: { compact: { value: '3px' }, legend: { value: '3px' } },
         anchor: {
           gap: { value: '0.15em' },
           out: { value: '100%' },
@@ -804,10 +828,16 @@ export default defineConfig({
         dot: { value: '7px' },
         focus: { value: '2px' },
         heading: { value: '12px' },
+        home: {
+          header: { value: '18px' },
+          section: { value: '56px' },
+          sectionCompact: { value: '40px' },
+        },
         inner: { value: '10px' },
         lg: { value: '24px' },
         list: { value: '18px' },
         md: { value: '16px' },
+        mosaic: { markInset: { value: '14px' } },
         none: { value: '0' },
         option: { gap: { value: '10px' } },
         page: {

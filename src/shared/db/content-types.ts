@@ -11,6 +11,12 @@ import type {
   listRelations,
 } from './queries';
 
+export interface Contribution {
+  count: number;
+  date: string;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
 export type Award = Awaited<ReturnType<typeof listAwards>>[number];
 export interface SvgIcon {
   body: string;

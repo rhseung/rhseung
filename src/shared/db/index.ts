@@ -1,6 +1,7 @@
 export type { Localized, YearMonth } from './columns';
 export type {
   Award,
+  Contribution,
   LinkKind,
   Note,
   Position,
@@ -14,6 +15,7 @@ export type {
 export type { ContentLink } from './schema';
 export {
   awards,
+  contributions,
   linkKinds,
   notes,
   positions,

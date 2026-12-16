@@ -3,6 +3,7 @@ declare module 'virtual:content' {
   import type { Localized } from '@/shared/db/columns';
   import type {
     Award,
+    Contribution,
     LinkKind,
     Note,
     Position,
@@ -14,6 +15,7 @@ declare module 'virtual:content' {
   } from '@/shared/db/content-types';
 
   export const awards: Award[];
+  export const contributions: Contribution[];
   export const linkKinds: LinkKind[];
   export const notes: Note[];
   export const positions: Position[];

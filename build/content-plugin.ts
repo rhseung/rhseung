@@ -17,6 +17,7 @@ import {
   listRelations,
 } from '../src/shared/db/queries';
 import { markdownToTree, outline, readingMinutes } from '../src/shared/lib/markdown';
+import { fetchContributions } from './contributions';
 import { resolveIcon } from './icons';
 import { moduleSource } from './module-source';
 
@@ -71,6 +72,7 @@ export function content(): Plugin {
       return moduleSource(
         {
           awards: await listAwards(db),
+          contributions: await fetchContributions((message) => this.warn(message)),
           linkKinds: await Promise.all(
             (await listLinkKinds(db)).map(async (kind) => ({
               ...kind,

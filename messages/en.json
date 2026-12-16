@@ -58,5 +58,20 @@
   "toc_title": "On this page",
   "toc_label": "Contents",
   "toc_open": "Open contents",
-  "toc_close": "Close contents"
+  "toc_close": "Close contents",
+  "home_contact": "Contact",
+  "home_intro": "About",
+  "home_intro_1": "Hi, I'm Hyunseung Ryu. I graduated from Gwangju Science Academy for the Gifted (GSA), and I'm currently double-majoring in EECS and AI at GIST. I'm drawn to mathematics, physics, astronomy, and theoretical science more broadly, especially to those moments when the same laws that describe the physical world turn out to hold just as true inside the discrete world of a computer. That, to me, is real beauty.",
+  "home_intro_2": "Since starting college, I've picked up frontend and backend development, app development, and design, none of which I'd touched before, and can now work comfortably across all of them. Along the way, I discovered the satisfaction of turning code and design into something that actually helps someone.",
+  "home_intro_3": "I'm the type of person who, once a concept catches my interest, digs into it until I've had my fill. And I don't feel like something is truly mine until I've rebuilt it myself, with my own hands.",
+  "home_recent": "Recent",
+  "home_recent_all": "All",
+  "home_contributions": "GitHub contributions",
+  "home_contributions_profile": "Profile",
+  "home_contributions_recent": "Last 6 months",
+  "home_contributions_graph": "Contribution graph for the past year",
+  "home_contributions_less": "Less",
+  "home_contributions_more": "More",
+  "home_signature": "Signature",
+  "home_email": "Email"
 }
