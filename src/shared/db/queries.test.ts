@@ -7,7 +7,8 @@ import { awards, posts, projects } from './schema';
 
 let db: Database;
 
-const text = { en: { summary: '', title: 'en' }, ko: { summary: '', title: 'ko' } };
+const title = { en: 'en', ko: 'ko' };
+const summary = { en: '', ko: '' };
 
 beforeEach(() => {
   db = openMemory().db;
@@ -17,26 +18,29 @@ test('wip projects stay hidden and the rest are listed newest start first', asyn
   await db.insert(projects).values([
     {
       category: 'lab',
+      progress: 'done',
       slug: 'old',
       start: { month: 3, year: 2024 },
-      status: 'shipped',
-      text,
+      summary,
+      title,
       wip: false,
     },
     {
       category: 'lab',
+      progress: 'in-progress',
       slug: 'new',
       start: { month: 1, year: 2026 },
-      status: 'active',
-      text,
+      summary,
+      title,
       wip: false,
     },
     {
       category: 'lab',
+      progress: 'in-progress',
       slug: 'secret',
       start: { year: 2026 },
-      status: 'active',
-      text,
+      summary,
+      title,
       wip: true,
     },
   ]);

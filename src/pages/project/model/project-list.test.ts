@@ -5,7 +5,7 @@ import { groupByYear, matchesQuery } from './project-list';
 
 const now = Temporal.Instant.from('2026-01-01T00:00:00Z');
 
-function project(slug: string, year: number, title = slug, stack: string[] = []): Project {
+function project(slug: string, year: number, title = slug, summary = ''): Project {
   return {
     awards: [],
     body: {},
@@ -14,11 +14,11 @@ function project(slug: string, year: number, title = slug, stack: string[] = [])
     createdAt: now,
     end: null,
     links: {},
+    progress: 'done',
     slug,
-    stack,
     start: { month: 1, year },
-    status: 'shipped',
-    text: { en: { summary: '', title }, ko: { summary: '', title } },
+    summary: { en: summary, ko: summary },
+    title: { en: title, ko: title },
     updatedAt: now,
     wip: false,
   };
@@ -32,8 +32,8 @@ test('consecutive projects of the same start year share a group', () => {
   ]);
 });
 
-test('the query matches title, summary or stack in the current locale, ignoring case', () => {
-  const renderer = project('renderer', 2026, 'Renderer', ['WebGL', 'TypeScript']);
+test('the query matches title or summary in the current locale, ignoring case', () => {
+  const renderer = project('renderer', 2026, 'Renderer', 'A WebGL path tracer');
   expect(matchesQuery(renderer, 'webgl', 'ko')).toBe(true);
   expect(matchesQuery(renderer, 'render', 'en')).toBe(true);
   expect(matchesQuery(renderer, 'rust', 'ko')).toBe(false);

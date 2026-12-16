@@ -37,6 +37,7 @@ const styles = {
     paddingBlock: 'control.inline',
     smDown: { flexDirection: 'column', gap: 'xs' },
   }),
+  awardMeta: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
   awardTitle: css({ color: 'text.neutral.strong', fontWeight: 'semibold' }),
   back: css({
     _hover: { textDecorationColor: 'currentColor' },
@@ -105,8 +106,6 @@ const styles = {
     marginBlockStart: 'detail.back',
     smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
   }),
-  stack: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
-  stackAfterLinks: css({ paddingInlineStart: 'control.gap' }),
   subheading: css({ color: 'text.neutral', marginBlockEnd: 'heading', textStyle: 'detail.label' }),
   summary: css({ textStyle: 'detail.summary' }),
   title: css({ color: 'text.neutral.strong', textStyle: 'headline.h1' }),
@@ -121,8 +120,9 @@ function linkEntries(links: Links) {
 
 export function ProjectDetailPage({ project }: { project: Project }) {
   const locale = getLocale();
-  const { coverAlt, summary, title } = project.text[locale];
-  const ongoing = project.status === 'active';
+  const title = project.title[locale];
+  const summary = project.summary[locale];
+  const ongoing = project.progress === 'in-progress';
   const index = projects.findIndex((item) => item.slug === project.slug);
   const previous = projects[index + 1];
   const next = projects[index - 1];
@@ -146,32 +146,27 @@ export function ProjectDetailPage({ project }: { project: Project }) {
         </span>
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.summary}>{summary}</p>
-        <div className={styles.links}>
-          {links.map(({ href, key }) => (
-            <Button
-              key={key}
-              nativeButton={false}
-              render={<a href={href} rel="noreferrer" target="_blank" />}
-              size="tiny"
-              variant="soft"
-            >
-              {key === 'repo' ? <GithubIcon aria-hidden /> : <ArrowUpRightIcon aria-hidden />}
-              {linkLabels[key]()}
-            </Button>
-          ))}
-          <span className={cx(styles.stack, links.length > 0 && styles.stackAfterLinks)}>
-            {project.stack.join(', ')}
-          </span>
-        </div>
+        {links.length > 0 ? (
+          <div className={styles.links}>
+            {links.map(({ href, key }) => (
+              <Button
+                key={key}
+                nativeButton={false}
+                render={<a href={href} rel="noreferrer" target="_blank" />}
+                size="tiny"
+                variant="soft"
+              >
+                {key === 'repo' ? <GithubIcon aria-hidden /> : <ArrowUpRightIcon aria-hidden />}
+                {linkLabels[key]()}
+              </Button>
+            ))}
+          </div>
+        ) : null}
       </header>
       {project.cover ? (
         <figure className={styles.coverFigure}>
           <div className={styles.cover}>
-            <img
-              alt={coverAlt ?? ''}
-              className={styles.coverImage}
-              src={`/media/${project.cover}`}
-            />
+            <img alt="" className={styles.coverImage} src={`/media/${project.cover}`} />
           </div>
         </figure>
       ) : null}
@@ -186,7 +181,7 @@ export function ProjectDetailPage({ project }: { project: Project }) {
           {related.map((award) => (
             <div className={styles.award} key={award.slug}>
               <span className={styles.awardTitle}>{award.text[locale].title}</span>
-              <span className={styles.stack}>
+              <span className={styles.awardMeta}>
                 {award.text[locale].issuer}, {yearMonthLabel(award.date)}
               </span>
             </div>
@@ -198,7 +193,7 @@ export function ProjectDetailPage({ project }: { project: Project }) {
           {previous ? (
             <Link className={styles.card} params={{ slug: previous.slug }} to="/projects/$slug">
               <span className={styles.cardLabel}>{m.previous()}</span>
-              <b className={styles.cardTitle}>{previous.text[locale].title}</b>
+              <b className={styles.cardTitle}>{previous.title[locale]}</b>
             </Link>
           ) : null}
           {next ? (
@@ -208,7 +203,7 @@ export function ProjectDetailPage({ project }: { project: Project }) {
               to="/projects/$slug"
             >
               <span className={styles.cardLabel}>{m.next()}</span>
-              <b className={styles.cardTitle}>{next.text[locale].title}</b>
+              <b className={styles.cardTitle}>{next.title[locale]}</b>
             </Link>
           ) : null}
         </nav>

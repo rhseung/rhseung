@@ -6,8 +6,9 @@ export function matchesQuery(project: Project, query: string, locale: Locale) {
   if (!words) {
     return true;
   }
-  const { summary, title } = project.text[locale];
-  return [title, summary, ...project.stack].some((text) => text.toLowerCase().includes(words));
+  return [project.title[locale], project.summary[locale]].some((text) =>
+    text.toLowerCase().includes(words),
+  );
 }
 
 export function groupByYear(projects: Project[]) {

@@ -3,7 +3,7 @@ import type { Localized } from './columns';
 import { instant, integer, json, text, timestamps, wip, yearMonth } from './columns';
 
 export const projectCategories = ['service', 'graphics', 'library', 'lab'] as const;
-export const projectStatuses = ['active', 'shipped'] as const;
+export const projectProgress = ['in-progress', 'done'] as const;
 export const positionKinds = ['experience', 'education'] as const;
 export const researchKinds = ['paper', 'project'] as const;
 
@@ -22,11 +22,11 @@ export const projects = snakeCase.table('projects', {
   cover: text(),
   end: yearMonth(),
   links: json<Links>().notNull().default({}),
+  progress: text({ enum: projectProgress }).notNull(),
   slug: text().primaryKey(),
-  stack: json<string[]>().notNull().default([]),
   start: yearMonth().notNull(),
-  status: text({ enum: projectStatuses }).notNull(),
-  text: json<Localized<{ coverAlt?: string; summary: string; title: string }>>().notNull(),
+  summary: json<Localized<string>>().notNull(),
+  title: json<Localized<string>>().notNull(),
   wip: wip(),
   ...timestamps(),
 });

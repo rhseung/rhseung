@@ -83,7 +83,6 @@ const styles = {
   }),
   search: css({ smDown: { width: 'full' }, width: 'input' }),
   segmentCount: css({ color: 'text.neutral', fontSize: 'c2' }),
-  stack: css({ color: 'text.neutral', textStyle: 'meta.c2' }),
   summary: css({ lineHeight: 'comfortable', textStyle: 'body.b2' }),
   title: css({ color: 'text.neutral.strong', textStyle: 'list.title' }),
   tools: css({
@@ -104,8 +103,9 @@ const styles = {
 
 function ProjectRow({ project }: { project: Project }) {
   const locale = getLocale();
-  const { coverAlt, summary, title } = project.text[locale];
-  const ongoing = project.status === 'active';
+  const title = project.title[locale];
+  const summary = project.summary[locale];
+  const ongoing = project.progress === 'in-progress';
   return (
     <Link
       className={cx(styles.row, project.cover && styles.rowWithCover)}
@@ -123,12 +123,11 @@ function ProjectRow({ project }: { project: Project }) {
           </span>
         </div>
         <p className={styles.summary}>{summary}</p>
-        <span className={styles.stack}>{project.stack.join(', ')}</span>
       </div>
       {project.cover ? (
         <div className={cx(styles.coverSlot, styles.cover)}>
           <img
-            alt={coverAlt ?? ''}
+            alt=""
             className={styles.coverImage}
             loading="lazy"
             src={`/media/${project.cover}`}
