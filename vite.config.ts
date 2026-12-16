@@ -81,6 +81,10 @@ export default defineConfig({
         },
       },
       {
+        files: ['src/shared/lib/temporal/index.ts'],
+        rules: { 'no-restricted-imports': 'off' },
+      },
+      {
         files: ['*.config.ts', 'src/server.ts'],
         rules: { 'import/no-default-export': 'off' },
       },
@@ -102,6 +106,18 @@ export default defineConfig({
       '@pandacss/prefer-token': 'error',
       '@typescript-eslint/array-type': ['error', { default: 'array' }],
       'import/no-default-export': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              message:
+                '@/shared/lib/temporal 을 거친다. 네이티브 Temporal 이 생기면 그 파일만 고친다.',
+              name: 'temporal-polyfill',
+            },
+          ],
+        },
+      ],
       'paraglide/no-dynamic-message-access': ['error', { messageModules: ['@/shared/i18n'] }],
       'vite-plus/prefer-vite-plus-imports': 'error',
     },
