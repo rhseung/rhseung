@@ -100,6 +100,7 @@ function hueSteps(hue: Hue): TokenTree {
       translucent(dark.lightness, dark.chroma, angle, 26),
     ),
     7: { value: oklch(solid.lightness, solid.chroma, angle) },
+    // 흰 글씨가 읽히도록 밝기를 0.56 까지만 낮춘 채움. 노랑, 초록처럼 밝은 원색도 흰 글씨를 쓸 수 있다.
     8: themed(
       oklch(light.lightness, light.chroma, angle),
       oklch(dark.lightness, dark.chroma, angle),
@@ -361,6 +362,7 @@ export default defineConfig({
         solidPress: { value: '0.2' },
       },
       radii: {
+        card: { value: '24px' },
         container: { value: '16px' },
         full: { value: '999px' },
         indicator: { value: '4px' },
@@ -373,7 +375,7 @@ export default defineConfig({
           touch: { value: '44px' },
         },
         icon: { DEFAULT: { value: '16px' }, tiny: { value: '14px' } },
-        page: { value: '600px' },
+        page: { value: '760px' },
       },
       spacing: {
         lg: { value: '24px' },
