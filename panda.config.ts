@@ -82,8 +82,9 @@ function perHue(make: (hue: Hue) => Token | TokenTree) {
   return tree;
 }
 
-function byScheme(pick: (hue: Hue) => string): Token {
-  const value: Record<string, string> = { base: pick('green') };
+// scheme 이 없는 곳(홈 등)은 강조 자리까지 무채색이다. 원색은 data-scheme 을 단 영역 안에서만 나온다.
+function byScheme(pick: (hue: Hue) => string, neutralValue: string): Token {
+  const value: Record<string, string> = { base: neutralValue };
   for (const hue of hues) {
     value[`_scheme${capitalize(hue)}`] = pick(hue);
   }
@@ -103,6 +104,7 @@ function hueSteps(hue: Hue): TokenTree {
       oklch(light.lightness, light.chroma, angle),
       oklch(dark.lightness, dark.chroma, angle),
     ),
+    deep: { value: `oklch(${Math.min(solid.lightness, 0.56)} ${solid.chroma} ${angle})` },
   };
 }
 
@@ -162,11 +164,13 @@ export default defineConfig({
             solid: { value: '{colors.neutral.9}' },
           },
           scheme: {
-            soft: byScheme((hue) => `{colors.bg.${hue}.soft}`),
-            solid: byScheme((hue) => `{colors.bg.${hue}.solid}`),
+            deep: byScheme((hue) => `{colors.bg.${hue}.deep}`, '{colors.neutral.9}'),
+            soft: byScheme((hue) => `{colors.bg.${hue}.soft}`, '{colors.neutral.4}'),
+            solid: byScheme((hue) => `{colors.bg.${hue}.solid}`, '{colors.neutral.9}'),
           },
           surface: { value: '{colors.neutral.2}' },
           ...perHue((hue) => ({
+            deep: { value: `{colors.${hue}.deep}` },
             soft: { value: `{colors.${hue}.4}` },
             solid: { value: `{colors.${hue}.7}` },
           })),
@@ -177,7 +181,7 @@ export default defineConfig({
             DEFAULT: { value: '{colors.neutral.5}' },
             strong: { value: '{colors.neutral.6}' },
           },
-          scheme: byScheme((hue) => `{colors.border.${hue}}`),
+          scheme: byScheme((hue) => `{colors.border.${hue}}`, '{colors.neutral.6}'),
           ...perHue((hue) => ({ value: `{colors.${hue}.5}` })),
         },
         neutral: scale(neutral),
@@ -204,15 +208,16 @@ export default defineConfig({
               solid: { value: '{colors.neutral.1}' },
             },
             scheme: {
-              soft: byScheme((hue) => `{colors.text.on.${hue}.soft}`),
-              solid: byScheme((hue) => `{colors.text.on.${hue}.solid}`),
+              deep: byScheme(() => white, '{colors.neutral.1}'),
+              soft: byScheme((hue) => `{colors.text.on.${hue}.soft}`, '{colors.neutral.9}'),
+              solid: byScheme((hue) => `{colors.text.on.${hue}.solid}`, '{colors.neutral.1}'),
             },
             ...perHue((hue) => ({
               soft: themed(mixWithInk(`{colors.${hue}.8}`, 88), `{colors.${hue}.8}`),
               solid: { value: palette[hue].onSolid === 'white' ? white : ink },
             })),
           },
-          scheme: byScheme((hue) => `{colors.text.${hue}}`),
+          scheme: byScheme((hue) => `{colors.text.${hue}}`, '{colors.neutral.9}'),
           ...perHue((hue) => ({ value: `{colors.${hue}.8}` })),
         },
         ...perHue(hueSteps),

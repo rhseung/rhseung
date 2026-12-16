@@ -24,7 +24,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html data-scheme="green" lang="ko">
+    <html lang="ko">
       <head>
         <HeadContent />
       </head>
