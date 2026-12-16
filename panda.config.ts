@@ -1,5 +1,6 @@
 import { defineConfig } from '@pandacss/dev';
 import presetBase from '@pandacss/preset-base';
+import { pageWidth } from './src/shared/styles/layout';
 import { pageTransitionCss, pageTransitionKeyframes } from './src/shared/styles/page-transition';
 import type { Hue } from './src/shared/styles/palette';
 import { hues, palette } from './src/shared/styles/palette';
@@ -759,7 +760,7 @@ export default defineConfig({
         menu: { value: '148px' },
         option: { value: '34px' },
         page: {
-          DEFAULT: { value: '760px' },
+          DEFAULT: { value: `${String(pageWidth)}px` },
           end: { value: '96px' },
           wide: { value: 'calc({sizes.page} + {spacing.toc.gap} + {sizes.toc})' },
         },
