@@ -1,7 +1,15 @@
 import type { Root } from 'hast';
+import type { Components } from 'hast-util-to-jsx-runtime';
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
+import type { ComponentProps } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { css } from 'styled-system/css';
+import { Kbd } from '@/shared/ui/kbd';
+import { Callout } from './callout';
+import { CodeBlock } from './code-block';
+import { Details } from './details';
+import { headings } from './heading';
+import { Keys } from './keys';
 
 const prose = css({
   '& :is(h1, h2, h3, h4, h5, h6)': { color: 'text.neutral.strong', scrollMarginTop: 'lg' },
@@ -23,6 +31,137 @@ const prose = css({
     paddingBlockStart: 'code.top',
     paddingInline: 'code.inline',
     textStyle: 'prose.code',
+  },
+  '& .contains-task-list': { listStyleType: 'none', paddingInlineStart: 'none' },
+  '& .task-list-item:has(input:checked) > p': {
+    color: 'text.neutral',
+    textDecorationLine: 'line-through',
+  },
+  '& .task-list-item > p': { alignItems: 'flex-start', display: 'flex', gap: 'sm' },
+  '& .task-list-item input': {
+    _checked: { bg: 'bg.neutral.solid', boxShadow: 'none' },
+    alignItems: 'center',
+    appearance: 'none',
+    bg: 'bg.base',
+    borderRadius: 'indicator',
+    boxShadow: 'ring',
+    display: 'grid',
+    flex: 'none',
+    height: 'icon',
+    justifyContent: 'center',
+    marginBlockStart: 'control.gap',
+    width: 'icon',
+  },
+  '& .task-list-item input:checked::after': {
+    borderBlockEndWidth: 'stroke',
+    borderColor: 'text.on.neutral.solid',
+    borderInlineStartWidth: 'stroke',
+    content: '""',
+    height: 'tick.height',
+    transform: 'translateY(-1px) rotate(-45deg)',
+    width: 'tick.width',
+  },
+  '& [data-equation]': {
+    '&::-webkit-scrollbar': { display: 'none' },
+    bg: 'bg.neutral.soft',
+    borderRadius: 'container',
+    overflowX: 'auto',
+    paddingBlock: 'row',
+    paddingInline: 'md',
+    scrollbarWidth: 'none',
+    textAlign: 'center',
+  },
+  '& [data-footnote-backref]': { marginInlineStart: 'xs', textDecorationLine: 'none' },
+  '& [data-footnote-ref]': {
+    color: 'text.neutral.strong',
+    paddingInline: 'segment.gap',
+    textDecorationLine: 'none',
+    textStyle: 'caption.c2',
+  },
+  '& [data-footnotes]': {
+    borderBlockStartColor: 'border.neutral',
+    borderBlockStartWidth: 'hairline',
+    color: 'text.neutral',
+    paddingBlockStart: 'md',
+    textStyle: 'block.note',
+  },
+  '& [data-footnotes] > h2': { srOnly: true },
+  '& [data-footnotes] > ol': { paddingInlineStart: 'row' },
+  '& [data-stat]': {
+    '& > b': { fontVariantNumeric: 'tabular-nums', textStyle: 'block.stat' },
+    '& > b > span': { color: 'text.neutral', fontWeight: 'medium' },
+    '& > span': { textStyle: 'caption.c1' },
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'control.gap',
+  },
+  '& [data-stats]': {
+    bg: 'bg.block',
+    borderRadius: 'container',
+    boxShadow: 'ring',
+    display: 'grid',
+    gap: 'md',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+    padding: 'row',
+  },
+  '& [data-steps]': { counterReset: 'step', listStyleType: 'none', paddingInlineStart: 'none' },
+  '& [data-steps] > li': {
+    counterIncrement: 'step',
+    paddingBlockEnd: 'xs',
+    paddingInlineStart: 'block.step',
+    position: 'relative',
+  },
+  '& [data-steps] > li::before': {
+    alignItems: 'center',
+    bg: 'bg.neutral.soft',
+    borderRadius: 'full',
+    color: 'text.neutral.strong',
+    content: 'counter(step)',
+    cornerShape: 'round',
+    display: 'flex',
+    height: 'block.step',
+    insetBlockStart: 'focus',
+    insetInlineStart: 'none',
+    justifyContent: 'center',
+    position: 'absolute',
+    textStyle: 'caption.c1',
+    width: 'block.step',
+  },
+  '& [data-steps] > li + li': { marginBlockStart: 'row' },
+  '& [data-steps] > li > b': { display: 'block', fontWeight: 'semibold' },
+  '& [data-steps] > li > b + *': { marginBlockStart: 'xs' },
+  '& [data-table]': {
+    '& :is(td, th)[align=center]': { textAlign: 'center' },
+    '& :is(td, th)[align=right]': { textAlign: 'end' },
+    '& table': {
+      borderCollapse: 'separate',
+      borderSpacing: 'none',
+      textAlign: 'start',
+      width: 'full',
+    },
+    '& td': { color: 'text.neutral.strong', paddingBlock: 'block.cell', paddingInline: 'md' },
+    '& td > code': { whiteSpace: 'nowrap' },
+    '& th': {
+      bg: 'bg.block',
+      color: 'text.neutral',
+      fontWeight: 'medium',
+      height: 'block.tableHead',
+      paddingInline: 'md',
+      whiteSpace: 'nowrap',
+    },
+    '& tr:not(:last-child) > td, & th': {
+      borderBlockEndColor: 'border.neutral',
+      borderBlockEndWidth: 'hairline',
+    },
+    '& tr > :not(:last-child)': {
+      borderInlineEndColor: 'border.neutral',
+      borderInlineEndWidth: 'hairline',
+    },
+    borderColor: 'border.neutral',
+    borderRadius: 'container',
+    borderWidth: 'hairline',
+    overflowX: 'auto',
+    textStyle: 'block.dense',
   },
   '& > :is(h1, h2, h3, h4, h5, h6) + :is(h1, h2, h3, h4, h5, h6)': { marginBlockStart: 'heading' },
   '& > :is(h1, h2, h3, h4, h5, h6) + :not(h1, h2, h3, h4, h5, h6)': { marginBlockStart: 'heading' },
@@ -47,10 +186,14 @@ const prose = css({
     color: 'text.neutral',
     paddingInlineStart: 'md',
   },
+  '& figcaption': { color: 'text.neutral', textStyle: 'block.dense' },
+  '& figure:not([data-code])': { display: 'flex', flexDirection: 'column', gap: 'sm' },
   '& h1': { textStyle: 'prose.h1' },
   '& h2': { textStyle: 'prose.h2' },
   '& h3': { textStyle: 'prose.h3' },
   '& h4': { textStyle: 'prose.h4' },
+  '& img': { borderRadius: 'standard', display: 'block', height: 'auto', maxWidth: 'full' },
+  '& mark': { bg: 'bg.orange.soft', borderRadius: 'indicator', color: 'text.on.orange.soft' },
   '& ol': { listStyleType: 'decimal' },
   '& ol > li::marker': { color: 'text.neutral' },
   '& strong': { fontWeight: 'bold' },
@@ -62,6 +205,34 @@ const prose = css({
   textStyle: 'prose.body',
 });
 
+function ProseLink({ href, ...props }: ComponentProps<'a'>) {
+  const external = href !== undefined && /^https?:\/\//.test(href);
+  return external ? (
+    <a href={href} rel="noreferrer" target="_blank" {...props} />
+  ) : (
+    <a href={href} {...props} />
+  );
+}
+
+function ProseImage(props: ComponentProps<'img'>) {
+  return <img alt="" decoding="async" loading="lazy" {...props} />;
+}
+
+function ProseKbd({ children }: ComponentProps<'kbd'>) {
+  return <Kbd>{children}</Kbd>;
+}
+
+const components: Partial<Components> = {
+  ...headings,
+  a: ProseLink,
+  img: ProseImage,
+  kbd: ProseKbd,
+  'md-callout': Callout,
+  'md-code': CodeBlock,
+  'md-details': Details,
+  'md-keys': Keys,
+};
+
 export function Markdown({ tree }: { tree: Root }) {
-  return <div className={prose}>{toJsxRuntime(tree, { Fragment, jsx, jsxs })}</div>;
+  return <div className={prose}>{toJsxRuntime(tree, { components, Fragment, jsx, jsxs })}</div>;
 }

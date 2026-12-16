@@ -48,10 +48,10 @@ test('a titled shell block is a file, so it has no prompts', async () => {
   expect(find(tree, 'md-code')[0]?.properties).toMatchObject({ file: 'install.sh', kind: '' });
 });
 
-test('diff lines keep their sign in the margin and copy only the result', async () => {
+test('diff lines draw their sign in the margin and copy as written', async () => {
   const tree = await markdownToTree('```diff\n- old\n+ new\n same\n```');
   const [block] = find(tree, 'md-code');
-  expect(block?.properties['code']).toBe('new\n same');
+  expect(block?.properties['code']).toBe('- old\n+ new\n same');
   const lines = find(tree, 'span').filter((span) => 'dataLine' in span.properties);
   expect(lines.map((line) => [line.properties['dataLine'], toString(line)])).toEqual([
     ['del', 'old'],
@@ -83,7 +83,7 @@ test('site directives become site elements', async () => {
   });
   expect(toString(find(tree, 'figcaption')[0] ?? tree)).toBe('설명');
   expect(toString(find(tree, 'b')[0] ?? tree)).toBe('800+');
-  expect(toString(find(tree, 'small')[0] ?? tree)).toBe('+');
+  expect(toString(find(tree, 'b')[0]?.children[1] ?? tree)).toBe('+');
   expect(find(tree, 'ol')[0]?.properties).toHaveProperty('dataSteps');
   expect(find(tree, 'md-details')[0]?.properties).toMatchObject({ summary: '더 보기' });
   expect(find(tree, 'md-keys')[0]?.properties).toMatchObject({ keys: 'cmd s' });
@@ -112,4 +112,17 @@ test('reading time counts prose and weighs code blocks lightly', () => {
   expect(readingMinutes('짧은 글')).toBe(1);
   expect(readingMinutes('가'.repeat(1500))).toBe(3);
   expect(readingMinutes(`\`\`\`\n${'x'.repeat(2000)}\n\`\`\``)).toBe(1);
+});
+
+test('list items always hold paragraphs so nested blocks get the same spacing', async () => {
+  const tree = await markdownToTree('- 하나\n  - 둘');
+  expect(find(tree, 'li')[0]?.children.find((child) => child.type === 'element')).toMatchObject({
+    tagName: 'p',
+  });
+});
+
+test('tables sit in a scroll frame and task boxes are named by their item', async () => {
+  const tree = await markdownToTree('| a |\n| - |\n| 1 |\n\n- [x] 끝낸 일');
+  expect(find(tree, 'div').some((div) => 'dataTable' in div.properties)).toBe(true);
+  expect(find(tree, 'input')[0]?.properties).toMatchObject({ ariaLabel: '끝낸 일', checked: true });
 });

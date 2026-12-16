@@ -32,7 +32,7 @@ function statValue(value: string): ElementContent[] {
   const small: Element = {
     children: [{ type: 'text', value: unit ?? '' }],
     properties: {},
-    tagName: 'small',
+    tagName: 'span',
     type: 'element',
   };
   return unit ? [{ type: 'text', value: match[1] }, small] : [{ type: 'text', value: match[1] }];

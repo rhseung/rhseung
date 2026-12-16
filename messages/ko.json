@@ -39,5 +39,14 @@
   "project_awards": "수상",
   "project_other": "다른 프로젝트",
   "previous": "이전",
-  "next": "다음"
+  "next": "다음",
+  "md_copy_code": "{lang} 코드 복사",
+  "md_copy": "코드 복사",
+  "md_copied": "복사함",
+  "md_more_lines": "{count}줄 더 보기",
+  "md_callout_note": "참고",
+  "md_callout_tip": "팁",
+  "md_callout_important": "중요",
+  "md_callout_warning": "주의",
+  "md_callout_caution": "위험"
 }

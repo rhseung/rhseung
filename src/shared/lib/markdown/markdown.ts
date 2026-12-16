@@ -9,6 +9,7 @@ import { unified } from 'unified';
 import { rehypeCodeBlocks } from './code';
 import { remarkSiteDirectives } from './directives';
 import { rehypeMath } from './math';
+import { rehypeTablesAndTasks, remarkParagraphItems } from './structure';
 
 const processor = unified()
   .use(remarkParse)
@@ -16,6 +17,7 @@ const processor = unified()
   .use(remarkMath)
   .use(remarkDirective)
   .use(remarkSiteDirectives)
+  .use(remarkParagraphItems)
   .use(remarkRehype, {
     footnoteBackLabel: (index) => `본문 ${index + 1}번 자리로`,
     footnoteLabel: '각주',
@@ -23,6 +25,7 @@ const processor = unified()
   })
   .use(rehypeSlug)
   .use(rehypeMath)
+  .use(rehypeTablesAndTasks)
   .use(rehypeCodeBlocks);
 
 export async function markdownToTree(source: string): Promise<Root> {

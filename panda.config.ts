@@ -104,7 +104,9 @@ function hueSteps(hue: Hue): TokenTree {
       oklch(light.lightness, light.chroma, angle),
       oklch(dark.lightness, dark.chroma, angle),
     ),
+    code: themed(mixWithInk(`{colors.${hue}.8}`, 82), `{colors.${hue}.8}`),
     deep: { value: `oklch(${Math.min(solid.lightness, 0.56)} ${solid.chroma} ${angle})` },
+    ink: themed(mixWithInk(`{colors.${hue}.8}`, 88), `{colors.${hue}.8}`),
   };
 }
 
@@ -209,11 +211,11 @@ export default defineConfig({
         neutral: scale(neutral),
         text: {
           code: {
-            function: themed(mixWithInk('{colors.text.blue}', 82), '{colors.text.blue}'),
-            keyword: themed(mixWithInk('{colors.text.violet}', 82), '{colors.text.violet}'),
-            number: themed(mixWithInk('{colors.text.orange}', 82), '{colors.text.orange}'),
-            string: themed(mixWithInk('{colors.text.green}', 82), '{colors.text.green}'),
-            type: themed(mixWithInk('{colors.text.teal}', 82), '{colors.text.teal}'),
+            function: { value: '{colors.blue.code}' },
+            keyword: { value: '{colors.violet.code}' },
+            number: { value: '{colors.orange.code}' },
+            string: { value: '{colors.green.code}' },
+            type: { value: '{colors.teal.code}' },
           },
           danger: { value: '{colors.text.red}' },
           neutral: {
@@ -235,7 +237,7 @@ export default defineConfig({
               solid: byScheme((hue) => `{colors.text.on.${hue}.solid}`, '{colors.neutral.1}'),
             },
             ...perHue((hue) => ({
-              soft: themed(mixWithInk(`{colors.${hue}.8}`, 88), `{colors.${hue}.8}`),
+              soft: { value: `{colors.${hue}.ink}` },
               solid: { value: palette[hue].onSolid === 'white' ? white : ink },
             })),
           },
@@ -275,6 +277,22 @@ export default defineConfig({
       },
     },
     textStyles: {
+      block: {
+        caption: {
+          value: { fontFamily: 'mono', fontSize: 'b3', letterSpacing: 'none', lineHeight: 'block' },
+        },
+        code: {
+          value: { fontFamily: 'mono', fontSize: 'b2', letterSpacing: 'none', lineHeight: 'block' },
+        },
+        copy: {
+          value: { fontFamily: 'mono', fontSize: 'c1', letterSpacing: 'none', lineHeight: 'none' },
+        },
+        dense: { value: { fontSize: 'b2', letterSpacing: 'none', lineHeight: 'dense' } },
+        note: { value: { fontSize: 'b2', letterSpacing: 'none', lineHeight: 'note' } },
+        stat: {
+          value: { fontSize: 'h2', fontWeight: 'bold', letterSpacing: 'h1', lineHeight: 'none' },
+        },
+      },
       body: {
         b1: { value: { color: 'text.neutral', fontSize: 'b1', lineHeight: 'relaxed' } },
         b2: { value: { color: 'text.neutral', fontSize: 'b2', lineHeight: 'relaxed' } },
@@ -605,6 +623,7 @@ export default defineConfig({
         hairline: { value: '1px' },
         none: { value: '0' },
         quote: { value: '2px' },
+        stroke: { value: '1.8' },
       },
       colors: {
         paper: { value: white },
@@ -664,9 +683,11 @@ export default defineConfig({
         none: { value: '0' },
       },
       lineHeights: {
+        block: { value: '24px' },
         body: { value: '1.65' },
         comfortable: { value: '1.7' },
         compact: { value: '1.3' },
+        dense: { value: '20px' },
         field: { value: '1.5' },
         h1: { value: '1.12' },
         h2: { value: '1.2' },
@@ -675,6 +696,7 @@ export default defineConfig({
         loose: { value: '1.75' },
         none: { value: '1' },
         normal: { value: 'normal' },
+        note: { value: '22px' },
         prose: {
           DEFAULT: { value: '28px' },
           h1: { value: '36px' },
@@ -692,6 +714,7 @@ export default defineConfig({
         press: { value: '0.1' },
         solidHover: { value: '0.12' },
         solidPress: { value: '0.2' },
+        visible: { value: '1' },
       },
       radii: {
         card: { value: '24px' },
@@ -707,7 +730,10 @@ export default defineConfig({
         tile: { md: { value: '8px' }, sm: { value: '6px' } },
       },
       sizes: {
+        anchor: { value: '1.2em' },
         avatar: { value: '28px' },
+        block: { fold: { value: '296px' }, step: { value: '24px' }, tableHead: { value: '40px' } },
+        callout: { icon: { value: '28px' } },
         control: {
           DEFAULT: { value: '32px' },
           tiny: { value: '26px' },
@@ -723,6 +749,7 @@ export default defineConfig({
         icon: { DEFAULT: { value: '16px' }, heading: { value: '0.8em' }, tiny: { value: '14px' } },
         input: { value: '240px' },
         kbd: { value: '20px' },
+        max: { value: 'max-content' },
         menu: { value: '148px' },
         option: { value: '34px' },
         page: { DEFAULT: { value: '760px' }, end: { value: '96px' } },
@@ -734,10 +761,25 @@ export default defineConfig({
           option: { compact: { value: '56px' }, DEFAULT: { value: '40px' } },
         },
         thumb: { value: '120px' },
+        tick: { height: { value: '4px' }, width: { value: '8px' } },
         tile: { md: { value: '28px' }, sm: { value: '22px' } },
         zero: { value: '0' },
       },
       spacing: {
+        anchor: {
+          gap: { value: '0.15em' },
+          out: { value: '100%' },
+          top: { value: 'calc(0.5lh - 0.6em)' },
+        },
+        block: {
+          caption: { value: '88px' },
+          cell: { value: '10px' },
+          copy: { value: '13px' },
+          gutter: { value: 'calc(16px + 2ch)' },
+          icon: { value: '14px' },
+          step: { value: '40px' },
+          y: { value: '14px' },
+        },
         career: { job: { value: '28px' }, rail: { value: '14px' } },
         code: { bottom: { value: '0.1em' }, inline: { value: '0.3em' }, top: { value: '0.18em' } },
         control: {
@@ -782,6 +824,7 @@ export default defineConfig({
         nav: { value: '2' },
         overlay: { value: '40' },
         popup: { value: '50' },
+        raised: { value: '1' },
       },
     },
   },

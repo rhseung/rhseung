@@ -177,17 +177,10 @@ export async function codeBlock(code: string, lang: string | undefined, meta: st
       lines.push(lineElement(command ? 'command' : '', tokenized[index] ?? []));
     });
   }
-  const copied = diff
-    ? source
-        .split('\n')
-        .filter((line) => !line.startsWith('-'))
-        .map((line) => (line.startsWith('+') ? line.slice(1).replace(/^ /, '') : line))
-        .join('\n')
-    : source;
   return {
     children: lines,
     properties: {
-      code: copied,
+      code: source,
       file,
       kind: shell ? 'shell' : diff ? 'diff' : '',
       lang: lang ?? '',

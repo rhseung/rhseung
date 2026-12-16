@@ -39,5 +39,14 @@
   "project_awards": "Awards",
   "project_other": "Other projects",
   "previous": "Previous",
-  "next": "Next"
+  "next": "Next",
+  "md_copy_code": "Copy {lang} code",
+  "md_copy": "Copy code",
+  "md_copied": "Copied",
+  "md_more_lines": "Show {count} more lines",
+  "md_callout_note": "Note",
+  "md_callout_tip": "Tip",
+  "md_callout_important": "Important",
+  "md_callout_warning": "Warning",
+  "md_callout_caution": "Caution"
 }
