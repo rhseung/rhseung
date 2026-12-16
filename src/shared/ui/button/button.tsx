@@ -28,6 +28,12 @@ const button = cva({
     whiteSpace: 'nowrap',
   },
   compoundVariants: [
+    { css: { width: 'control.tiny' }, shape: 'icon', size: 'tiny' },
+    {
+      css: { _hover: { color: 'text.neutral.strong' }, color: 'text.neutral' },
+      shape: 'icon',
+      variant: 'ghost',
+    },
     {
       css: { bg: 'bg.danger.soft', color: 'text.on.danger.soft' },
       tone: 'danger',
@@ -39,8 +45,12 @@ const button = cva({
       variant: 'solid',
     },
   ],
-  defaultVariants: { size: 'base', tone: 'neutral', variant: 'ghost' },
+  defaultVariants: { shape: 'text', size: 'base', tone: 'neutral', variant: 'ghost' },
   variants: {
+    shape: {
+      icon: { paddingInline: 'none', width: 'control' },
+      text: {},
+    },
     size: {
       base: {},
       tiny: {
@@ -60,9 +70,17 @@ const button = cva({
   },
 });
 
+type Variants = NonNullable<RecipeVariantProps<typeof button>>;
+
 export type ButtonProps = Omit<ComponentProps<typeof BaseButton>, 'className'> &
-  RecipeVariantProps<typeof button>;
+  Omit<Variants, 'shape'>;
 
 export function Button({ size, tone, variant, ...props }: ButtonProps) {
-  return <BaseButton {...props} className={button({ size, tone, variant })} />;
+  return <BaseButton {...props} className={button({ shape: 'text', size, tone, variant })} />;
+}
+
+export type IconButtonProps = Omit<ButtonProps, 'aria-label'> & { 'aria-label': string };
+
+export function IconButton({ size, tone, variant, ...props }: IconButtonProps) {
+  return <BaseButton {...props} className={button({ shape: 'icon', size, tone, variant })} />;
 }

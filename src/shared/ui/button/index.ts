@@ -1,2 +1,2 @@
-export type { ButtonProps } from './button';
-export { Button } from './button';
+export type { ButtonProps, IconButtonProps } from './button';
+export { Button, IconButton } from './button';

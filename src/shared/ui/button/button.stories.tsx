@@ -1,7 +1,9 @@
 import { expect, fn } from 'storybook/test';
+import { css } from 'styled-system/css';
 import BinIcon from '~icons/keyline-icons/bin';
+import SearchIcon from '~icons/keyline-icons/search';
 import preview from '#.storybook/preview';
-import { Button } from '.';
+import { Button, IconButton } from '.';
 
 const meta = preview.meta({
   args: { children: '저장', onClick: fn() },
@@ -44,4 +46,23 @@ export const Clicks = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: '저장' }));
     await expect(args.onClick).toHaveBeenCalledOnce();
   },
+});
+
+export const Icon = meta.story({
+  render: () => (
+    <div className={css({ alignItems: 'center', display: 'flex', gap: 'sm' })}>
+      <IconButton aria-label="검색">
+        <SearchIcon aria-hidden />
+      </IconButton>
+      <IconButton aria-label="검색" variant="soft">
+        <SearchIcon aria-hidden />
+      </IconButton>
+      <IconButton aria-label="검색" variant="outline">
+        <SearchIcon aria-hidden />
+      </IconButton>
+      <IconButton aria-label="검색" size="tiny" variant="solid">
+        <SearchIcon aria-hidden />
+      </IconButton>
+    </div>
+  ),
 });
