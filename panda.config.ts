@@ -713,7 +713,6 @@ export default defineConfig({
           tiny: { value: '26px' },
           touch: { value: '44px' },
         },
-        detail: { value: '680px' },
         dialog: { value: '400px' },
         dot: { value: '7px' },
         drawer: { DEFAULT: { value: '320px' }, max: { value: 'calc(100vw - 48px)' } },

@@ -64,7 +64,6 @@ const styles = {
   cardNext: css({ smDown: { textAlign: 'start' }, textAlign: 'end' }),
   cardOnly: css({ gridColumn: '2', smDown: { gridColumn: 'auto' } }),
   cardTitle: css({ color: 'text.neutral.strong', textStyle: 'detail.card' }),
-  column: css({ alignSelf: 'center', maxWidth: 'detail', width: 'full' }),
   cover: css({
     aspectRatio: '16 / 9',
     bg: 'bg.neutral.soft',
@@ -133,12 +132,12 @@ export function ProjectDetailPage({ project }: { project: Project }) {
 
   return (
     <>
-      <nav className={cx(styles.column, styles.backRow)}>
+      <nav className={styles.backRow}>
         <Link className={styles.back} to="/projects">
           ← {section.label()}
         </Link>
       </nav>
-      <header className={cx(styles.column, styles.header)}>
+      <header className={styles.header}>
         <span className={styles.meta}>
           <section.icon aria-hidden />
           {categoryLabels[project.category]()},{' '}
@@ -177,12 +176,12 @@ export function ProjectDetailPage({ project }: { project: Project }) {
         </figure>
       ) : null}
       {body ? (
-        <article className={cx(styles.column, styles.body)}>
+        <article className={styles.body}>
           <Markdown tree={body} />
         </article>
       ) : null}
       {related.length > 0 ? (
-        <section className={cx(styles.column, styles.body)}>
+        <section className={styles.body}>
           <h2 className={styles.subheading}>{m.project_awards()}</h2>
           {related.map((award) => (
             <div className={styles.award} key={award.slug}>
@@ -195,7 +194,7 @@ export function ProjectDetailPage({ project }: { project: Project }) {
         </section>
       ) : null}
       {previous || next ? (
-        <nav aria-label={m.project_other()} className={cx(styles.column, styles.nav)}>
+        <nav aria-label={m.project_other()} className={styles.nav}>
           {previous ? (
             <Link className={styles.card} params={{ slug: previous.slug }} to="/projects/$slug">
               <span className={styles.cardLabel}>{m.previous()}</span>
