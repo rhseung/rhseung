@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import type { RecipeVariantProps } from 'styled-system/css';
 import { cva } from 'styled-system/css';
 
-const button = cva({
+export const buttonStyle = cva({
   base: {
     _active: { transform: 'scale(0.96)' },
     _disabled: { cursor: 'not-allowed', opacity: 'disabled', transform: 'none' },
@@ -70,17 +70,17 @@ const button = cva({
   },
 });
 
-type Variants = NonNullable<RecipeVariantProps<typeof button>>;
+type Variants = NonNullable<RecipeVariantProps<typeof buttonStyle>>;
 
 export type ButtonProps = Omit<ComponentProps<typeof BaseButton>, 'className'> &
   Omit<Variants, 'shape'>;
 
 export function Button({ size, tone, variant, ...props }: ButtonProps) {
-  return <BaseButton {...props} className={button({ shape: 'text', size, tone, variant })} />;
+  return <BaseButton {...props} className={buttonStyle({ shape: 'text', size, tone, variant })} />;
 }
 
 export type IconButtonProps = Omit<ButtonProps, 'aria-label'> & { 'aria-label': string };
 
 export function IconButton({ size, tone, variant, ...props }: IconButtonProps) {
-  return <BaseButton {...props} className={button({ shape: 'icon', size, tone, variant })} />;
+  return <BaseButton {...props} className={buttonStyle({ shape: 'icon', size, tone, variant })} />;
 }

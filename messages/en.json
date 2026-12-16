@@ -1,4 +1,26 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "section_home": "Home"
+  "site_name": "Hyunseung Ryu",
+  "section_home": "Home",
+  "section_project": "Projects",
+  "section_note": "Notes",
+  "section_career": "Career",
+  "nav_location": "Current location",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System",
+  "theme_toggle": "Theme: {current}. Switch to {next}",
+  "locale_switch": "View in Korean",
+  "locale_switch_short": "KO",
+  "search": "Search",
+  "search_shortcut": "Search (Ctrl K)",
+  "search_query": "Search query",
+  "search_placeholder": "Search projects, notes, career",
+  "search_empty": "Nothing matches '{query}'.",
+  "search_go": "Go to",
+  "search_pick": "select",
+  "search_open": "open",
+  "search_close": "close",
+  "search_count": "{count} results",
+  "cancel": "Cancel"
 }

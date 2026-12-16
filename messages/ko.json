@@ -1,4 +1,26 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "section_home": "홈"
+  "site_name": "류현승",
+  "section_home": "홈",
+  "section_project": "프로젝트",
+  "section_note": "노트",
+  "section_career": "이력",
+  "nav_location": "현재 위치",
+  "theme_light": "라이트",
+  "theme_dark": "다크",
+  "theme_system": "시스템",
+  "theme_toggle": "테마: {current}. 누르면 {next}",
+  "locale_switch": "English 로 보기",
+  "locale_switch_short": "EN",
+  "search": "검색",
+  "search_shortcut": "검색 (Ctrl K)",
+  "search_query": "검색어",
+  "search_placeholder": "프로젝트, 노트, 이력 검색",
+  "search_empty": "'{query}' 와 맞는 것이 없다.",
+  "search_go": "이동",
+  "search_pick": "고르기",
+  "search_open": "열기",
+  "search_close": "닫기",
+  "search_count": "{count}개",
+  "cancel": "취소"
 }

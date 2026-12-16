@@ -1,4 +1,4 @@
-import HomeIcon from '~icons/keyline-icons/home';
+import HomeIcon from '~icons/keyline-icons/house';
 import { defineSection } from '@/shared/config/registries/section';
 import { m } from '@/shared/i18n';
 
