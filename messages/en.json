@@ -79,5 +79,14 @@
   "note_all": "All",
   "note_backlinks": "Notes linking here",
   "note_backlinks_none": "No notes link here yet.",
-  "note_backlinks_toc": "Linking notes {count}"
+  "note_backlinks_toc": "Linking notes {count}",
+  "resume_language": "Resume language",
+  "resume_print": "Print",
+  "resume_paper": "A4 resume",
+  "resume_headline": "Frontend lead and UI/UX designer, EECS at GIST",
+  "resume_experience": "Experience",
+  "resume_projects": "Projects",
+  "resume_education": "Education",
+  "resume_awards": "Awards",
+  "resume_present": "Present"
 }

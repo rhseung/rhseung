@@ -1,2 +1,7 @@
 @layer reset, base, tokens, recipes, utilities;
 @import 'temml/dist/Temml-Local.css' layer(base);
+
+@page {
+  margin: 0;
+  size: A4;
+}

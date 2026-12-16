@@ -30,6 +30,7 @@ const styles = {
     zIndex: 'nav',
   }),
   page: css({
+    '@media print': { padding: 'none' },
     alignItems: 'center',
     display: 'flex',
     flexDirection: 'column',
@@ -77,7 +78,7 @@ export function SiteShell({
   return (
     <div className={styles.page} data-scheme={active?.hue ?? 'neutral'}>
       <div className={cx(styles.column, wide && styles.wide)}>
-        <header className={styles.nav}>
+        <header className={styles.nav} data-print-hide="">
           <nav aria-label={m.nav_location()} className={styles.location}>
             <Link className={styles.name} to="/">
               {m.site_name()}
@@ -99,7 +100,7 @@ export function SiteShell({
           {children}
         </main>
       </div>
-      <div className={styles.end} />
+      <div className={styles.end} data-print-hide="" />
     </div>
   );
 }

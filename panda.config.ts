@@ -139,6 +139,10 @@ export default defineConfig({
     {
       '::selection': { bg: 'border.scheme', color: 'text.neutral.strong' },
       ':focus-visible': { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: '2px' },
+      '@media print': {
+        '[data-print-hide]': { display: 'none' },
+        body: { bg: 'bg.paper' },
+      },
       '*': { fontSizeAdjust: 'ex-height 0.53' },
       '*, ::before, ::after': { cornerShape: 'squircle' },
       a: { color: 'inherit', textDecoration: 'none' },
@@ -213,6 +217,7 @@ export default defineConfig({
             DEFAULT: { value: '{colors.neutral.5}' },
             strong: { value: '{colors.neutral.6}' },
           },
+          paper: { value: '{colors.paper.line}' },
           scheme: byScheme((hue) => `{colors.border.${hue}}`, '{colors.neutral.6}'),
           ...perHue((hue) => ({ value: `{colors.${hue}.5}` })),
         },
@@ -248,6 +253,10 @@ export default defineConfig({
               soft: { value: `{colors.${hue}.ink}` },
               solid: { value: palette[hue].onSolid === 'white' ? white : ink },
             })),
+          },
+          paper: {
+            DEFAULT: { value: '{colors.paper.ink}' },
+            muted: { value: '{colors.paper.muted}' },
           },
           scheme: byScheme((hue) => `{colors.text.${hue}}`, '{colors.neutral.9}'),
           ...perHue((hue) => ({ value: `{colors.${hue}.8}` })),
@@ -573,6 +582,44 @@ export default defineConfig({
           },
         },
       },
+      resume: {
+        date: {
+          value: {
+            fontSize: 'resume.meta',
+            fontVariantNumeric: 'tabular-nums',
+            fontWeight: 'medium',
+            letterSpacing: 'none',
+            lineHeight: 'snug',
+          },
+        },
+        foot: { value: { fontSize: 'resume.foot', fontWeight: 'medium', letterSpacing: 'none' } },
+        label: {
+          value: {
+            fontSize: 'resume.label',
+            fontWeight: 'semibold',
+            letterSpacing: 'label',
+            lineHeight: 'snug',
+            textTransform: 'uppercase',
+          },
+        },
+        name: {
+          value: {
+            fontSize: 'resume.name',
+            fontWeight: 'bold',
+            letterSpacing: 'h1',
+            lineHeight: 'tight',
+          },
+        },
+        note: { value: { fontSize: 'resume.note', letterSpacing: 'none', lineHeight: 'paper' } },
+        title: {
+          value: {
+            fontSize: 'resume.body',
+            fontWeight: 'heading',
+            letterSpacing: 'none',
+            lineHeight: 'normal',
+          },
+        },
+      },
       search: {
         footer: {
           value: {
@@ -645,7 +692,12 @@ export default defineConfig({
         tick: { value: '1.8px' },
       },
       colors: {
-        paper: { value: white },
+        paper: {
+          DEFAULT: { value: white },
+          ink: { value: ink },
+          line: { value: '#18181b17' },
+          muted: { value: '#5f5f68' },
+        },
         scrim: { dark: { value: '#000000a6' }, light: { value: '#18181b38' } },
       },
       durations: {
@@ -683,6 +735,14 @@ export default defineConfig({
           h3: { value: '20px' },
           h4: { value: '18px' },
         },
+        resume: {
+          body: { value: '13.5px' },
+          foot: { value: '10.5px' },
+          label: { value: '11px' },
+          meta: { value: '11.5px' },
+          name: { value: '30px' },
+          note: { value: '12px' },
+        },
       },
       fontWeights: {
         bold: { value: '700' },
@@ -699,6 +759,7 @@ export default defineConfig({
         h4: { value: '-0.018em' },
         h5: { value: '-0.015em' },
         h6: { value: '-0.01em' },
+        label: { value: '0.08em' },
         none: { value: '0' },
       },
       lineHeights: {
@@ -716,6 +777,7 @@ export default defineConfig({
         none: { value: '1' },
         normal: { value: 'normal' },
         note: { value: '22px' },
+        paper: { value: '1.6' },
         prose: {
           DEFAULT: { value: '28px' },
           h1: { value: '36px' },
@@ -753,6 +815,7 @@ export default defineConfig({
         tile: { md: { value: '8px' }, sm: { value: '6px' } },
       },
       sizes: {
+        a4: { height: { value: '297mm' }, width: { value: '210mm' } },
         activity: { legend: { value: '10px' } },
         anchor: { value: '1.2em' },
         avatar: { value: '28px' },
@@ -854,6 +917,16 @@ export default defineConfig({
           rowCompact: { value: '22px' },
         },
         prose: { section: { value: '36px' }, subsection: { value: '28px' } },
+        resume: {
+          cols: { value: '28px' },
+          compact: { end: { value: '28px' }, top: { value: '32px' }, x: { value: '22px' } },
+          end: { value: '56px' },
+          gap: { compact: { value: '22px' }, DEFAULT: { value: '26px' } },
+          label: { value: '6px' },
+          labelGap: { value: '10px' },
+          paper: { value: '64px' },
+          row: { value: '7px' },
+        },
         row: { value: '20px' },
         search: {
           compact: { gap: { value: '12px' }, group: { value: '18px' } },
