@@ -11,7 +11,7 @@ export const buttonStyle = cva({
     alignItems: 'center',
     bg: 'transparent',
     borderRadius: 'full',
-    borderWidth: '0',
+    borderWidth: 'none',
     color: 'text.neutral.strong',
     cornerShape: 'round',
     cursor: 'pointer',

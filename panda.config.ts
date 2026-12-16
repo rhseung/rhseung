@@ -365,6 +365,20 @@ export default defineConfig({
           },
         },
       },
+      detail: {
+        card: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'h6',
+            fontWeight: 'semibold',
+            lineHeight: 'normal',
+          },
+        },
+        label: {
+          value: { fontFamily: 'sans', fontSize: 'b3', fontWeight: 'medium', lineHeight: 'normal' },
+        },
+        summary: { value: { color: 'text.neutral', fontSize: 'b1', lineHeight: 'loose' } },
+      },
       field: {
         value: { fontFamily: 'sans', fontSize: 'b3', fontWeight: 'regular', lineHeight: 'field' },
       },
@@ -460,6 +474,68 @@ export default defineConfig({
           },
         },
       },
+      prose: {
+        body: {
+          value: { fontFamily: 'sans', fontSize: 'b1', letterSpacing: 'none', lineHeight: 'prose' },
+        },
+        code: {
+          value: {
+            fontFamily: 'mono',
+            fontSize: '0.94em',
+            fontVariantLigatures: 'none',
+            fontWeight: '450',
+            letterSpacing: '-0.01em',
+          },
+        },
+        h1: {
+          value: {
+            fontSize: 'prose.h1',
+            fontWeight: 'semibold',
+            letterSpacing: 'h2',
+            lineHeight: 'prose.h1',
+          },
+        },
+        h2: {
+          value: {
+            fontSize: 'prose.h2',
+            fontWeight: 'semibold',
+            letterSpacing: 'h2',
+            lineHeight: 'prose.h2',
+          },
+        },
+        h3: {
+          value: {
+            fontSize: 'prose.h3',
+            fontWeight: 'semibold',
+            letterSpacing: 'h5',
+            lineHeight: 'prose',
+          },
+        },
+        h4: {
+          value: {
+            fontSize: 'prose.h4',
+            fontWeight: 'semibold',
+            letterSpacing: 'h5',
+            lineHeight: 'prose',
+          },
+        },
+        h5: {
+          value: {
+            fontSize: 'b1',
+            fontWeight: 'semibold',
+            letterSpacing: 'h5',
+            lineHeight: 'prose.h5',
+          },
+        },
+        headingCode: {
+          value: {
+            fontFamily: 'mono',
+            fontSize: '0.94em',
+            fontWeight: 'inherit',
+            letterSpacing: 'inherit',
+          },
+        },
+      },
       search: {
         footer: {
           value: {
@@ -524,6 +600,11 @@ export default defineConfig({
       },
     },
     tokens: {
+      borderWidths: {
+        hairline: { value: '1px' },
+        none: { value: '0' },
+        quote: { value: '2px' },
+      },
       colors: {
         paper: { value: white },
         scrim: { dark: { value: '#000000a6' }, light: { value: '#18181b38' } },
@@ -590,9 +671,15 @@ export default defineConfig({
         h2: { value: '1.2' },
         h3: { value: '1.3' },
         h4: { value: '1.4' },
+        loose: { value: '1.75' },
         none: { value: '1' },
         normal: { value: 'normal' },
-        prose: { value: '28px' },
+        prose: {
+          DEFAULT: { value: '28px' },
+          h1: { value: '36px' },
+          h2: { value: '32px' },
+          h5: { value: '24px' },
+        },
         relaxed: { value: '1.8' },
         snug: { value: '1.4' },
         tight: { value: '1.2' },
@@ -607,6 +694,7 @@ export default defineConfig({
       },
       radii: {
         card: { value: '24px' },
+        code: { value: '0.36em' },
         container: { value: '16px' },
         full: { value: '999px' },
         grab: { value: '2px' },
@@ -623,12 +711,14 @@ export default defineConfig({
           tiny: { value: '26px' },
           touch: { value: '44px' },
         },
+        detail: { value: '680px' },
         dialog: { value: '400px' },
         dot: { value: '7px' },
         drawer: { DEFAULT: { value: '320px' }, max: { value: 'calc(100vw - 48px)' } },
         fit: { value: 'fit-content' },
         full: { value: '100%' },
         grab: { height: { value: '4px' }, width: { value: '36px' } },
+        hairline: { value: '1px' },
         icon: { DEFAULT: { value: '16px' }, heading: { value: '0.8em' }, tiny: { value: '14px' } },
         input: { value: '240px' },
         kbd: { value: '20px' },
@@ -648,10 +738,12 @@ export default defineConfig({
       },
       spacing: {
         career: { job: { value: '28px' }, rail: { value: '14px' } },
+        code: { bottom: { value: '0.1em' }, inline: { value: '0.3em' }, top: { value: '0.18em' } },
         control: {
           gap: { value: '6px' },
           inline: { DEFAULT: { value: '14px' }, tiny: { value: '10px' } },
         },
+        detail: { back: { value: '40px' }, block: { value: '48px' }, card: { value: '18px' } },
         dialog: { actions: { value: '12px' }, inset: { value: '22px' } },
         dot: { value: '7px' },
         focus: { value: '2px' },
@@ -667,6 +759,7 @@ export default defineConfig({
           side: { value: '24px' },
           top: { value: '40px' },
         },
+        prose: { section: { value: '36px' }, subsection: { value: '28px' } },
         row: { value: '20px' },
         search: {
           compact: { gap: { value: '12px' }, group: { value: '18px' } },

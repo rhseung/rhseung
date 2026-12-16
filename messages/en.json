@@ -38,5 +38,14 @@
   "career_awards": "Awards and programs",
   "resume": "Résumé",
   "period_current": "Present",
-  "now": "Now"
+  "now": "Now",
+  "project_link_demo": "Demo",
+  "project_link_package": "Package",
+  "project_link_repo": "GitHub",
+  "project_link_site": "Site",
+  "project_link_paper": "Paper",
+  "project_awards": "Awards",
+  "project_other": "Other projects",
+  "previous": "Previous",
+  "next": "Next"
 }

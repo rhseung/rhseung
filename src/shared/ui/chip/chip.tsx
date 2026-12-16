@@ -8,7 +8,7 @@ const chip = cva({
     alignItems: 'center',
     bg: 'bg.neutral.soft',
     borderRadius: 'full',
-    borderWidth: '0',
+    borderWidth: 'none',
     color: 'text.on.neutral.soft',
     cornerShape: 'round',
     cursor: 'pointer',

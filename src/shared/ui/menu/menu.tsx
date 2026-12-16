@@ -47,7 +47,7 @@ const item = cva({
 
 const separator = css({
   borderBlockStartStyle: 'solid',
-  borderBlockStartWidth: '1px',
+  borderBlockStartWidth: 'hairline',
   borderColor: 'border.neutral',
   marginBlock: 'xs',
   marginInline: 'control.inline.tiny',

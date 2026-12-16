@@ -24,7 +24,7 @@ function source(value: unknown): string {
   return value === undefined ? 'undefined' : JSON.stringify(value);
 }
 
-export function moduleSource(exports: Record<string, readonly object[]>, temporalPath: string) {
+export function moduleSource<T extends object>(exports: T, temporalPath: string) {
   return [
     `import { Temporal } from ${JSON.stringify(temporalPath)};`,
     ...Object.entries(exports).map(([name, value]) => `export const ${name} = ${source(value)};`),
