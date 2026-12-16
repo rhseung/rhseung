@@ -3,18 +3,20 @@ import { resolve } from 'node:path';
 import type { Root } from 'hast';
 import type { Plugin } from 'vite';
 import type { Localized } from '../src/shared/db/columns';
-import type { Project } from '../src/shared/db/content-types';
+import type { PostEntry, Project, RenderedBody } from '../src/shared/db/content-types';
+import type { Database } from '../src/shared/db/database';
 import { openMemory, openSnapshot, snapshotPath } from '../src/shared/db/local.server';
 import {
   listAwards,
   listLinkKinds,
   listNotes,
   listPositions,
+  listPosts,
   listProjectCategories,
   listProjects,
   listRelations,
 } from '../src/shared/db/queries';
-import { markdownToTree } from '../src/shared/lib/markdown';
+import { markdownToTree, outline, readingMinutes } from '../src/shared/lib/markdown';
 import { resolveIcon } from './icons';
 import { moduleSource } from './module-source';
 
@@ -34,6 +36,18 @@ async function renderBodies(projects: Project[]) {
   }
   return bodies;
 }
+async function renderPosts(db: Database) {
+  const posts = await listPosts(db);
+  const bodies: Record<string, RenderedBody> = {};
+  const entries: PostEntry[] = [];
+  for (const { body, ...post } of posts) {
+    const tree = await markdownToTree(body);
+    bodies[post.slug] = { outline: outline(tree), tree };
+    entries.push({ ...post, minutes: readingMinutes(body) });
+  }
+  return { bodies, entries };
+}
+
 const resolvedId = `\0${moduleId}`;
 
 export function content(): Plugin {
@@ -53,6 +67,7 @@ export function content(): Plugin {
       const db = hasSnapshot ? openSnapshot() : openMemory().db;
       const projects = await listProjects(db);
       const projectBodies = await renderBodies(projects);
+      const posts = await renderPosts(db);
       return moduleSource(
         {
           awards: await listAwards(db),
@@ -64,6 +79,8 @@ export function content(): Plugin {
           ),
           notes: await listNotes(db),
           positions: await listPositions(db),
+          postBodies: posts.bodies,
+          posts: posts.entries,
           projectBodies,
           projectCategories: await listProjectCategories(db),
           projects,

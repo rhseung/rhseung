@@ -292,6 +292,11 @@ export default defineConfig({
         stat: {
           value: { fontSize: 'h2', fontWeight: 'bold', letterSpacing: 'h1', lineHeight: 'none' },
         },
+        toc: {
+          DEFAULT: { value: { fontSize: 'b3', letterSpacing: 'body', lineHeight: 'normal' } },
+          sheet: { value: { fontSize: 'b2', letterSpacing: 'body', lineHeight: 'snug' } },
+          sheetSub: { value: { fontSize: 'b3', letterSpacing: 'body', lineHeight: 'snug' } },
+        },
       },
       body: {
         b1: { value: { color: 'text.neutral', fontSize: 'b1', lineHeight: 'relaxed' } },
@@ -624,12 +629,12 @@ export default defineConfig({
         none: { value: '0' },
         quote: { value: '2px' },
         stroke: { value: '1.8' },
+        tick: { value: '1.8px' },
       },
       colors: {
         paper: { value: white },
         scrim: { dark: { value: '#000000a6' }, light: { value: '#18181b38' } },
       },
-        tick: { value: '1.8px' },
       durations: {
         fast: { value: '150ms' },
         instant: { value: '0s' },
@@ -753,7 +758,12 @@ export default defineConfig({
         max: { value: 'max-content' },
         menu: { value: '148px' },
         option: { value: '34px' },
-        page: { DEFAULT: { value: '760px' }, end: { value: '96px' } },
+        page: {
+          DEFAULT: { value: '760px' },
+          end: { value: '96px' },
+          wide: { value: 'calc({sizes.page} + {spacing.toc.gap} + {sizes.toc})' },
+        },
+        post: { date: { value: '110px' } },
         rail: { value: '120px' },
         screen: { value: '100dvh' },
         search: {
@@ -764,6 +774,7 @@ export default defineConfig({
         thumb: { value: '120px' },
         tick: { height: { value: '4px' }, width: { value: '8px' } },
         tile: { md: { value: '28px' }, sm: { value: '22px' } },
+        toc: { value: '200px' },
         zero: { value: '0' },
       },
       spacing: {
@@ -803,6 +814,13 @@ export default defineConfig({
           side: { value: '24px' },
           top: { value: '40px' },
         },
+        post: {
+          head: { value: '14px' },
+          list: { value: '28px' },
+          pager: { value: '64px' },
+          row: { value: '26px' },
+          rowCompact: { value: '22px' },
+        },
         prose: { section: { value: '36px' }, subsection: { value: '28px' } },
         row: { value: '20px' },
         search: {
@@ -817,6 +835,12 @@ export default defineConfig({
         sheet: { end: { value: '20px' }, grab: { value: '10px' } },
         sm: { value: '8px' },
         stack: { value: '12px' },
+        toc: {
+          gap: { value: '56px' },
+          indent: { DEFAULT: { value: '14px' }, sheet: { value: '28px' } },
+          item: { value: '5px' },
+          top: { value: '128px' },
+        },
         xl: { value: '32px' },
         xs: { value: '4px' },
         xxl: { value: '48px' },

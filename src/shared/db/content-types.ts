@@ -1,8 +1,11 @@
+import type { Root } from 'hast';
+import type { Heading } from '../lib/markdown';
 import type {
   listAwards,
   listLinkKinds,
   listNotes,
   listPositions,
+  listPosts,
   listProjectCategories,
   listProjects,
   listRelations,
@@ -18,6 +21,12 @@ export type LinkKind = Omit<Awaited<ReturnType<typeof listLinkKinds>>[number], '
   icon: SvgIcon;
 };
 export type Note = Awaited<ReturnType<typeof listNotes>>[number];
+export type Post = Awaited<ReturnType<typeof listPosts>>[number];
+export type PostEntry = Omit<Post, 'body'> & { minutes: number };
+export interface RenderedBody {
+  outline: Heading[];
+  tree: Root;
+}
 export type Position = Awaited<ReturnType<typeof listPositions>>[number];
 export type ProjectCategory = Awaited<ReturnType<typeof listProjectCategories>>[number];
 export type Relation = Awaited<ReturnType<typeof listRelations>>[number];

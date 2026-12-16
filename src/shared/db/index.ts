@@ -4,9 +4,11 @@ export type {
   LinkKind,
   Note,
   Position,
+  PostEntry,
   Project,
   ProjectCategory,
   Relation,
+  RenderedBody,
   SvgIcon,
 } from './content-types';
 export type { ContentLink } from './schema';
@@ -15,6 +17,8 @@ export {
   linkKinds,
   notes,
   positions,
+  postBodies,
+  posts,
   projectBodies,
   projectCategories,
   projects,

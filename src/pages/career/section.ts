@@ -7,6 +7,6 @@ export const section = defineSection({
   icon: BriefcaseIcon,
   keywords: ['career', 'resume', '이력', '경력'],
   label: m.section_career,
-  order: 3,
+  order: 5,
   path: '/career',
 });

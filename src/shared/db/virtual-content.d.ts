@@ -6,15 +6,19 @@ declare module 'virtual:content' {
     LinkKind,
     Note,
     Position,
+    PostEntry,
     Project,
     ProjectCategory,
     Relation,
+    RenderedBody,
   } from '@/shared/db/content-types';
 
   export const awards: Award[];
   export const linkKinds: LinkKind[];
   export const notes: Note[];
   export const positions: Position[];
+  export const postBodies: Record<string, RenderedBody>;
+  export const posts: PostEntry[];
   export const projectCategories: ProjectCategory[];
   export const projectBodies: Record<string, Partial<Localized<Root>>>;
   export const projects: Project[];

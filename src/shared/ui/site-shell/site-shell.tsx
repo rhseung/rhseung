@@ -1,7 +1,7 @@
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link, useLocation, useMatches } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
-import { css } from 'styled-system/css';
+import { css, cx } from 'styled-system/css';
 import ChevronRightIcon from '~icons/keyline-icons/chevron-right';
 import { getLocale, localizeHref, m } from '@/shared/i18n';
 import { buttonStyle } from '@/shared/ui/button';
@@ -38,6 +38,7 @@ const styles = {
     paddingInline: 'page.side',
   }),
   slash: css({ color: 'text.neutral', flex: 'none', height: 'icon.tiny', width: 'icon.tiny' }),
+  wide: css({ xl: { maxWidth: 'page.wide' } }),
 };
 
 function LocaleSwitch() {
@@ -66,6 +67,7 @@ export function SiteShell({
 }) {
   const { pathname } = useLocation();
   const active = activeSection(sections, pathname);
+  const wide = useMatches({ select: (matches) => matches.some((match) => match.staticData.wide) });
 
   useEffect(() => {
     const timer = setTimeout(() => document.documentElement.setAttribute('data-loaded', ''), 500);
@@ -74,7 +76,7 @@ export function SiteShell({
 
   return (
     <div className={styles.page} data-scheme={active?.hue ?? 'neutral'}>
-      <div className={styles.column}>
+      <div className={cx(styles.column, wide && styles.wide)}>
         <header className={styles.nav}>
           <nav aria-label={m.nav_location()} className={styles.location}>
             <Link className={styles.name} to="/">

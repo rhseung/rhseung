@@ -48,5 +48,15 @@
   "md_callout_tip": "Tip",
   "md_callout_important": "Important",
   "md_callout_warning": "Warning",
-  "md_callout_caution": "Caution"
+  "md_callout_caution": "Caution",
+  "section_post": "Posts",
+  "post_empty": "No posts yet.",
+  "post_minutes": "{count} min",
+  "post_other": "More posts",
+  "post_previous": "← Previous",
+  "post_next": "Next →",
+  "toc_title": "On this page",
+  "toc_label": "Contents",
+  "toc_open": "Open contents",
+  "toc_close": "Close contents"
 }
