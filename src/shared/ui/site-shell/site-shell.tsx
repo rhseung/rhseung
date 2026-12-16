@@ -14,7 +14,8 @@ import { SectionMenu } from './section-menu';
 
 const styles = {
   actions: css({ display: 'inline-flex', marginInlineEnd: '-sm' }),
-  body: css({ display: 'flex', flexDirection: 'column', maxWidth: 'page', width: 'full' }),
+  body: css({ display: 'flex', flexDirection: 'column' }),
+  column: css({ display: 'flex', flexDirection: 'column', maxWidth: 'page', width: 'full' }),
   end: css({ flex: 'none', height: 'page.end', marginBlockStart: 'auto' }),
   location: css({ alignItems: 'center', display: 'flex', gap: 'xs', minWidth: 'zero' }),
   name: css({ color: 'text.neutral.strong', textStyle: 'nav.name' }),
@@ -23,11 +24,9 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     marginBlockEnd: 'page.nav',
-    maxWidth: 'page',
     position: 'relative',
     smDown: { marginBlockEnd: 'page.nav.compact' },
     viewTransitionName: 'site-nav',
-    width: 'full',
     zIndex: 'nav',
   }),
   page: css({
@@ -75,27 +74,29 @@ export function SiteShell({
 
   return (
     <div className={styles.page} data-scheme={active?.hue ?? 'neutral'}>
-      <header className={styles.nav}>
-        <nav aria-label={m.nav_location()} className={styles.location}>
-          <Link className={styles.name} to="/">
-            {m.site_name()}
-          </Link>
-          {active ? (
-            <>
-              <ChevronRightIcon aria-hidden className={styles.slash} />
-              <SectionMenu active={active} sections={sections} />
-            </>
-          ) : null}
-        </nav>
-        <div className={styles.actions}>
-          <SearchDialog groups={searchGroups} />
-          <ThemeToggle />
-          <LocaleSwitch />
-        </div>
-      </header>
-      <main className={styles.body} data-page-body="">
-        {children}
-      </main>
+      <div className={styles.column}>
+        <header className={styles.nav}>
+          <nav aria-label={m.nav_location()} className={styles.location}>
+            <Link className={styles.name} to="/">
+              {m.site_name()}
+            </Link>
+            {active ? (
+              <>
+                <ChevronRightIcon aria-hidden className={styles.slash} />
+                <SectionMenu active={active} sections={sections} />
+              </>
+            ) : null}
+          </nav>
+          <div className={styles.actions}>
+            <SearchDialog groups={searchGroups} />
+            <ThemeToggle />
+            <LocaleSwitch />
+          </div>
+        </header>
+        <main className={styles.body} data-page-body="">
+          {children}
+        </main>
+      </div>
       <div className={styles.end} />
     </div>
   );
