@@ -51,6 +51,7 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. 재작�
 | [0030](0030-paraglide-3-locale-urls.md)       | Paraglide 3, 두 언어 모두 접두사      | 확정                    |
 | [0031](0031-global-styles-and-state-layer.md) | 전역 스타일과 상태 막                 | 확정                    |
 | [0032](0032-site-shell.md)                    | 사이트 껍데기: 메뉴, 테마, 전환, 검색 | 확정                    |
+| [0033](0033-data-layer.md)                    | 데이터: Drizzle RC, D1, SQLite 스냅샷 | 확정                    |
 
 ## 형식
 
