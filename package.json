@@ -14,7 +14,7 @@
     "gen": "paraglide-js compile --silent && tsr generate && bun scripts/registries.ts && cf workers types && panda codegen --silent",
     "postinstall": "bun run gen",
     "preview": "vp preview",
-    "storybook": "storybook dev --port 6006 --no-open",
+    "storybook": "storybook dev --port 6006",
     "test": "vp test"
   },
   "dependencies": {
