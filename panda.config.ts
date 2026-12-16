@@ -158,7 +158,8 @@ export default defineConfig({
           block: { value: '{colors.neutral.3}' },
           danger: {
             soft: { value: '{colors.bg.red.soft}' },
-            solid: { value: '{colors.bg.red.solid}' },
+            // 빨강 solid 는 sRGB 에서 흰 글씨 대비가 4.2 라 4.5 에 못 미친다. 경고 버튼은 흰 글씨용 deep 을 쓴다.
+            solid: { value: '{colors.bg.red.deep}' },
           },
           neutral: {
             soft: { value: '{colors.neutral.4}' },
@@ -224,6 +225,7 @@ export default defineConfig({
         ...perHue(hueSteps),
       },
       shadows: {
+        control: { outline: { value: 'inset 0 0 0 1px {colors.border.neutral.strong}' } },
         hairline: themed(
           'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 9%, transparent)',
           'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 11%, transparent)',
@@ -269,6 +271,26 @@ export default defineConfig({
             fontSize: 'c1',
             letterSpacing: 'none',
             lineHeight: 'snug',
+          },
+        },
+      },
+      control: {
+        base: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'b3',
+            fontWeight: 'medium',
+            letterSpacing: 'body',
+            lineHeight: 'none',
+          },
+        },
+        tiny: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'c1',
+            fontWeight: 'medium',
+            letterSpacing: 'body',
+            lineHeight: 'none',
           },
         },
       },
@@ -349,6 +371,7 @@ export default defineConfig({
         h2: { value: '1.2' },
         h3: { value: '1.3' },
         h4: { value: '1.4' },
+        none: { value: '1' },
         prose: { value: '28px' },
         relaxed: { value: '1.8' },
         snug: { value: '1.4' },
@@ -378,12 +401,50 @@ export default defineConfig({
         page: { value: '760px' },
       },
       spacing: {
+        control: {
+          gap: { value: '6px' },
+          inline: { DEFAULT: { value: '14px' }, tiny: { value: '10px' } },
+        },
         lg: { value: '24px' },
         md: { value: '16px' },
         sm: { value: '8px' },
         xl: { value: '32px' },
         xs: { value: '4px' },
         xxl: { value: '48px' },
+      },
+    },
+  },
+  utilities: {
+    extend: {
+      // 눌림과 hover 를 배경색 대신 글자색(currentColor) 막으로 칠한다. 배경이 투명, soft, solid 어느 것이든
+      // 같은 규칙으로 어두워지고, 영역 색이 바뀌어도 따로 적을 것이 없다. solid 는 막이 더 진해야 보인다.
+      stateLayer: {
+        transform(value: 'base' | 'solid') {
+          const hover = value === 'solid' ? 'opacity.solidHover' : 'opacity.hover';
+          const press = value === 'solid' ? 'opacity.solidPress' : 'opacity.press';
+          return {
+            '@media (hover: hover)': {
+              '&:is(:hover, [data-hover]):not([data-disabled])::before': { opacity: `{${hover}}` },
+            },
+            '&::before': {
+              background: 'currentColor',
+              borderRadius: 'inherit',
+              content: '""',
+              inset: '0',
+              opacity: '0',
+              pointerEvents: 'none',
+              position: 'absolute',
+              transitionDuration: 'fast',
+              transitionProperty: 'opacity',
+              transitionTimingFunction: 'out',
+              zIndex: '-1',
+            },
+            '&:active:not([data-disabled])::before': { opacity: `{${press}}` },
+            isolation: 'isolate',
+            position: 'relative',
+          };
+        },
+        values: ['base', 'solid'],
       },
     },
   },
