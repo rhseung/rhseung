@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
-import { css } from 'styled-system/css';
+import { css, cx } from 'styled-system/css';
 import SearchIcon from '~icons/keyline-icons/search';
 import type { Project } from '@/shared/db';
 import { projects } from '@/shared/db';
@@ -25,13 +25,14 @@ type Category = (typeof categories)[number]['value'];
 const styles = {
   count: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
   cover: css({
-    aspectRatio: '16 / 9',
+    aspectRatio: '4 / 3',
     bg: 'bg.neutral.soft',
     borderRadius: 'standard',
     overflow: 'hidden',
-    width: 'full',
+    width: 'thumb',
   }),
   coverImage: css({ display: 'block', height: 'full', objectFit: 'cover', width: 'full' }),
+  coverSlot: css({ smDown: { display: 'none' } }),
   dot: css({
     bg: 'bg.scheme.solid',
     borderRadius: 'full',
@@ -61,14 +62,25 @@ const styles = {
     bg: 'bg.card',
     borderRadius: 'panel',
     color: 'inherit',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'md',
+    display: 'grid',
+    gap: 'lg',
+    gridTemplateColumns: 'minmax(0, 1fr)',
     padding: 'row',
+    smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
     stateLayer: 'base',
   }),
   rowText: css({ display: 'flex', flexDirection: 'column', gap: 'sm', minWidth: 'zero' }),
-  rowTop: css({ display: 'flex', flexDirection: 'column', gap: 'xs' }),
+  rowTop: css({
+    alignItems: 'baseline',
+    display: 'flex',
+    gap: 'md',
+    justifyContent: 'space-between',
+    smDown: { flexDirection: 'column', gap: 'xs' },
+  }),
+  rowWithCover: css({
+    gridTemplateColumns: 'minmax(0, 1fr) token(sizes.thumb)',
+    smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
+  }),
   search: css({ smDown: { width: 'full' }, width: 'input' }),
   segmentCount: css({ color: 'text.neutral', fontSize: 'c2' }),
   stack: css({ color: 'text.neutral', textStyle: 'meta.c2' }),
@@ -83,17 +95,11 @@ const styles = {
   }),
   year: css({
     color: 'text.neutral',
-    gridColumn: '1 / -1',
     marginBlockEnd: 'xs',
     paddingInline: 'row',
     textStyle: 'list.year',
   }),
-  yearGroup: css({
-    display: 'grid',
-    gap: 'stack',
-    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-    smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
-  }),
+  yearGroup: css({ display: 'flex', flexDirection: 'column', gap: 'stack' }),
 };
 
 function ProjectRow({ project }: { project: Project }) {
@@ -101,17 +107,11 @@ function ProjectRow({ project }: { project: Project }) {
   const { coverAlt, summary, title } = project.text[locale];
   const ongoing = project.status === 'active';
   return (
-    <Link className={styles.row} params={{ slug: project.slug }} to="/projects/$slug">
-      {project.cover ? (
-        <div className={styles.cover}>
-          <img
-            alt={coverAlt ?? ''}
-            className={styles.coverImage}
-            loading="lazy"
-            src={`/media/${project.cover}`}
-          />
-        </div>
-      ) : null}
+    <Link
+      className={cx(styles.row, project.cover && styles.rowWithCover)}
+      params={{ slug: project.slug }}
+      to="/projects/$slug"
+    >
       <div className={styles.rowText}>
         <div className={styles.rowTop}>
           <span className={styles.title} data-title="">
@@ -125,6 +125,16 @@ function ProjectRow({ project }: { project: Project }) {
         <p className={styles.summary}>{summary}</p>
         <span className={styles.stack}>{project.stack.join(', ')}</span>
       </div>
+      {project.cover ? (
+        <div className={cx(styles.coverSlot, styles.cover)}>
+          <img
+            alt={coverAlt ?? ''}
+            className={styles.coverImage}
+            loading="lazy"
+            src={`/media/${project.cover}`}
+          />
+        </div>
+      ) : null}
     </Link>
   );
 }
