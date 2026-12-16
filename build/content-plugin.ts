@@ -28,7 +28,6 @@ import {
   markdownToTree,
   noteMentions,
   outline,
-  readingMinutes,
 } from '../src/shared/lib/markdown';
 import { fetchContributions } from './contributions';
 import { resolveIcon } from './icons';
@@ -59,7 +58,7 @@ async function renderNotes(db: Database) {
   for (const { body, ...note } of notes) {
     const tree = await markdownToTree(body, { notes: titles });
     bodies[note.slug] = { backlinks: [], outline: outline(tree), tree };
-    entries.push({ ...note, minutes: readingMinutes(body) });
+    entries.push(note);
     linked.push({ mentions: noteMentions(tree), slug: note.slug, title: note.title });
   }
   for (const [slug, links] of collectBacklinks(linked)) {
@@ -78,7 +77,7 @@ async function renderPosts(db: Database) {
   for (const { body, ...post } of posts) {
     const tree = await markdownToTree(body);
     bodies[post.slug] = { outline: outline(tree), tree };
-    entries.push({ ...post, minutes: readingMinutes(body) });
+    entries.push(post);
   }
   return { bodies, entries };
 }

@@ -21,13 +21,3 @@ export function outline(tree: Root) {
   });
   return headings;
 }
-
-const fence = /^ *(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ *\1[ \t]*$/gm;
-
-export function readingMinutes(source: string) {
-  const prose = source
-    .replaceAll(fence, (block) => ' '.repeat(Math.round(block.length / 4)))
-    .replaceAll(/\]\([^)]*\)/g, ']')
-    .replaceAll(/\s+/g, '');
-  return Math.max(1, Math.round(prose.length / 500));
-}

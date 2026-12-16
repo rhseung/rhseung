@@ -2,14 +2,7 @@ import type { Element, Root } from 'hast';
 import { toString } from 'hast-util-to-string';
 import { visit } from 'unist-util-visit';
 import { expect, test } from 'vite-plus/test';
-import {
-  collectBacklinks,
-  markdownToTree,
-  noteMentions,
-  outline,
-  readingMinutes,
-  snippet,
-} from '.';
+import { collectBacklinks, markdownToTree, noteMentions, outline, snippet } from '.';
 
 function find(tree: Root, tagName: string) {
   const found: Element[] = [];
@@ -113,12 +106,6 @@ test('the outline lists h2 and h3 but not the footnote heading', async () => {
     { depth: 2, id: '하나', text: '하나' },
     { depth: 3, id: '둘', text: '둘' },
   ]);
-});
-
-test('reading time counts prose and weighs code blocks lightly', () => {
-  expect(readingMinutes('짧은 글')).toBe(1);
-  expect(readingMinutes('가'.repeat(1500))).toBe(3);
-  expect(readingMinutes(`\`\`\`\n${'x'.repeat(2000)}\n\`\`\``)).toBe(1);
 });
 
 test('list items always hold paragraphs so nested blocks get the same spacing', async () => {

@@ -28,12 +28,12 @@ export type LinkKind = Omit<Awaited<ReturnType<typeof listLinkKinds>>[number], '
 };
 export type Note = Awaited<ReturnType<typeof listNotes>>[number];
 export type { Backlink };
-export type NoteEntry = Omit<Note, 'body'> & { minutes: number };
+export type NoteEntry = Omit<Note, 'body'>;
 export interface NoteBody extends RenderedBody {
   backlinks: Backlink[];
 }
 export type Post = Awaited<ReturnType<typeof listPosts>>[number];
-export type PostEntry = Omit<Post, 'body'> & { minutes: number };
+export type PostEntry = Omit<Post, 'body'>;
 export interface RenderedBody {
   outline: Heading[];
   tree: Root;

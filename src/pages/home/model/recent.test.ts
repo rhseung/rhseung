@@ -10,7 +10,6 @@ function both<T>(value: T) {
 
 const post = (slug: string, at: string): PostEntry => ({
   createdAt: now,
-  minutes: 1,
   publishedAt: Temporal.Instant.from(at),
   slug,
   summary: '',

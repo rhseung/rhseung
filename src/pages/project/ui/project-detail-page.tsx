@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { css, cx } from 'styled-system/css';
+import CalendarIcon from '~icons/keyline-icons/calendar';
+import TagIcon from '~icons/keyline-icons/tag';
 import type { ContentLink, Project, SvgIcon } from '@/shared/db';
 import {
   awards,
@@ -13,8 +15,8 @@ import {
 import { getLocale, m } from '@/shared/i18n';
 import { periodLabel, yearMonthLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
+import { DetailMeta } from '@/shared/ui/detail-meta';
 import { Markdown } from '@/shared/ui/markdown';
-import { section } from '../section';
 
 const styles = {
   award: css({
@@ -28,16 +30,6 @@ const styles = {
   }),
   awardMeta: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
   awardTitle: css({ color: 'text.neutral.strong', fontWeight: 'semibold' }),
-  back: css({
-    _hover: { textDecorationColor: 'currentColor' },
-    color: 'text.neutral',
-    textDecorationColor: 'text.neutral/40',
-    textDecorationLine: 'underline',
-    textDecorationThickness: '0.075em',
-    textStyle: 'meta.c1',
-    textUnderlineOffset: '0.22em',
-  }),
-  backRow: css({ marginBlockEnd: 'detail.back' }),
   body: css({ marginBlockStart: 'detail.block' }),
   card: css({
     _hover: { bg: 'bg.neutral.soft' },
@@ -80,14 +72,6 @@ const styles = {
     gap: 'sm',
     paddingBlockStart: 'xs',
   }),
-  meta: css({
-    '& > svg': { color: 'text.scheme', flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
-    alignItems: 'center',
-    color: 'text.neutral',
-    display: 'inline-flex',
-    gap: 'control.gap',
-    textStyle: 'meta.c1',
-  }),
   nav: css({
     display: 'grid',
     gap: 'heading',
@@ -97,7 +81,11 @@ const styles = {
   }),
   subheading: css({ color: 'text.neutral', marginBlockEnd: 'heading', textStyle: 'detail.label' }),
   summary: css({ textStyle: 'detail.summary' }),
-  title: css({ color: 'text.neutral.strong', textStyle: 'headline.h1' }),
+  title: css({
+    color: 'text.neutral.strong',
+    smDown: { textStyle: 'headline.compact' },
+    textStyle: 'headline.h1',
+  }),
 };
 
 function linkEntries(links: ContentLink[]) {
@@ -126,20 +114,31 @@ export function ProjectDetailPage({ project }: { project: Project }) {
 
   return (
     <>
-      <nav className={styles.backRow}>
-        <Link className={styles.back} to="/projects">
-          ← {section.label()}
-        </Link>
-      </nav>
       <header className={styles.header}>
-        <span className={styles.meta}>
-          <section.icon aria-hidden />
-          {projectCategories.find(({ slug }) => slug === project.category)?.label[locale]},{' '}
-          {periodLabel(project.start, project.end, { ongoing, present: m.period_present() })}
-          {ongoing ? <span className={styles.dot} /> : null}
-        </span>
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.summary}>{summary}</p>
+        <DetailMeta
+          items={[
+            {
+              icon: CalendarIcon,
+              id: 'period',
+              label: (
+                <>
+                  {periodLabel(project.start, project.end, {
+                    ongoing,
+                    present: m.period_present(),
+                  })}
+                  {ongoing ? <span className={styles.dot} /> : null}
+                </>
+              ),
+            },
+            {
+              icon: TagIcon,
+              id: 'category',
+              label: projectCategories.find(({ slug }) => slug === project.category)?.label[locale],
+            },
+          ]}
+        />
         {links.length > 0 ? (
           <div className={styles.links}>
             {links.map(({ href, kind }) => (

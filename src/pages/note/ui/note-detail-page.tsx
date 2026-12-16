@@ -1,25 +1,17 @@
 import { Link } from '@tanstack/react-router';
 import { css } from 'styled-system/css';
+import CalendarIcon from '~icons/keyline-icons/calendar';
+import TagIcon from '~icons/keyline-icons/tag';
 import type { NoteEntry } from '@/shared/db';
 import { noteBodies } from '@/shared/db';
 import { m } from '@/shared/i18n';
 import { dayLabel } from '@/shared/lib/period';
+import { DetailMeta } from '@/shared/ui/detail-meta';
 import { Markdown } from '@/shared/ui/markdown';
 import { SideToc, TocSheet, useActiveHeading } from '@/shared/ui/toc';
-import { section } from '../section';
 
 const styles = {
   aside: css({ display: 'none', paddingBlockStart: 'toc.top', xl: { display: 'block' } }),
-  back: css({
-    _hover: { textDecorationColor: 'currentColor' },
-    color: 'text.neutral',
-    textDecorationColor: 'text.neutral/40',
-    textDecorationLine: 'underline',
-    textDecorationThickness: '0.075em',
-    textStyle: 'meta.c1',
-    textUnderlineOffset: '0.22em',
-  }),
-  backRow: css({ marginBlockEnd: 'detail.back', smDown: { marginBlockEnd: 'lg' } }),
   card: css({
     bg: 'bg.surface',
     borderRadius: 'container',
@@ -60,20 +52,12 @@ const styles = {
     marginBlockStart: 'detail.block',
   }),
   linkedTitle: css({ color: 'text.neutral.strong', textStyle: 'headline.h6' }),
-  meta: css({
-    '& > svg': { color: 'text.scheme', flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
-    alignItems: 'center',
-    color: 'text.neutral',
-    display: 'inline-flex',
-    gap: 'control.gap',
-    textStyle: 'meta.c1',
-  }),
   none: css({ textStyle: 'body.b3' }),
   sheet: css({ xl: { display: 'none' } }),
   summary: css({ fontSize: 'b1', textStyle: 'body.b2' }),
   title: css({
     color: 'text.neutral.strong',
-    smDown: { textStyle: 'headline.h2' },
+    smDown: { textStyle: 'headline.compact' },
     textStyle: 'headline.h1',
   }),
 };
@@ -108,26 +92,19 @@ export function NoteDetailPage({ note }: { note: NoteEntry }) {
   ];
   const active = useActiveHeading(outline.map((heading) => heading.id));
   const meta = [
-    ...(note.publishedAt ? [dayLabel(note.publishedAt)] : []),
-    ...note.tags,
-    m.post_minutes({ count: note.minutes }),
-  ].join(', ');
+    ...(note.publishedAt
+      ? [{ icon: CalendarIcon, id: 'date', label: dayLabel(note.publishedAt) }]
+      : []),
+    ...(note.tags.length > 0 ? [{ icon: TagIcon, id: 'tags', label: note.tags.join(', ') }] : []),
+  ];
 
   return (
     <div className={styles.layout}>
       <article>
-        <nav className={styles.backRow}>
-          <Link className={styles.back} to="/notes">
-            ← {section.label()}
-          </Link>
-        </nav>
         <header className={styles.header}>
-          <span className={styles.meta}>
-            <section.icon aria-hidden />
-            {meta}
-          </span>
           <h1 className={styles.title}>{note.title}</h1>
           {note.summary ? <p className={styles.summary}>{note.summary}</p> : null}
+          <DetailMeta items={meta} />
         </header>
         {outline.length > 0 ? (
           <div className={styles.sheet}>

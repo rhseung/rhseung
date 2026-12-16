@@ -1,11 +1,14 @@
+import CalendarIcon from '~icons/keyline-icons/calendar';
+import TagIcon from '~icons/keyline-icons/tag';
 import type { PostEntry } from '@/shared/db';
-import { m } from '@/shared/i18n';
 import { dayLabel } from '@/shared/lib/period';
+import type { DetailMetaItem } from '@/shared/ui/detail-meta';
 
-export function postMeta(post: PostEntry, { withDate = false } = {}) {
+export function postMeta(post: PostEntry): DetailMetaItem[] {
   return [
-    ...(withDate && post.publishedAt ? [dayLabel(post.publishedAt)] : []),
-    ...post.tags,
-    m.post_minutes({ count: post.minutes }),
-  ].join(', ');
+    ...(post.publishedAt
+      ? [{ icon: CalendarIcon, id: 'date', label: dayLabel(post.publishedAt) }]
+      : []),
+    ...(post.tags.length > 0 ? [{ icon: TagIcon, id: 'tags', label: post.tags.join(', ') }] : []),
+  ];
 }

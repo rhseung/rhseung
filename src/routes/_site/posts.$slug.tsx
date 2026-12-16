@@ -10,11 +10,11 @@ export const Route = createFileRoute('/_site/posts/$slug')({
     if (!post) {
       throw notFoundError();
     }
-    return post;
+    return { crumb: post.title, post };
   },
   staticData: { wide: true },
 });
 
 function PostRoute() {
-  return <PostDetailPage post={Route.useLoaderData()} />;
+  return <PostDetailPage post={Route.useLoaderData().post} />;
 }

@@ -5,7 +5,6 @@ import { m } from '@/shared/i18n';
 import { dayLabel } from '@/shared/lib/period';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { section } from '../section';
-import { postMeta } from './post-meta';
 
 const styles = {
   body: css({ display: 'flex', flexDirection: 'column', gap: 'sm', minWidth: 'zero' }),
@@ -65,7 +64,9 @@ export function PostListPage() {
                   {post.title}
                 </span>
                 <span className={styles.summary}>{post.summary}</span>
-                <span className={styles.meta}>{postMeta(post)}</span>
+                {post.tags.length > 0 ? (
+                  <span className={styles.meta}>{post.tags.join(', ')}</span>
+                ) : null}
               </span>
             </Link>
           ))}

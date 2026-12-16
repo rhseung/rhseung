@@ -418,12 +418,28 @@ export default defineConfig({
         label: {
           value: { fontFamily: 'sans', fontSize: 'b3', fontWeight: 'medium', lineHeight: 'normal' },
         },
+        meta: {
+          value: {
+            fontSize: 'b3',
+            fontVariantNumeric: 'tabular-nums',
+            letterSpacing: 'none',
+            lineHeight: 'snug',
+          },
+        },
         summary: { value: { color: 'text.neutral', fontSize: 'b1', lineHeight: 'loose' } },
       },
       field: {
         value: { fontFamily: 'sans', fontSize: 'b3', fontWeight: 'regular', lineHeight: 'field' },
       },
       headline: {
+        compact: {
+          value: {
+            fontSize: 'h1Compact',
+            fontWeight: 'bold',
+            letterSpacing: 'h1',
+            lineHeight: 'h2',
+          },
+        },
         h1: {
           value: { fontSize: 'h1', fontWeight: 'bold', letterSpacing: 'h1', lineHeight: 'h1' },
         },
@@ -724,6 +740,7 @@ export default defineConfig({
         c1: { value: '12px' },
         c2: { value: '11px' },
         h1: { value: '40px' },
+        h1Compact: { value: '32px' },
         h2: { value: '28px' },
         h3: { value: '22px' },
         h4: { value: '18px' },

@@ -16,6 +16,20 @@ const styles = {
   actions: css({ display: 'inline-flex', marginInlineEnd: '-sm' }),
   body: css({ display: 'flex', flexDirection: 'column' }),
   column: css({ display: 'flex', flexDirection: 'column', maxWidth: 'page', width: 'full' }),
+  crumb: css({
+    alignItems: 'center',
+    display: 'flex',
+    gap: 'xs',
+    minWidth: 'zero',
+    smDown: { display: 'none' },
+  }),
+  crumbText: css({
+    color: 'text.neutral',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    textStyle: 'nav.name',
+    whiteSpace: 'nowrap',
+  }),
   end: css({ flex: 'none', height: 'page.end', marginBlockStart: 'auto' }),
   location: css({ alignItems: 'center', display: 'flex', gap: 'xs', minWidth: 'zero' }),
   name: css({ color: 'text.neutral.strong', textStyle: 'nav.name' }),
@@ -57,6 +71,15 @@ function LocaleSwitch() {
   );
 }
 
+function crumbOf(data: unknown) {
+  return typeof data === 'object' &&
+    data !== null &&
+    'crumb' in data &&
+    typeof data.crumb === 'string'
+    ? data.crumb
+    : undefined;
+}
+
 export function SiteShell({
   children,
   searchGroups,
@@ -69,6 +92,9 @@ export function SiteShell({
   const { pathname } = useLocation();
   const active = activeSection(sections, pathname);
   const wide = useMatches({ select: (matches) => matches.some((match) => match.staticData.wide) });
+  const crumb = useMatches({
+    select: (matches) => matches.map((match) => crumbOf(match.loaderData)).findLast(Boolean),
+  });
 
   useEffect(() => {
     const timer = setTimeout(() => document.documentElement.setAttribute('data-loaded', ''), 500);
@@ -88,6 +114,14 @@ export function SiteShell({
                 <ChevronRightIcon aria-hidden className={styles.slash} />
                 <SectionMenu active={active} sections={sections} />
               </>
+            ) : null}
+            {crumb ? (
+              <span className={styles.crumb}>
+                <ChevronRightIcon aria-hidden className={styles.slash} />
+                <span aria-current="page" className={styles.crumbText}>
+                  {crumb}
+                </span>
+              </span>
             ) : null}
           </nav>
           <div className={styles.actions}>

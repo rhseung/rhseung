@@ -3,9 +3,9 @@ import { css, cx } from 'styled-system/css';
 import type { PostEntry } from '@/shared/db';
 import { postBodies, posts } from '@/shared/db';
 import { m } from '@/shared/i18n';
+import { DetailMeta } from '@/shared/ui/detail-meta';
 import { Markdown } from '@/shared/ui/markdown';
 import { SideToc, TocSheet, useActiveHeading } from '@/shared/ui/toc';
-import { section } from '../section';
 import { postMeta } from './post-meta';
 
 const styles = {
@@ -14,16 +14,6 @@ const styles = {
     paddingBlockStart: 'toc.top',
     xl: { display: 'block' },
   }),
-  back: css({
-    _hover: { textDecorationColor: 'currentColor' },
-    color: 'text.neutral',
-    textDecorationColor: 'text.neutral/40',
-    textDecorationLine: 'underline',
-    textDecorationThickness: '0.075em',
-    textStyle: 'meta.c1',
-    textUnderlineOffset: '0.22em',
-  }),
-  backRow: css({ marginBlockEnd: 'detail.back', smDown: { marginBlockEnd: 'row' } }),
   card: css({
     _hover: { bg: 'bg.block' },
     borderRadius: 'container',
@@ -54,14 +44,6 @@ const styles = {
     gridTemplateColumns: 'minmax(0, 1fr)',
     xl: { columnGap: 'toc.gap', gridTemplateColumns: 'minmax(0, 1fr) token(sizes.toc)' },
   }),
-  meta: css({
-    '& > svg': { color: 'text.scheme', flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
-    alignItems: 'center',
-    color: 'text.neutral',
-    display: 'inline-flex',
-    gap: 'control.gap',
-    textStyle: 'meta.c1',
-  }),
   nav: css({
     boxShadow: 'divider.top',
     display: 'grid',
@@ -75,7 +57,7 @@ const styles = {
   summary: css({ textStyle: 'body.b1' }),
   title: css({
     color: 'text.neutral.strong',
-    smDown: { textStyle: 'headline.h2' },
+    smDown: { textStyle: 'headline.compact' },
     textStyle: 'headline.h1',
   }),
 };
@@ -115,18 +97,10 @@ export function PostDetailPage({ post }: { post: PostEntry }) {
   return (
     <div className={styles.layout}>
       <article>
-        <nav className={styles.backRow}>
-          <Link className={styles.back} to="/posts">
-            ← {section.label()}
-          </Link>
-        </nav>
         <header className={styles.header}>
-          <span className={styles.meta}>
-            <section.icon aria-hidden />
-            {postMeta(post, { withDate: true })}
-          </span>
           <h1 className={styles.title}>{post.title}</h1>
           {post.summary ? <p className={styles.summary}>{post.summary}</p> : null}
+          <DetailMeta items={postMeta(post)} />
         </header>
         {outline.length > 0 ? (
           <div className={styles.sheet}>

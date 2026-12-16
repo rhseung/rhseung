@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ProjectDetailPage } from '@/pages/project';
 import { projects } from '@/shared/db';
+import { getLocale } from '@/shared/i18n';
 import { notFoundError } from '@/shared/lib/route';
 
 export const Route = createFileRoute('/_site/projects/$slug')({
@@ -10,10 +11,10 @@ export const Route = createFileRoute('/_site/projects/$slug')({
     if (!project) {
       throw notFoundError();
     }
-    return project;
+    return { crumb: project.title[getLocale()], project };
   },
 });
 
 function ProjectRoute() {
-  return <ProjectDetailPage project={Route.useLoaderData()} />;
+  return <ProjectDetailPage project={Route.useLoaderData().project} />;
 }

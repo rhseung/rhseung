@@ -10,11 +10,11 @@ export const Route = createFileRoute('/_site/notes/$slug')({
     if (!note) {
       throw notFoundError();
     }
-    return note;
+    return { crumb: note.title, note };
   },
   staticData: { wide: true },
 });
 
 function NoteRoute() {
-  return <NoteDetailPage note={Route.useLoaderData()} />;
+  return <NoteDetailPage note={Route.useLoaderData().note} />;
 }
