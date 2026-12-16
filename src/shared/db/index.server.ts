@@ -6,6 +6,7 @@ export {
   getNote,
   getProject,
   listAwards,
+  listLinkKinds,
   listNotes,
   listPositions,
   listPosts,

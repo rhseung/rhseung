@@ -7,12 +7,14 @@ import type { Project } from '../src/shared/db/content-types';
 import { openMemory, openSnapshot, snapshotPath } from '../src/shared/db/local.server';
 import {
   listAwards,
+  listLinkKinds,
   listNotes,
   listPositions,
   listProjectCategories,
   listProjects,
 } from '../src/shared/db/queries';
 import { markdownToTree } from '../src/shared/lib/markdown';
+import { resolveIcon } from './icons';
 import { moduleSource } from './module-source';
 
 const moduleId = 'virtual:content';
@@ -53,6 +55,12 @@ export function content(): Plugin {
       return moduleSource(
         {
           awards: await listAwards(db),
+          linkKinds: await Promise.all(
+            (await listLinkKinds(db)).map(async (kind) => ({
+              ...kind,
+              icon: await resolveIcon(kind.icon),
+            })),
+          ),
           notes: await listNotes(db),
           positions: await listPositions(db),
           projectBodies,

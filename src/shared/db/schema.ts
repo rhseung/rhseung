@@ -6,13 +6,17 @@ export const projectProgress = ['in-progress', 'done'] as const;
 export const positionKinds = ['experience', 'education'] as const;
 export const researchKinds = ['paper', 'project'] as const;
 
-export interface Links {
-  demo?: string;
-  package?: string;
-  paper?: string;
-  repo?: string;
-  site?: string;
+export interface ContentLink {
+  kind: string;
+  url: string;
 }
+
+export const linkKinds = snakeCase.table('link_kinds', {
+  icon: text().notNull(),
+  label: json<Localized<string>>().notNull(),
+  slug: text().primaryKey(),
+  ...timestamps(),
+});
 
 export const projectCategories = snakeCase.table('project_categories', {
   label: json<Localized<string>>().notNull(),
@@ -29,7 +33,7 @@ export const projects = snakeCase.table('projects', {
     .references(() => projectCategories.slug),
   cover: text(),
   end: yearMonth(),
-  links: json<Links>().notNull().default({}),
+  links: json<ContentLink[]>().notNull().default([]),
   pinned: integer({ mode: 'boolean' }).notNull().default(false),
   progress: text({ enum: projectProgress }).notNull(),
   slug: text().primaryKey(),
@@ -73,7 +77,7 @@ export const posts = snakeCase.table(
 export const positions = snakeCase.table('positions', {
   end: yearMonth(),
   kind: text({ enum: positionKinds }).notNull(),
-  links: json<Links>().notNull().default({}),
+  links: json<ContentLink[]>().notNull().default([]),
   logo: text(),
   slug: text().primaryKey(),
   start: yearMonth().notNull(),
@@ -95,7 +99,7 @@ export const awards = snakeCase.table('awards', {
 export const research = snakeCase.table('research', {
   end: yearMonth(),
   kind: text({ enum: researchKinds }).notNull(),
-  links: json<Links>().notNull().default({}),
+  links: json<ContentLink[]>().notNull().default([]),
   slug: text().primaryKey(),
   start: yearMonth().notNull(),
   text: json<Localized<{ org: string; role: string; summary: string; title: string }>>().notNull(),

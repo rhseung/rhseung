@@ -1,24 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import { css, cx } from 'styled-system/css';
-import ArrowUpRightIcon from '~icons/keyline-icons/arrow-up-right';
-import GithubIcon from '~icons/simple-icons/github';
-import type { Links, Project } from '@/shared/db';
-import { awards, projectBodies, projectCategories, projects } from '@/shared/db';
+import type { ContentLink, Project, SvgIcon } from '@/shared/db';
+import { awards, linkKinds, projectBodies, projectCategories, projects } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
 import { periodLabel, yearMonthLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
 import { Markdown } from '@/shared/ui/markdown';
 import { section } from '../section';
-
-const linkLabels: Record<keyof Links, () => string> = {
-  demo: m.project_link_demo,
-  package: m.project_link_package,
-  paper: m.project_link_paper,
-  repo: m.project_link_repo,
-  site: m.project_link_site,
-};
-
-const linkOrder = ['repo', 'demo', 'package', 'site', 'paper'] as const satisfies (keyof Links)[];
 
 const styles = {
   award: css({
@@ -104,11 +92,15 @@ const styles = {
   title: css({ color: 'text.neutral.strong', textStyle: 'headline.h1' }),
 };
 
-function linkEntries(links: Links) {
-  return linkOrder.flatMap((key) => {
-    const href = links[key];
-    return href ? [{ href, key }] : [];
+function linkEntries(links: ContentLink[]) {
+  return links.flatMap(({ kind, url }) => {
+    const found = linkKinds.find(({ slug }) => slug === kind);
+    return found ? [{ href: url, kind: found }] : [];
   });
+}
+
+function IconSvg({ icon }: { icon: SvgIcon }) {
+  return <svg aria-hidden dangerouslySetInnerHTML={{ __html: icon.body }} viewBox={icon.viewBox} />;
 }
 
 export function ProjectDetailPage({ project }: { project: Project }) {
@@ -141,16 +133,16 @@ export function ProjectDetailPage({ project }: { project: Project }) {
         <p className={styles.summary}>{summary}</p>
         {links.length > 0 ? (
           <div className={styles.links}>
-            {links.map(({ href, key }) => (
+            {links.map(({ href, kind }) => (
               <Button
-                key={key}
+                key={href}
                 nativeButton={false}
                 render={<a href={href} rel="noreferrer" target="_blank" />}
                 size="tiny"
                 variant="soft"
               >
-                {key === 'repo' ? <GithubIcon aria-hidden /> : <ArrowUpRightIcon aria-hidden />}
-                {linkLabels[key]()}
+                <IconSvg icon={kind.icon} />
+                {kind.label[locale]}
               </Button>
             ))}
           </div>

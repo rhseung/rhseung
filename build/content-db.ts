@@ -7,6 +7,7 @@ import { databases } from '../cloudflare.config';
 import { applyMigrations, snapshotPath } from '../src/shared/db/local.server';
 import {
   awards,
+  linkKinds,
   notes,
   positions,
   posts,
@@ -56,6 +57,7 @@ export function snapshot(mode: keyof typeof databases, path = snapshotPath) {
   applyMigrations(client);
   const tables = [
     awards,
+    linkKinds,
     notes,
     positions,
     posts,

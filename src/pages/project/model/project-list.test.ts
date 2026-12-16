@@ -17,7 +17,7 @@ function project(
     cover: null,
     createdAt: now,
     end: null,
-    links: {},
+    links: [],
     pinned,
     progress: 'done',
     slug,

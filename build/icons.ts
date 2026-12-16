@@ -1,0 +1,14 @@
+import { getIconData, iconToSVG, stringToIcon } from '@iconify/utils';
+import { loadCollectionFromFS } from '@iconify/utils/lib/loader/fs';
+import type { SvgIcon } from '../src/shared/db/content-types';
+
+export async function resolveIcon(name: string): Promise<SvgIcon> {
+  const parsed = stringToIcon(name);
+  const collection = parsed ? await loadCollectionFromFS(parsed.prefix) : undefined;
+  const data = parsed && collection ? getIconData(collection, parsed.name) : null;
+  if (!data) {
+    throw new Error(`unknown icon: ${name}`);
+  }
+  const { attributes, body } = iconToSVG(data);
+  return { body, viewBox: attributes.viewBox };
+}
