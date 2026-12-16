@@ -72,5 +72,12 @@
   "home_contributions_less": "Less",
   "home_contributions_more": "More",
   "home_signature": "Signature",
-  "home_email": "Email"
+  "home_email": "Email",
+  "md_missing_note": "This note does not exist yet",
+  "note_empty": "No notes yet.",
+  "note_tags": "Tags",
+  "note_all": "All",
+  "note_backlinks": "Notes linking here",
+  "note_backlinks_none": "No notes link here yet.",
+  "note_backlinks_toc": "Linking notes {count}"
 }

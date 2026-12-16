@@ -2,7 +2,14 @@ import type { Element, Root } from 'hast';
 import { toString } from 'hast-util-to-string';
 import { visit } from 'unist-util-visit';
 import { expect, test } from 'vite-plus/test';
-import { collectBacklinks, markdownToTree, noteMentions, outline, readingMinutes } from '.';
+import {
+  collectBacklinks,
+  markdownToTree,
+  noteMentions,
+  outline,
+  readingMinutes,
+  snippet,
+} from '.';
 
 function find(tree: Root, tagName: string) {
   const found: Element[] = [];
@@ -147,7 +154,7 @@ test('a mention carries the paragraph around it as context, and missing notes ar
     notes,
   });
   expect(noteMentions(tree)).toEqual([
-    { context: '렌더링 방정식은 패스 트레이싱 으로 푼다.', slug: 'path-tracing' },
+    { context: '렌더링 방정식은 [[패스 트레이싱]] 으로 푼다.', slug: 'path-tracing' },
   ]);
 });
 
@@ -169,4 +176,11 @@ test('backlinks list each linking note once and ignore a note linking to itself'
     { context: 'c to b', slug: 'c', title: 'C' },
   ]);
   expect(backlinks.has('a')).toBe(false);
+});
+
+test('a long paragraph is cut to a window around the link', () => {
+  const text = `${'가'.repeat(40)} [[패스 트레이싱]] ${'나'.repeat(40)}`;
+  expect(snippet(text, '[[패스 트레이싱]]')).toBe(
+    `… ${'가'.repeat(13)} [[패스 트레이싱]] ${'나'.repeat(13)} …`,
+  );
 });

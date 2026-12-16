@@ -10,6 +10,7 @@ import { CodeBlock } from './code-block';
 import { Details } from './details';
 import { headings } from './heading';
 import { Keys } from './keys';
+import { Wikilink } from './wikilink';
 
 const prose = css({
   '& :is([role=note], [role=alert]) :not(pre) > code': { bg: 'bg.base/60' },
@@ -233,6 +234,7 @@ const components: Partial<Components> = {
   'md-code': CodeBlock,
   'md-details': Details,
   'md-keys': Keys,
+  'md-wikilink': Wikilink,
 };
 
 export function Markdown({ tree }: { tree: Root }) {

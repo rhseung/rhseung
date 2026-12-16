@@ -72,5 +72,12 @@
   "home_contributions_less": "적음",
   "home_contributions_more": "많음",
   "home_signature": "서명",
-  "home_email": "이메일"
+  "home_email": "이메일",
+  "md_missing_note": "아직 없는 노트",
+  "note_empty": "아직 쓴 노트가 없다.",
+  "note_tags": "태그",
+  "note_all": "전체",
+  "note_backlinks": "이 노트를 가리키는 노트",
+  "note_backlinks_none": "아직 이 노트를 가리키는 노트가 없다.",
+  "note_backlinks_toc": "가리키는 노트 {count}"
 }

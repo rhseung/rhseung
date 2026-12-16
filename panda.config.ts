@@ -487,6 +487,7 @@ export default defineConfig({
         },
       },
       mosaic: {
+        context: { value: { fontSize: 'c1', lineHeight: 'summary' } },
         summary: { value: { fontSize: 'b3', lineHeight: 'summary' } },
         title: { value: { fontWeight: 'heading', letterSpacing: 'h6', lineHeight: 'compact' } },
       },

@@ -7,6 +7,30 @@ export interface Mention {
 }
 
 const blocks = new Set(['blockquote', 'li', 'p', 'td', 'th']);
+const radius = 14;
+
+export function snippet(text: string, link: string) {
+  const start = text.indexOf(link);
+  if (start < 0) {
+    return text;
+  }
+  const end = start + link.length;
+  const from = Math.max(0, start - radius);
+  const to = Math.min(text.length, end + radius);
+  return `${from > 0 ? '… ' : ''}${text.slice(from, to).trim()}${to < text.length ? ' …' : ''}`;
+}
+
+function plainWithLinks(node: RootContent | Root): string {
+  if (node.type === 'text') {
+    return node.value;
+  }
+  if (node.type === 'element' && node.tagName === 'md-wikilink') {
+    return `[[${toString(node)}]]`;
+  }
+  return node.type === 'element' || node.type === 'root'
+    ? node.children.map(plainWithLinks).join('')
+    : '';
+}
 
 export function noteMentions(tree: Root) {
   const mentions: Mention[] = [];
@@ -18,7 +42,10 @@ export function noteMentions(tree: Root) {
         typeof slug === 'string' &&
         !node.properties['missing']
       ) {
-        mentions.push({ context: toString(block ?? node).trim(), slug });
+        mentions.push({
+          context: snippet(plainWithLinks(block ?? node).trim(), `[[${toString(node)}]]`),
+          slug,
+        });
         return;
       }
       const next = blocks.has(node.tagName) ? node : block;

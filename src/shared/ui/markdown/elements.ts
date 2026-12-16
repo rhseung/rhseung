@@ -24,6 +24,12 @@ export interface KeysProps {
   os?: string;
 }
 
+export interface WikilinkProps {
+  children?: ReactNode;
+  missing: boolean;
+  slug: string;
+}
+
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
@@ -31,6 +37,7 @@ declare module 'react' {
       'md-code': CodeBlockProps;
       'md-details': DetailsProps;
       'md-keys': KeysProps;
+      'md-wikilink': WikilinkProps;
     }
   }
 }
