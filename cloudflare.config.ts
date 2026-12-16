@@ -1,10 +1,16 @@
-import { defineConfig } from 'cf/config';
+import { bindings, defineConfig } from 'cf/config';
+
+export const databases = {
+  production: { id: 'c3d1b93c-f4c8-4ec7-b07c-cf7de0741e66', name: 'rhseung' },
+  staging: { id: '974b12b0-17d8-44c0-a950-bf02eb6df85f', name: 'rhseung-staging' },
+};
 
 export default defineConfig(({ mode }) => ({
   worker: {
     compatibilityDate: '2026-12-01',
     compatibilityFlags: ['nodejs_compat'],
     entrypoint: './src/server.ts',
+    env: { DB: bindings.d1(mode === 'staging' ? databases.staging : databases.production) },
     name: mode === 'staging' ? 'rhseung-staging' : 'rhseung',
     previewUrls: false,
     workersDev: false,

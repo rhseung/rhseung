@@ -45,6 +45,7 @@ export default defineConfig({
   fmt: {
     ignorePatterns: [
       'bun.lock',
+      'drizzle/**',
       'src/routeTree.gen.ts',
       'src/registries.gen.ts',
       'src/shared/i18n/paraglide/**',
@@ -138,7 +139,10 @@ export default defineConfig({
   },
   test: {
     projects: [
-      { extends: true, test: { include: ['{src,scripts}/**/*.test.ts'], name: 'unit' } },
+      {
+        extends: true,
+        test: { include: ['*.test.ts', '{build,src,scripts}/**/*.test.ts'], name: 'unit' },
+      },
       ...(['light', 'dark'] as const).map((theme) => ({
         extends: true,
         plugins: [storybookTest({ configDir: '.storybook', initialGlobals: { theme } })],
