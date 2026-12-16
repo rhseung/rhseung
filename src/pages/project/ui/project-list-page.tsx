@@ -4,7 +4,7 @@ import { css, cx } from 'styled-system/css';
 import PinIcon from '~icons/keyline-icons/pin';
 import SearchIcon from '~icons/keyline-icons/search';
 import type { Project } from '@/shared/db';
-import { projects } from '@/shared/db';
+import { projectCategories, projects } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
 import { periodLabel } from '@/shared/lib/period';
 import { SectionHeading } from '@/shared/ui/section-heading';
@@ -13,15 +13,7 @@ import { TextField } from '@/shared/ui/text-field';
 import { groupProjects, matchesQuery } from '../model/project-list';
 import { section } from '../section';
 
-const categories = [
-  { label: m.project_category_all, value: 'all' },
-  { label: m.project_category_service, value: 'service' },
-  { label: m.project_category_graphics, value: 'graphics' },
-  { label: m.project_category_library, value: 'library' },
-  { label: m.project_category_lab, value: 'lab' },
-] as const;
-
-type Category = (typeof categories)[number]['value'];
+const all = '';
 
 const styles = {
   count: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
@@ -145,12 +137,16 @@ function ProjectRow({ project }: { project: Project }) {
 
 export function ProjectListPage() {
   const locale = getLocale();
-  const [category, setCategory] = useState<Category>('all');
+  const [category, setCategory] = useState(all);
+  const categories = [
+    { label: m.project_category_all(), value: all },
+    ...projectCategories.map(({ label, slug }) => ({ label: label[locale], value: slug })),
+  ];
   const [query, setQuery] = useState('');
   const searched = projects.filter((project) => matchesQuery(project, query, locale));
-  const visible = searched.filter((project) => category === 'all' || project.category === category);
-  const countOf = (value: Category) =>
-    value === 'all'
+  const visible = searched.filter((project) => category === all || project.category === category);
+  const countOf = (value: string) =>
+    value === all
       ? searched.length
       : searched.filter((project) => project.category === value).length;
 
@@ -166,7 +162,7 @@ export function ProjectListPage() {
           items={categories.map(({ label, value }) => ({
             label: (
               <>
-                {label()} <span className={styles.segmentCount}>{countOf(value)}</span>
+                {label} <span className={styles.segmentCount}>{countOf(value)}</span>
               </>
             ),
             value,

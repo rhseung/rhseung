@@ -10,6 +10,7 @@ import {
   notes,
   positions,
   posts,
+  projectCategories,
   projects,
   research,
   revisions,
@@ -53,7 +54,16 @@ export function snapshot(mode: keyof typeof databases, path = snapshotPath) {
   mkdirSync(dirname(path), { recursive: true });
   const client = new DatabaseSync(path);
   applyMigrations(client);
-  const tables = [awards, notes, positions, posts, projects, research, revisions];
+  const tables = [
+    awards,
+    notes,
+    positions,
+    posts,
+    projectCategories,
+    projects,
+    research,
+    revisions,
+  ];
   const counts: Record<string, number> = {};
   for (const table of tables) {
     const name = getTableName(table);

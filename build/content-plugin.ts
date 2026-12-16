@@ -5,7 +5,13 @@ import type { Plugin } from 'vite';
 import type { Localized } from '../src/shared/db/columns';
 import type { Project } from '../src/shared/db/content-types';
 import { openMemory, openSnapshot, snapshotPath } from '../src/shared/db/local.server';
-import { listAwards, listNotes, listPositions, listProjects } from '../src/shared/db/queries';
+import {
+  listAwards,
+  listNotes,
+  listPositions,
+  listProjectCategories,
+  listProjects,
+} from '../src/shared/db/queries';
 import { markdownToTree } from '../src/shared/lib/markdown';
 import { moduleSource } from './module-source';
 
@@ -50,6 +56,7 @@ export function content(): Plugin {
           notes: await listNotes(db),
           positions: await listPositions(db),
           projectBodies,
+          projectCategories: await listProjectCategories(db),
           projects,
         },
         resolve(root, 'src/shared/lib/temporal/index.ts'),

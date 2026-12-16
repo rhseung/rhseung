@@ -1,6 +1,10 @@
 import { and, asc, desc, eq } from 'drizzle-orm';
 import type { Database } from './database';
-import { awards, notes, positions, posts, projects } from './schema';
+import { awards, notes, positions, posts, projectCategories, projects } from './schema';
+
+export function listProjectCategories(db: Database) {
+  return db.select().from(projectCategories).orderBy(asc(projectCategories.order));
+}
 
 export function listProjects(db: Database) {
   return db

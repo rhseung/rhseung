@@ -3,19 +3,12 @@ import { css, cx } from 'styled-system/css';
 import ArrowUpRightIcon from '~icons/keyline-icons/arrow-up-right';
 import GithubIcon from '~icons/simple-icons/github';
 import type { Links, Project } from '@/shared/db';
-import { awards, projectBodies, projects } from '@/shared/db';
+import { awards, projectBodies, projectCategories, projects } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
 import { periodLabel, yearMonthLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
 import { Markdown } from '@/shared/ui/markdown';
 import { section } from '../section';
-
-const categoryLabels = {
-  graphics: m.project_category_graphics,
-  lab: m.project_category_lab,
-  library: m.project_category_library,
-  service: m.project_category_service,
-} as const;
 
 const linkLabels: Record<keyof Links, () => string> = {
   demo: m.project_link_demo,
@@ -140,7 +133,7 @@ export function ProjectDetailPage({ project }: { project: Project }) {
       <header className={styles.header}>
         <span className={styles.meta}>
           <section.icon aria-hidden />
-          {categoryLabels[project.category]()},{' '}
+          {projectCategories.find(({ slug }) => slug === project.category)?.label[locale]},{' '}
           {periodLabel(project.start, project.end, { ongoing, present: m.period_present() })}
           {ongoing ? <span className={styles.dot} /> : null}
         </span>

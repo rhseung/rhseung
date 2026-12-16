@@ -1,11 +1,12 @@
 declare module 'virtual:content' {
   import type { Root } from 'hast';
   import type { Localized } from '@/shared/db/columns';
-  import type { Award, Note, Position, Project } from '@/shared/db/content-types';
+  import type { Award, Note, Position, Project, ProjectCategory } from '@/shared/db/content-types';
 
   export const awards: Award[];
   export const notes: Note[];
   export const positions: Position[];
+  export const projectCategories: ProjectCategory[];
   export const projectBodies: Record<string, Partial<Localized<Root>>>;
   export const projects: Project[];
 }

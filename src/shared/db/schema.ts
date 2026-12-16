@@ -2,7 +2,6 @@ import { index, snakeCase } from 'drizzle-orm/sqlite-core';
 import type { Localized } from './columns';
 import { instant, integer, json, text, timestamps, wip, yearMonth } from './columns';
 
-export const projectCategories = ['service', 'graphics', 'library', 'lab'] as const;
 export const projectProgress = ['in-progress', 'done'] as const;
 export const positionKinds = ['experience', 'education'] as const;
 export const researchKinds = ['paper', 'project'] as const;
@@ -15,10 +14,19 @@ export interface Links {
   site?: string;
 }
 
+export const projectCategories = snakeCase.table('project_categories', {
+  label: json<Localized<string>>().notNull(),
+  order: integer().notNull().default(0),
+  slug: text().primaryKey(),
+  ...timestamps(),
+});
+
 export const projects = snakeCase.table('projects', {
   awards: json<string[]>().notNull().default([]),
   body: json<Partial<Localized<string>>>().notNull().default({}),
-  category: text({ enum: projectCategories }).notNull(),
+  category: text()
+    .notNull()
+    .references(() => projectCategories.slug),
   cover: text(),
   end: yearMonth(),
   links: json<Links>().notNull().default({}),

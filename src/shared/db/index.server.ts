@@ -9,6 +9,7 @@ export {
   listNotes,
   listPositions,
   listPosts,
+  listProjectCategories,
   listProjects,
 } from './queries';
 
