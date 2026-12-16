@@ -9,6 +9,7 @@ import Icons from 'unplugin-icons/vite';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
 import { playwright } from 'vite-plus/test/browser-playwright';
+import { content } from './build/content-plugin';
 import { registries } from './scripts/registries';
 
 const sorting = {
@@ -128,6 +129,7 @@ export default defineConfig({
     fontDisplayBlock,
     paraglideVitePlugin({ project: './project.inlang' }),
     registries(),
+    content(),
     pandacss({ transform: true }),
     ...(runsInWorker ? [cloudflare({ viteEnvironment: { name: 'ssr' } }), tanstackStart()] : []),
     viteReact(),
