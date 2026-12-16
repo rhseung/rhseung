@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { css } from 'styled-system/css';
 import type { YearMonth } from '@/shared/db';
@@ -12,17 +11,6 @@ import { Segmented } from '@/shared/ui/segmented';
 const languageNames: Record<Locale, string> = { en: 'English', ko: '한국어' };
 
 const styles = {
-  back: css({
-    _hover: { textDecorationColor: 'currentColor' },
-    alignSelf: 'flex-start',
-    color: 'text.neutral',
-    marginBlockEnd: 'sm',
-    textDecorationColor: 'text.neutral/40',
-    textDecorationLine: 'underline',
-    textDecorationThickness: '0.075em',
-    textStyle: 'meta.c1',
-    textUnderlineOffset: '0.22em',
-  }),
   bar: css({
     alignItems: 'center',
     display: 'flex',
@@ -133,9 +121,6 @@ export function ResumePage() {
 
   return (
     <div className={styles.page}>
-      <Link className={styles.back} data-print-hide="" to="/career">
-        ← {m.section_career()}
-      </Link>
       <div className={styles.bar} data-print-hide="">
         <Segmented
           aria-label={m.resume_language()}
