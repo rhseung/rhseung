@@ -84,7 +84,10 @@ export function SectionMenu({ active, sections }: { active: NavSection; sections
   return (
     <Menu.Root>
       <Menu.Trigger className={trigger({ tinted: active.hue !== undefined })}>
-        <active.icon aria-hidden className={css({ height: 'icon', width: 'icon' })} />
+        <active.icon
+          aria-hidden
+          className={css({ height: 'icon', marginInlineEnd: 'xs', width: 'icon' })}
+        />
         {active.label()}
         <ChevronDownIcon aria-hidden data-chevron="" />
       </Menu.Trigger>
