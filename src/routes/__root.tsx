@@ -1,6 +1,7 @@
-import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
+import { createRootRoute, HeadContent, ScriptOnce, Scripts } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { getLocale } from '@/shared/i18n';
+import { themeScript } from '@/shared/lib/theme';
 import globalCss from '@/shared/styles/global.css?url';
 import paperMonoCss from '@fontsource-variable/paper-mono/wght.css?url';
 import pretendardCss from 'pretendard-gov/dist/web/variable/pretendardvariable-gov-dynamic-subset.css?url';
@@ -25,8 +26,9 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang={getLocale()}>
+    <html lang={getLocale()} suppressHydrationWarning>
       <head>
+        <ScriptOnce>{themeScript}</ScriptOnce>
         <HeadContent />
       </head>
       <body>
