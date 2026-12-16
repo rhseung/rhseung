@@ -28,7 +28,7 @@ const item = cva({
     color: 'text.neutral.strong',
     cursor: 'pointer',
     display: 'flex',
-    gap: 'sm',
+    gap: 'option.gap',
     minHeight: 'option',
     outline: 'none',
     paddingInline: 'control.inline.tiny',

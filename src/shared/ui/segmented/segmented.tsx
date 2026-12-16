@@ -29,7 +29,7 @@ const segment = cva({
     flex: 'none',
     gap: 'control.gap',
     height: 'control.tiny',
-    paddingInline: 'control.inline.tiny',
+    paddingInline: 'segment.inline',
     textStyle: 'control.base',
     whiteSpace: 'nowrap',
   },

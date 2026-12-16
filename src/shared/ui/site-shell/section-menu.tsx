@@ -60,15 +60,12 @@ const popup = css({
 });
 
 const item = css({
-  '&:is([aria-current=page], [data-highlighted])': {
-    '& svg': { color: 'text.neutral.strong' },
-    color: 'text.neutral.strong',
-  },
-  '&[aria-current=page]': { fontWeight: 'bold' },
+  '&:is([aria-current=page], [data-highlighted]) svg': { color: 'text.neutral.strong' },
+  '&[aria-current=page]': { fontWeight: 'semibold' },
   '& svg': { color: 'text.neutral', height: 'icon', width: 'icon' },
   alignItems: 'center',
   borderRadius: 'standard',
-  color: 'text.neutral',
+  color: 'text.neutral.strong',
   cursor: 'pointer',
   display: 'flex',
   gap: 'sm',

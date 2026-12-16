@@ -260,6 +260,10 @@ export default defineConfig({
           '0 1px 2px #18181b14, inset 0 0 0 1px {colors.border.neutral}',
           '0 0 0 0 #0000',
         ),
+        sheet: themed(
+          'inset 0 1px 0 {colors.border.neutral}, 0 1px 2px #18181b0f, 0 12px 28px -8px #18181b29',
+          'inset 0 1px 0 {colors.border.neutral}, 0 1px 2px #00000066, 0 14px 32px -10px #000000b3',
+        ),
       },
     },
     textStyles: {
@@ -309,6 +313,9 @@ export default defineConfig({
             lineHeight: 'none',
           },
         },
+        icon: {
+          value: { fontFamily: 'sans', fontSize: 'c2', fontWeight: 'semibold', lineHeight: 'none' },
+        },
         tiny: {
           value: {
             fontFamily: 'sans',
@@ -339,6 +346,15 @@ export default defineConfig({
           value: { fontSize: 'h6', fontWeight: 'heading', letterSpacing: 'h6', lineHeight: 'h3' },
         },
       },
+      kbd: {
+        value: {
+          fontFamily: 'sans',
+          fontSize: 'c1',
+          fontWeight: 'medium',
+          letterSpacing: 'none',
+          lineHeight: 'none',
+        },
+      },
       nav: {
         name: {
           value: {
@@ -346,16 +362,78 @@ export default defineConfig({
             fontSize: 'h6',
             fontWeight: 'bold',
             letterSpacing: 'h5',
-            lineHeight: 'none',
+            lineHeight: 'normal',
           },
         },
         section: {
           value: {
             fontFamily: 'sans',
             fontSize: 'h6',
-            fontWeight: 'heading',
-            letterSpacing: 'h5',
-            lineHeight: 'none',
+            fontWeight: 'semibold',
+            letterSpacing: 'body',
+            lineHeight: 'normal',
+          },
+        },
+      },
+      search: {
+        footer: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'c2',
+            fontWeight: 'regular',
+            lineHeight: 'normal',
+          },
+        },
+        group: {
+          compact: {
+            value: {
+              fontFamily: 'sans',
+              fontSize: 'c1',
+              fontWeight: 'semibold',
+              lineHeight: 'tight',
+            },
+          },
+          DEFAULT: {
+            value: {
+              fontFamily: 'sans',
+              fontSize: 'c2',
+              fontWeight: 'semibold',
+              lineHeight: 'tight',
+            },
+          },
+        },
+        input: {
+          compact: {
+            value: {
+              fontFamily: 'sans',
+              fontSize: 'h5',
+              fontWeight: 'medium',
+              lineHeight: 'normal',
+            },
+          },
+          DEFAULT: {
+            value: { fontFamily: 'sans', fontSize: 'b1', fontWeight: 'medium', lineHeight: 'snug' },
+          },
+        },
+        meta: {
+          value: { fontFamily: 'sans', fontSize: 'c1', fontWeight: 'regular', lineHeight: 'none' },
+        },
+        option: {
+          compact: {
+            value: {
+              fontFamily: 'sans',
+              fontSize: 'h6',
+              fontWeight: 'medium',
+              lineHeight: 'compact',
+            },
+          },
+          DEFAULT: {
+            value: {
+              fontFamily: 'sans',
+              fontSize: 'b2',
+              fontWeight: 'medium',
+              lineHeight: 'compact',
+            },
           },
         },
       },
@@ -405,6 +483,7 @@ export default defineConfig({
         heading: { value: '650' },
         medium: { value: '500' },
         regular: { value: '400' },
+        semibold: { value: '600' },
       },
       letterSpacings: {
         body: { value: '-0.006em' },
@@ -418,11 +497,13 @@ export default defineConfig({
       },
       lineHeights: {
         body: { value: '1.65' },
+        compact: { value: '1.3' },
         h1: { value: '1.12' },
         h2: { value: '1.2' },
         h3: { value: '1.3' },
         h4: { value: '1.4' },
         none: { value: '1' },
+        normal: { value: 'normal' },
         prose: { value: '28px' },
         relaxed: { value: '1.8' },
         snug: { value: '1.4' },
@@ -440,10 +521,12 @@ export default defineConfig({
         card: { value: '24px' },
         container: { value: '16px' },
         full: { value: '999px' },
+        grab: { value: '2px' },
         indicator: { value: '4px' },
         none: { value: '0' },
         sheet: { value: '20px' },
         standard: { value: '12px' },
+        tile: { md: { value: '8px' }, sm: { value: '6px' } },
       },
       sizes: {
         control: {
@@ -453,14 +536,21 @@ export default defineConfig({
         },
         dialog: { value: '400px' },
         drawer: { DEFAULT: { value: '320px' }, max: { value: 'calc(100vw - 48px)' } },
+        fit: { value: 'fit-content' },
         full: { value: '100%' },
         grab: { height: { value: '4px' }, width: { value: '36px' } },
         icon: { DEFAULT: { value: '16px' }, heading: { value: '0.8em' }, tiny: { value: '14px' } },
+        kbd: { value: '20px' },
         menu: { value: '148px' },
         option: { value: '34px' },
         page: { DEFAULT: { value: '760px' }, end: { value: '96px' } },
         screen: { value: '100dvh' },
-        search: { DEFAULT: { value: '620px' }, list: { value: 'min(56dvh, 480px)' } },
+        search: {
+          DEFAULT: { value: '620px' },
+          list: { value: 'min(56dvh, 480px)' },
+          option: { compact: { value: '56px' }, DEFAULT: { value: '40px' } },
+        },
+        tile: { md: { value: '28px' }, sm: { value: '22px' } },
         zero: { value: '0' },
       },
       spacing: {
@@ -468,16 +558,27 @@ export default defineConfig({
           gap: { value: '6px' },
           inline: { DEFAULT: { value: '14px' }, tiny: { value: '10px' } },
         },
+        dialog: { actions: { value: '12px' }, inset: { value: '22px' } },
+        heading: { value: '12px' },
         lg: { value: '24px' },
         md: { value: '16px' },
         none: { value: '0' },
+        option: { gap: { value: '10px' } },
         page: {
           nav: { compact: { value: '36px' }, DEFAULT: { value: '56px' } },
-          side: { compact: { value: '20px' }, DEFAULT: { value: '24px' } },
-          top: { compact: { value: '28px' }, DEFAULT: { value: '40px' } },
+          side: { value: '24px' },
+          top: { value: '40px' },
         },
-        search: { top: { value: 'min(14dvh, 120px)' } },
-        segment: { gap: { value: '2px' }, inset: { value: '3px' } },
+        search: {
+          compact: { gap: { value: '12px' }, group: { value: '18px' } },
+          footer: { column: { value: '16px' }, row: { value: '6px' }, y: { value: '10px' } },
+          gap: { value: '10px' },
+          group: { value: '6px' },
+          query: { value: '14px' },
+          top: { value: 'min(14dvh, 120px)' },
+        },
+        segment: { gap: { value: '2px' }, inline: { value: '12px' }, inset: { value: '3px' } },
+        sheet: { end: { value: '20px' }, grab: { value: '10px' } },
         sm: { value: '8px' },
         xl: { value: '32px' },
         xs: { value: '4px' },

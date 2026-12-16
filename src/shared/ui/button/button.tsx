@@ -28,7 +28,11 @@ export const buttonStyle = cva({
     whiteSpace: 'nowrap',
   },
   compoundVariants: [
-    { css: { width: 'control.tiny' }, shape: 'icon', size: 'tiny' },
+    {
+      css: { paddingInline: 'none', textStyle: 'control.icon', width: 'control.tiny' },
+      shape: 'icon',
+      size: 'tiny',
+    },
     {
       css: { _hover: { color: 'text.neutral.strong' }, color: 'text.neutral' },
       shape: 'icon',
@@ -48,7 +52,7 @@ export const buttonStyle = cva({
   defaultVariants: { shape: 'text', size: 'base', tone: 'neutral', variant: 'ghost' },
   variants: {
     shape: {
-      icon: { paddingInline: 'none', width: 'control' },
+      icon: { paddingInline: 'none', textStyle: 'control.icon', width: 'control' },
       text: {},
     },
     size: {

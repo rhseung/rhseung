@@ -5,8 +5,9 @@ const heading = css({
   alignItems: 'center',
   color: 'text.neutral.strong',
   display: 'flex',
-  gap: 'sm',
+  gap: 'heading',
   textStyle: 'headline.h2',
+  width: 'fit',
 });
 
 const icon = css({

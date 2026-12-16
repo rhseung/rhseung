@@ -27,14 +27,14 @@ const popup = css({
   _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
   _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
   bg: 'bg.surface',
-  borderRadius: 'card',
+  borderRadius: 'container',
   boxShadow: 'popup',
   display: 'flex',
   flexDirection: 'column',
   gap: 'sm',
   maxWidth: 'dialog',
   outline: 'none',
-  padding: 'lg',
+  padding: 'dialog.inset',
   transitionDuration: 'normal',
   transitionProperty: 'opacity, transform',
   transitionTimingFunction: 'out',
@@ -49,7 +49,7 @@ const actions = css({
   display: 'flex',
   gap: 'sm',
   justifyContent: 'flex-end',
-  paddingBlockStart: 'sm',
+  paddingBlockStart: 'dialog.actions',
 });
 
 type PopupProps = Omit<ComponentProps<typeof BaseDialog.Popup>, 'className'>;

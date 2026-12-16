@@ -37,7 +37,6 @@ const styles = {
     minHeight: 'screen',
     paddingBlockStart: 'page.top',
     paddingInline: 'page.side',
-    smDown: { paddingBlockStart: 'page.top.compact', paddingInline: 'page.side.compact' },
   }),
   slash: css({ color: 'text.neutral', flex: 'none', height: 'icon.tiny', width: 'icon.tiny' }),
 };

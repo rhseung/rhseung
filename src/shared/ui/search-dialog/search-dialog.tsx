@@ -7,6 +7,7 @@ import { css } from 'styled-system/css';
 import SearchIcon from '~icons/keyline-icons/search';
 import { m } from '@/shared/i18n';
 import { IconButton } from '@/shared/ui/button';
+import { Kbd } from '@/shared/ui/kbd';
 
 export interface SearchEntry {
   href: string;
@@ -39,8 +40,9 @@ const styles = {
     color: 'text.neutral.strong',
     cursor: 'pointer',
     display: 'none',
+    paddingBlock: 'sm',
     smDown: { display: 'block' },
-    textStyle: 'control.base',
+    textStyle: 'search.option.compact',
   }),
   empty: css({
     paddingBlock: 'xl',
@@ -51,21 +53,29 @@ const styles = {
   footer: css({
     bg: 'bg.block',
     boxShadow: 'divider.top',
+    color: 'text.neutral',
+    columnGap: 'search.footer.column',
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 'sm',
     marginBlockStart: 'sm',
-    paddingBlock: 'sm',
+    paddingBlock: 'search.footer.y',
     paddingInline: 'md',
+    rowGap: 'search.footer.row',
     smDown: { display: 'none' },
-    textStyle: 'caption.c2',
+    textStyle: 'search.footer',
   }),
-  group: css({ paddingBlockStart: 'sm', paddingInline: 'xs', smDown: { paddingInline: 'none' } }),
+  group: css({ paddingBlockStart: 'sm', paddingInline: 'xs', smDown: { padding: 'none' } }),
   groupLabel: css({
-    paddingBlock: 'xs',
+    color: 'text.neutral',
+    paddingBlockEnd: 'search.group',
+    paddingBlockStart: 'xs',
     paddingInline: 'control.inline.tiny',
-    smDown: { paddingBlockStart: 'md', paddingInline: 'none' },
-    textStyle: 'caption.c2',
+    smDown: {
+      paddingBlockStart: 'search.compact.group',
+      paddingInline: 'none',
+      textStyle: 'search.group.compact',
+    },
+    textStyle: 'search.group',
   }),
   icon: css({ color: 'text.neutral', flex: 'none', height: 'icon', width: 'icon' }),
   input: css({
@@ -75,29 +85,44 @@ const styles = {
     flex: '1',
     minWidth: 'zero',
     outline: 'none',
-    textStyle: 'body.b1',
+    smDown: { textStyle: 'search.input.compact' },
+    textStyle: 'search.input',
   }),
   item: css({
-    _highlighted: { bg: 'bg.neutral.soft' },
     alignItems: 'center',
     borderRadius: 'standard',
     color: 'text.neutral.strong',
     cursor: 'pointer',
     display: 'flex',
-    gap: 'sm',
-    minHeight: 'option',
+    gap: 'search.gap',
+    minHeight: 'search.option',
     outline: 'none',
     paddingInline: 'control.inline.tiny',
-    smDown: { borderRadius: 'none', boxShadow: 'divider.bottom', minHeight: 'control.touch' },
-    textStyle: 'body.b2',
+    smDown: {
+      borderRadius: 'none',
+      boxShadow: 'divider.bottom',
+      gap: 'search.compact.gap',
+      minHeight: 'search.option.compact',
+      paddingInline: 'xs',
+      textStyle: 'search.option.compact',
+    },
+    stateLayer: 'base',
+    textStyle: 'search.option',
   }),
+  items: css({ padding: 'xs', smDown: { padding: 'none' } }),
+  kbdHint: css({ display: 'flex', smDown: { display: 'none' } }),
   list: css({
     maxHeight: 'search.list',
     overflowY: 'auto',
     overscrollBehavior: 'contain',
     smDown: { flex: '1', maxHeight: 'unset' },
   }),
-  meta: css({ marginInlineStart: 'auto', textStyle: 'caption.c1', whiteSpace: 'nowrap' }),
+  meta: css({
+    color: 'text.neutral',
+    marginInlineStart: 'auto',
+    textStyle: 'search.meta',
+    whiteSpace: 'nowrap',
+  }),
   panel: css({
     _ending: { opacity: 'hidden', transform: 'translateY(-6px) scale(.985)' },
     _starting: { opacity: 'hidden', transform: 'translateY(-6px) scale(.985)' },
@@ -114,7 +139,9 @@ const styles = {
       borderRadius: 'none',
       boxShadow: 'none',
       height: 'full',
-      padding: 'md',
+      paddingBlockEnd: 'xl',
+      paddingBlockStart: 'md',
+      paddingInline: 'md',
     },
     transitionDuration: 'normal',
     transitionProperty: 'opacity, transform',
@@ -125,24 +152,37 @@ const styles = {
     alignItems: 'center',
     boxShadow: 'divider.bottom',
     display: 'flex',
-    gap: 'sm',
-    paddingBlock: 'md',
+    gap: 'search.gap',
+    paddingBlock: 'search.query',
     paddingInline: 'md',
-    smDown: { boxShadow: 'none', padding: 'none' },
+    smDown: { boxShadow: 'none', gap: 'search.compact.gap', padding: 'none' },
   }),
   queryField: css({
     alignItems: 'center',
     display: 'flex',
     flex: '1',
-    gap: 'sm',
+    gap: 'search.gap',
     minWidth: 'zero',
     smDown: {
       bg: 'bg.neutral.soft',
       borderRadius: 'full',
       cornerShape: 'round',
+      gap: 'sm',
       height: 'control.touch',
       paddingInline: 'control.inline',
     },
+  }),
+  tile: css({
+    alignItems: 'center',
+    bg: 'bg.neutral.soft',
+    borderRadius: 'tile.sm',
+    color: 'text.neutral',
+    display: 'grid',
+    flex: 'none',
+    height: 'tile.sm',
+    placeItems: 'center',
+    smDown: { borderRadius: 'tile.md', height: 'tile.md', width: 'tile.md' },
+    width: 'tile.sm',
   }),
   title: css({
     minWidth: 'zero',
@@ -235,6 +275,9 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
                     type="search"
                   />
                 </label>
+                <span className={styles.kbdHint}>
+                  <Kbd>esc</Kbd>
+                </span>
                 <Dialog.Close className={styles.cancel}>{m.cancel()}</Dialog.Close>
               </div>
               <Autocomplete.List className={styles.list}>
@@ -243,20 +286,26 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
                     <Autocomplete.GroupLabel className={styles.groupLabel}>
                       {group.name}
                     </Autocomplete.GroupLabel>
-                    <Autocomplete.Collection>
-                      {(entry: SearchEntry) => (
-                        <Autocomplete.Item
-                          className={styles.item}
-                          key={entry.href}
-                          onClick={() => go(entry)}
-                          value={entry}
-                        >
-                          <entry.icon aria-hidden className={styles.icon} />
-                          <span className={styles.title}>{entry.title}</span>
-                          {entry.meta ? <small className={styles.meta}>{entry.meta}</small> : null}
-                        </Autocomplete.Item>
-                      )}
-                    </Autocomplete.Collection>
+                    <div className={styles.items}>
+                      <Autocomplete.Collection>
+                        {(entry: SearchEntry) => (
+                          <Autocomplete.Item
+                            className={styles.item}
+                            key={entry.href}
+                            onClick={() => go(entry)}
+                            value={entry}
+                          >
+                            <span aria-hidden className={styles.tile}>
+                              <entry.icon className={styles.icon} />
+                            </span>
+                            <span className={styles.title}>{entry.title}</span>
+                            {entry.meta ? (
+                              <small className={styles.meta}>{entry.meta}</small>
+                            ) : null}
+                          </Autocomplete.Item>
+                        )}
+                      </Autocomplete.Collection>
+                    </div>
                   </Autocomplete.Group>
                 )}
               </Autocomplete.List>
@@ -264,9 +313,15 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
                 <p className={styles.empty}>{m.search_empty({ query: query.trim() })}</p>
               </Autocomplete.Empty>
               <footer className={styles.footer}>
-                <span>↑↓ {m.search_pick()}</span>
-                <span>↵ {m.search_open()}</span>
-                <span>esc {m.search_close()}</span>
+                <span>
+                  <Kbd>↑</Kbd> <Kbd>↓</Kbd> {m.search_pick()}
+                </span>
+                <span>
+                  <Kbd>↵</Kbd> {m.search_open()}
+                </span>
+                <span>
+                  <Kbd>esc</Kbd> {m.search_close()}
+                </span>
                 {query.trim() ? (
                   <span className={css({ marginInlineStart: 'auto' })}>
                     {m.search_count({ count })}
