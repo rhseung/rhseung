@@ -22,5 +22,15 @@
   "search_open": "open",
   "search_close": "close",
   "search_count": "{count} results",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "period_present": "Present",
+  "project_category_all": "All",
+  "project_category_service": "Services",
+  "project_category_graphics": "Graphics and robots",
+  "project_category_library": "Libraries and tools",
+  "project_category_lab": "Experiments",
+  "project_categories": "Category",
+  "project_search": "Search projects",
+  "project_search_placeholder": "Find by title, summary or tech",
+  "project_empty": "No projects match. Try another category or clear the search."
 }
