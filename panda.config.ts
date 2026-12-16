@@ -748,7 +748,7 @@ export default defineConfig({
         },
         dialog: { value: '400px' },
         dot: { value: '7px' },
-        drawer: { DEFAULT: { value: '320px' }, max: { value: 'calc(100vw - 48px)' } },
+        drawer: { DEFAULT: { value: '272px' }, max: { value: 'calc(100vw - 48px)' } },
         fit: { value: 'fit-content' },
         full: { value: '100%' },
         grab: { height: { value: '4px' }, width: { value: '36px' } },
@@ -775,7 +775,7 @@ export default defineConfig({
         thumb: { value: '120px' },
         tick: { height: { value: '4px' }, width: { value: '8px' } },
         tile: { md: { value: '28px' }, sm: { value: '22px' } },
-        toc: { value: '200px' },
+        toc: { value: '168px' },
         zero: { value: '0' },
       },
       spacing: {
