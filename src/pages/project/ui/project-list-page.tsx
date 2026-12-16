@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
-import { css } from 'styled-system/css';
+import { css, cx } from 'styled-system/css';
 import SearchIcon from '~icons/keyline-icons/search';
 import type { Project } from '@/shared/db';
 import { projects } from '@/shared/db';
@@ -59,13 +59,15 @@ const styles = {
       textDecorationLine: 'underline',
       textUnderlineOffset: '3px',
     },
-    boxShadow: 'divider.bottom',
+    bg: 'bg.card',
+    borderRadius: 'panel',
     color: 'inherit',
     display: 'grid',
     gap: 'lg',
-    gridTemplateColumns: 'minmax(0, 1fr) token(sizes.thumb)',
-    paddingBlock: 'row',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    padding: 'row',
     smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
+    stateLayer: 'base',
   }),
   rowText: css({ display: 'flex', flexDirection: 'column', gap: 'sm', minWidth: 'zero' }),
   rowTop: css({
@@ -74,6 +76,10 @@ const styles = {
     gap: 'md',
     justifyContent: 'space-between',
     smDown: { flexDirection: 'column', gap: 'xs' },
+  }),
+  rowWithCover: css({
+    gridTemplateColumns: 'minmax(0, 1fr) token(sizes.thumb)',
+    smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
   }),
   search: css({ smDown: { width: 'full' }, width: 'input' }),
   segmentCount: css({ color: 'text.neutral', fontSize: 'c2' }),
@@ -88,13 +94,12 @@ const styles = {
     justifyContent: 'space-between',
   }),
   year: css({
-    boxShadow: 'divider.bottom',
     color: 'text.neutral',
     marginBlockEnd: 'xs',
-    paddingBlockEnd: 'search.gap',
+    paddingInline: 'row',
     textStyle: 'list.year',
   }),
-  yearGroup: css({ display: 'flex', flexDirection: 'column' }),
+  yearGroup: css({ display: 'flex', flexDirection: 'column', gap: 'stack' }),
 };
 
 function ProjectRow({ project }: { project: Project }) {
@@ -102,7 +107,11 @@ function ProjectRow({ project }: { project: Project }) {
   const { coverAlt, summary, title } = project.text[locale];
   const ongoing = project.status === 'active';
   return (
-    <Link className={styles.row} params={{ slug: project.slug }} to="/projects/$slug">
+    <Link
+      className={cx(styles.row, project.cover && styles.rowWithCover)}
+      params={{ slug: project.slug }}
+      to="/projects/$slug"
+    >
       <div className={styles.rowText}>
         <div className={styles.rowTop}>
           <span className={styles.title} data-title="">
@@ -116,18 +125,16 @@ function ProjectRow({ project }: { project: Project }) {
         <p className={styles.summary}>{summary}</p>
         <span className={styles.stack}>{project.stack.join(', ')}</span>
       </div>
-      <div className={styles.coverSlot}>
-        {project.cover ? (
-          <div className={styles.cover}>
-            <img
-              alt={coverAlt ?? ''}
-              className={styles.coverImage}
-              loading="lazy"
-              src={`/media/${project.cover}`}
-            />
-          </div>
-        ) : null}
-      </div>
+      {project.cover ? (
+        <div className={cx(styles.coverSlot, styles.cover)}>
+          <img
+            alt={coverAlt ?? ''}
+            className={styles.coverImage}
+            loading="lazy"
+            src={`/media/${project.cover}`}
+          />
+        </div>
+      ) : null}
     </Link>
   );
 }

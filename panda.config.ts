@@ -174,6 +174,7 @@ export default defineConfig({
           backdrop: themed('{colors.scrim.light}', '{colors.scrim.dark}'),
           base: { value: '{colors.neutral.1}' },
           block: { value: '{colors.neutral.3}' },
+          card: { value: '{colors.neutral.3}' },
           danger: {
             soft: { value: '{colors.bg.red.soft}' },
             solid: { value: '{colors.bg.red.deep}' },
@@ -700,6 +701,7 @@ export default defineConfig({
         grab: { value: '2px' },
         indicator: { value: '4px' },
         none: { value: '0' },
+        panel: { value: '32px' },
         sheet: { value: '20px' },
         standard: { value: '12px' },
         tile: { md: { value: '8px' }, sm: { value: '6px' } },
@@ -772,6 +774,7 @@ export default defineConfig({
         segment: { gap: { value: '2px' }, inline: { value: '12px' }, inset: { value: '3px' } },
         sheet: { end: { value: '20px' }, grab: { value: '10px' } },
         sm: { value: '8px' },
+        stack: { value: '12px' },
         xl: { value: '32px' },
         xs: { value: '4px' },
         xxl: { value: '48px' },
