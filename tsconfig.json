@@ -1,5 +1,11 @@
 {
-  "include": ["**/*.ts", "**/*.tsx", ".cloudflare/types/**/*.ts"],
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".cloudflare/types/**/*.ts",
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx"
+  ],
   "exclude": ["node_modules", "dist"],
   "compilerOptions": {
     "target": "ES2024",

@@ -2,11 +2,13 @@ import cloudflareLint from '@cloudflare/oxlint-config/vite-plus';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { pandacss } from '@pandacss/vite';
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import Icons from 'unplugin-icons/vite';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
+import { playwright } from 'vite-plus/test/browser-playwright';
 import { registries } from './scripts/registries';
 
 const sorting = {
@@ -85,7 +87,7 @@ export default defineConfig({
         rules: { 'no-restricted-imports': 'off' },
       },
       {
-        files: ['*.config.ts', 'src/server.ts'],
+        files: ['*.config.ts', '.storybook/*', 'src/server.ts'],
         rules: { 'import/no-default-export': 'off' },
       },
     ],
@@ -127,8 +129,8 @@ export default defineConfig({
     paraglideVitePlugin({ project: './project.inlang' }),
     registries(),
     pandacss({ transform: true }),
-    // vitest 는 Worker 런타임 없이 돈다. Cloudflare 와 Start 플러그인은 dev 서버를 띄우려다 실패한다.
-    ...(process.env['VITEST']
+    // vitest 와 Storybook 은 Worker 런타임 없이 돈다. Cloudflare 와 Start 플러그인은 dev 서버를 띄우려다 실패한다.
+    ...(process.env['VITEST'] || process.env['STORYBOOK']
       ? []
       : [cloudflare({ viteEnvironment: { name: 'ssr' } }), tanstackStart()]),
     viteReact(),
@@ -137,5 +139,23 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   staged: {
     '*': 'vp check --fix',
+  },
+  test: {
+    projects: [
+      { extends: true, test: { include: ['{src,scripts}/**/*.test.ts'], name: 'unit' } },
+      ...(['light', 'dark'] as const).map((theme) => ({
+        extends: true,
+        plugins: [storybookTest({ configDir: '.storybook', initialGlobals: { theme } })],
+        test: {
+          browser: {
+            enabled: true,
+            headless: true,
+            instances: [{ browser: 'chromium' as const }],
+            provider: playwright(),
+          },
+          name: `storybook:${theme}`,
+        },
+      })),
+    ],
   },
 });
