@@ -1,5 +1,6 @@
 import { defineConfig } from '@pandacss/dev';
 import presetBase from '@pandacss/preset-base';
+import { pageTransitionCss, pageTransitionKeyframes } from './src/shared/styles/page-transition';
 import type { Hue } from './src/shared/styles/palette';
 import { hues, palette } from './src/shared/styles/palette';
 
@@ -139,6 +140,7 @@ export default defineConfig({
     },
     html: { overflowWrap: 'break-word', scrollbarGutter: 'stable', wordBreak: 'keep-all' },
     'math, math *': { fontSizeAdjust: 'none' },
+    ...pageTransitionCss,
   },
   include: ['./src/**/*.{ts,tsx}'],
   jsxFramework: 'react',
@@ -148,6 +150,8 @@ export default defineConfig({
   strictPropertyValues: true,
   strictTokens: true,
   theme: {
+    breakpoints: { lg: '1024px', md: '768px', sm: '640px', xl: '1280px' },
+    keyframes: pageTransitionKeyframes,
     semanticTokens: {
       colors: {
         activity: scale(activity),
@@ -225,6 +229,10 @@ export default defineConfig({
       },
       shadows: {
         control: { outline: { value: 'inset 0 0 0 1px {colors.border.neutral.strong}' } },
+        divider: {
+          bottom: { value: 'inset 0 -1px 0 {colors.border.neutral}' },
+          top: { value: 'inset 0 1px 0 {colors.border.neutral}' },
+        },
         hairline: themed(
           'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 9%, transparent)',
           'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 11%, transparent)',
@@ -321,6 +329,26 @@ export default defineConfig({
           value: { fontSize: 'h6', fontWeight: 'heading', letterSpacing: 'h6', lineHeight: 'h3' },
         },
       },
+      nav: {
+        name: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'h6',
+            fontWeight: 'bold',
+            letterSpacing: 'h5',
+            lineHeight: 'none',
+          },
+        },
+        section: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'h6',
+            fontWeight: 'heading',
+            letterSpacing: 'h5',
+            lineHeight: 'none',
+          },
+        },
+      },
     },
     tokens: {
       colors: {
@@ -334,7 +362,9 @@ export default defineConfig({
         slow: { value: '440ms' },
       },
       easings: {
+        exit: { value: 'cubic-bezier(.4, 0, 1, 1)' },
         out: { value: 'cubic-bezier(.2, 0, 0, 1)' },
+        settle: { value: 'cubic-bezier(.16, 1, .3, 1)' },
         spring: { value: 'cubic-bezier(.34, 1.56, .64, 1)' },
       },
       fonts: {
@@ -401,6 +431,7 @@ export default defineConfig({
         container: { value: '16px' },
         full: { value: '999px' },
         indicator: { value: '4px' },
+        none: { value: '0' },
         sheet: { value: '20px' },
         standard: { value: '12px' },
       },
@@ -414,9 +445,13 @@ export default defineConfig({
         drawer: { DEFAULT: { value: '320px' }, max: { value: 'calc(100vw - 48px)' } },
         full: { value: '100%' },
         grab: { height: { value: '4px' }, width: { value: '36px' } },
-        icon: { DEFAULT: { value: '16px' }, tiny: { value: '14px' } },
+        icon: { DEFAULT: { value: '16px' }, heading: { value: '0.8em' }, tiny: { value: '14px' } },
+        menu: { value: '148px' },
         option: { value: '34px' },
-        page: { value: '760px' },
+        page: { DEFAULT: { value: '760px' }, end: { value: '96px' } },
+        screen: { value: '100dvh' },
+        search: { DEFAULT: { value: '620px' }, list: { value: 'min(56dvh, 480px)' } },
+        zero: { value: '0' },
       },
       spacing: {
         control: {
@@ -426,6 +461,12 @@ export default defineConfig({
         lg: { value: '24px' },
         md: { value: '16px' },
         none: { value: '0' },
+        page: {
+          nav: { compact: { value: '36px' }, DEFAULT: { value: '56px' } },
+          side: { compact: { value: '20px' }, DEFAULT: { value: '24px' } },
+          top: { compact: { value: '28px' }, DEFAULT: { value: '40px' } },
+        },
+        search: { top: { value: 'min(14dvh, 120px)' } },
         segment: { gap: { value: '2px' }, inset: { value: '3px' } },
         sm: { value: '8px' },
         xl: { value: '32px' },
@@ -433,6 +474,7 @@ export default defineConfig({
         xxl: { value: '48px' },
       },
       zIndex: {
+        nav: { value: '2' },
         overlay: { value: '40' },
         popup: { value: '50' },
       },
