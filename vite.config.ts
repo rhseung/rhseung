@@ -1,5 +1,6 @@
 import cloudflareLint from '@cloudflare/oxlint-config/vite-plus';
 import { cloudflare } from '@cloudflare/vite-plugin';
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { pandacss } from '@pandacss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
@@ -45,6 +46,7 @@ export default defineConfig({
       'bun.lock',
       'src/routeTree.gen.ts',
       'src/**/registry.gen.ts',
+      'src/shared/i18n/paraglide/**',
       'styled-system/**',
     ],
     printWidth: 100,
@@ -60,11 +62,13 @@ export default defineConfig({
       'dist/**',
       'src/routeTree.gen.ts',
       'src/**/registry.gen.ts',
+      'src/shared/i18n/paraglide/**',
       'styled-system/**',
     ],
     jsPlugins: [
       { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
       { name: '@pandacss', specifier: '@pandacss/eslint-plugin/oxlint' },
+      { name: 'paraglide', specifier: '@inlang/paraglide-js/eslint' },
     ],
     overrides: [
       {
@@ -77,7 +81,7 @@ export default defineConfig({
         },
       },
       {
-        files: ['*.config.ts'],
+        files: ['*.config.ts', 'src/server.ts'],
         rules: { 'import/no-default-export': 'off' },
       },
     ],
@@ -98,11 +102,13 @@ export default defineConfig({
       '@pandacss/prefer-token': 'error',
       '@typescript-eslint/array-type': ['error', { default: 'array' }],
       'import/no-default-export': 'error',
+      'paraglide/no-dynamic-message-access': ['error', { messageModules: ['@/shared/i18n'] }],
       'vite-plus/prefer-vite-plus-imports': 'error',
     },
   },
   plugins: lazyPlugins(() => [
     fontDisplayBlock,
+    paraglideVitePlugin({ project: './project.inlang' }),
     registries(),
     pandacss({ transform: true }),
     // vitest 는 Worker 런타임 없이 돈다. Cloudflare 와 Start 플러그인은 dev 서버를 띄우려다 실패한다.

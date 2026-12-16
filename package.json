@@ -7,7 +7,7 @@
     "check": "vp check",
     "deploy": "cf deploy",
     "dev": "vp dev --port 4321",
-    "gen": "tsr generate && bun scripts/registries.ts && cf workers types && panda codegen --silent",
+    "gen": "paraglide-js compile --silent && tsr generate && bun scripts/registries.ts && cf workers types && panda codegen --silent",
     "postinstall": "bun run gen",
     "preview": "vp preview",
     "test": "vp test"
@@ -26,6 +26,7 @@
     "@iconify-json/keyline-icons": "1.2.29",
     "@iconify-json/tabler": "1.2.51",
     "@iconify/utils": "3.1.8",
+    "@inlang/paraglide-js": "3.5.1",
     "@pandacss/dev": "2.7.0",
     "@pandacss/eslint-plugin": "2.7.0",
     "@pandacss/preset-base": "2.7.0",

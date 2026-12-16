@@ -122,7 +122,7 @@ Steiger 는 쓰지 않는다. FSD 를 그대로 쓰지 않으므로, 규칙은 O
 
 ### 생성물
 
-편집하지도 커밋하지도 않는다: `src/routeTree.gen.ts`, `src/paraglide/`, `styled-system/`,
+편집하지도 커밋하지도 않는다: `src/routeTree.gen.ts`, `src/shared/i18n/paraglide/`, `styled-system/`,
 `worker-configuration.d.ts`, 빌드가 만든 PDF, OG, 미디어, 검색 색인.
 
 `drizzle/` 의 migration 은 생성되지만 커밋한다. production D1 에 적용되는 SQL 이라 리뷰가 필요하다.

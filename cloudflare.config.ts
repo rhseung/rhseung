@@ -4,7 +4,7 @@ export default defineConfig(({ mode }) => ({
   worker: {
     compatibilityDate: '2026-12-01',
     compatibilityFlags: ['nodejs_compat'],
-    entrypoint: '@tanstack/react-start/server-entry',
+    entrypoint: './src/server.ts',
     name: mode === 'staging' ? 'rhseung-staging' : 'rhseung',
     previewUrls: false,
     workersDev: false,
