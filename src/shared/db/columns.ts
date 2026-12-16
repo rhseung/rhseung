@@ -11,10 +11,6 @@ export interface Localized<T> {
   ko: T;
 }
 
-export const publishStates = ['draft', 'wip', 'published'] as const;
-
-export type PublishState = (typeof publishStates)[number];
-
 export function formatYearMonth({ month, year }: YearMonth) {
   return month === undefined ? String(year) : `${year}-${String(month).padStart(2, '0')}`;
 }
@@ -43,8 +39,8 @@ export function json<T>() {
   return text({ mode: 'json' }).$type<T>();
 }
 
-export function publishState() {
-  return text({ enum: publishStates }).notNull().default('draft');
+export function wip() {
+  return integer({ mode: 'boolean' }).notNull().default(true);
 }
 
 export function timestamps() {

@@ -1,6 +1,6 @@
 import { index, snakeCase } from 'drizzle-orm/sqlite-core';
 import type { Localized } from './columns';
-import { instant, integer, json, publishState, text, timestamps, yearMonth } from './columns';
+import { instant, integer, json, text, timestamps, wip, yearMonth } from './columns';
 
 export const projectCategories = ['service', 'graphics', 'library', 'lab'] as const;
 export const projectStatuses = ['active', 'shipped'] as const;
@@ -25,9 +25,9 @@ export const projects = snakeCase.table('projects', {
   slug: text().primaryKey(),
   stack: json<string[]>().notNull().default([]),
   start: yearMonth().notNull(),
-  state: publishState(),
   status: text({ enum: projectStatuses }).notNull(),
   text: json<Localized<{ coverAlt?: string; summary: string; title: string }>>().notNull(),
+  wip: wip(),
   ...timestamps(),
 });
 
@@ -37,10 +37,10 @@ export const notes = snakeCase.table(
     body: text().notNull().default(''),
     publishedAt: instant(),
     slug: text().primaryKey(),
-    state: publishState(),
     summary: text().notNull().default(''),
     tags: json<string[]>().notNull().default([]),
     title: text().notNull(),
+    wip: wip(),
     ...timestamps(),
   },
   (table) => [index('notes_published_at').on(table.publishedAt)],
@@ -52,10 +52,10 @@ export const posts = snakeCase.table(
     body: text().notNull().default(''),
     publishedAt: instant(),
     slug: text().primaryKey(),
-    state: publishState(),
     summary: text().notNull().default(''),
     tags: json<string[]>().notNull().default([]),
     title: text().notNull(),
+    wip: wip(),
     ...timestamps(),
   },
   (table) => [index('posts_published_at').on(table.publishedAt)],
@@ -68,18 +68,18 @@ export const positions = snakeCase.table('positions', {
   logo: text(),
   slug: text().primaryKey(),
   start: yearMonth().notNull(),
-  state: publishState(),
   text: json<
     Localized<{ achievements: string[]; org: string; role: string; summary?: string }>
   >().notNull(),
+  wip: wip(),
   ...timestamps(),
 });
 
 export const awards = snakeCase.table('awards', {
   date: yearMonth().notNull(),
   slug: text().primaryKey(),
-  state: publishState(),
   text: json<Localized<{ issuer: string; summary?: string; title: string }>>().notNull(),
+  wip: wip(),
   ...timestamps(),
 });
 
@@ -89,8 +89,8 @@ export const research = snakeCase.table('research', {
   links: json<Links>().notNull().default({}),
   slug: text().primaryKey(),
   start: yearMonth().notNull(),
-  state: publishState(),
   text: json<Localized<{ org: string; role: string; summary: string; title: string }>>().notNull(),
+  wip: wip(),
   ...timestamps(),
 });
 

@@ -17,10 +17,10 @@ function project(slug: string, year: number, title = slug, stack: string[] = [])
     slug,
     stack,
     start: { month: 1, year },
-    state: 'published',
     status: 'shipped',
     text: { en: { summary: '', title }, ko: { summary: '', title } },
     updatedAt: now,
+    wip: false,
   };
 }
 
