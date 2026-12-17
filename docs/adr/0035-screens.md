@@ -19,7 +19,8 @@
   - 글자: `:keys[cmd shift 4]{os=win}`, `:kbd[]`, `:sub[]`, `:sup[]`, `:mark[]`, `:abbr[]{title}`
   - 모르는 directive 는 적은 글자 그대로 남는다. `npm:prettier` 같은 글이 깨지지 않는다.
 - 옛 글 본문은 데이터 마이그레이션(`post_directives`)으로 한 번 바꿨다.
-- 날 HTML 은 그리지 않는다. 각주는 GFM, 수식은 remark-math 와 Temml(MathML, `Temml-Local.css`).
+- 날 HTML 은 그리지 않는다. 각주는 GFM, 수식은 remark-math 와 Temml(MathML). 글꼴은 TeX 모양이 나도록 Latin Modern Math
+  (`src/shared/styles/fonts`, GUST 라이선스)를 쓰고 나머지 규칙은 `Temml-Local.css` 를 따른다 (2026-12-18).
 - 코드는 빌드 때 shiki 로 토큰을 나누고, 색 대신 역할(`data-token=keyword` 등)을 붙인다. 색은 0015 의
   `text.code.*` 가 정한다. 역할은 표식 색을 가진 테마로 TextMate 스코프를 고른다.
 - 노트는 `[[slug]]` 로 잇는다. 없는 노트는 점선으로 표시한다. 백링크와 그 주변 글은 빌드 때 모은다.

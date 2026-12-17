@@ -1,6 +1,18 @@
 @layer reset, base, tokens, recipes, utilities;
 @import 'temml/dist/Temml-Local.css' layer(base);
 
+@font-face {
+  font-display: swap;
+  font-family: 'Latin Modern Math';
+  src: url('./fonts/latin-modern-math.woff2') format('woff2');
+}
+
+@layer base {
+  math {
+    font-family: 'Latin Modern Math', math;
+  }
+}
+
 @page {
   margin: 0;
   size: A4;
