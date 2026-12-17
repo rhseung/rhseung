@@ -7,7 +7,6 @@ const styles = {
     '& > * + *': { marginBlockStart: 'sm' },
     color: 'text.neutral.strong',
     paddingBlockEnd: 'md',
-    textStyle: 'block.dense',
   }),
   chevron: css({
     '[open] > summary > &': { transform: 'rotate(180deg)' },
@@ -36,7 +35,6 @@ const styles = {
     justifyContent: 'space-between',
     listStyle: 'none',
     paddingBlock: 'md',
-    textStyle: 'block.dense',
   }),
 };
 

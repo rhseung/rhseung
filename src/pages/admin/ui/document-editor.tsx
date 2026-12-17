@@ -114,12 +114,10 @@ const surface = css({
     display: 'block',
     fontWeight: 'medium',
     paddingBlock: 'md',
-    textStyle: 'block.dense',
   },
   '& [data-type=detailsContent]': {
     '& > * + *': { marginBlockStart: 'sm' },
     paddingBlockEnd: 'md',
-    textStyle: 'block.dense',
   },
   '& [data-type=detailsContent][hidden]': { display: 'none' },
   '& img:not(.ProseMirror-separator)': {
