@@ -57,6 +57,7 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. 재작�
 | [0036](0036-locale-without-url.md)            | 언어는 주소가 아니라 저장된 값으로    | 확정                    |
 | [0037](0037-radius-scale.md)                  | 반지름은 요소 높이로 고른다           | 확정                    |
 | [0038](0038-tiptap-documents.md)              | 본문은 Tiptap JSON 으로 저장한다      | 확정                    |
+| [0039](0039-numeric-display-font.md)          | 숫자만 있는 큰 글자는 Allo            | 확정                    |
 
 ## 형식
 
