@@ -12,6 +12,7 @@
 
 **본문(Markdown)**
 
+- 원본 형식과 문법은 0038 이 대체했다. 화면 렌더링(hast, shiki, 목차, 백링크)은 그대로다.
 - 0014 대로 MDX 를 쓰지 않는다. 사이트 전용 문법은 remark-directive 다.
   - 블록: `:::callout{tone title}`, `:::figure{caption}`, `:::details{summary}`, `::::steps` 안의
     `:::step{title}`, `:::stats` 안의 `::stat{value label}`

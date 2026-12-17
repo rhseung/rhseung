@@ -23,7 +23,7 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. 재작�
 | [0002](0002-framework-and-rendering.md)       | TanStack Start, 기본 CSR              | 제안                    |
 | [0003](0003-single-domain.md)                 | 도메인은 하나만 쓴다                  | 확정                    |
 | [0004](0004-content-and-admin.md)             | 콘텐츠는 D1, admin 은 같은 앱         | 제안                    |
-| [0005](0005-admin-editor.md)                  | admin 에디터는 Markdown 원문 편집     | 확정                    |
+| [0005](0005-admin-editor.md)                  | admin 에디터는 Markdown 원문 편집     | 대체됨: 0038            |
 | [0006](0006-previews-instead-of-staging.md)   | staging 대신 Worker Previews          | 제안, 시점은 0022       |
 | [0007](0007-toolchain.md)                     | Vite+, Oxlint, TypeScript 7           | TS 7 확정, lint 는 0023 |
 | [0008](0008-i18n-paraglide.md)                | i18n 은 Paraglide JS 2                | 확정, 3 과 주소는 0030  |
@@ -53,9 +53,10 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. 재작�
 | [0032](0032-site-shell.md)                    | 사이트 껍데기: 메뉴, 테마, 전환, 검색 | 확정                    |
 | [0033](0033-data-layer.md)                    | 데이터: Drizzle RC, D1, SQLite 스냅샷 | 확정                    |
 | [0034](0034-project-data-model.md)            | 프로젝트 데이터 모델                  | 확정                    |
-| [0035](0035-screens.md)                       | 화면: 본문, 상세 머리, 목록 상태      | 확정                    |
+| [0035](0035-screens.md)                       | 화면: 본문, 상세 머리, 목록 상태      | 확정, 본문 문법은 0038  |
 | [0036](0036-locale-without-url.md)            | 언어는 주소가 아니라 저장된 값으로    | 확정                    |
 | [0037](0037-radius-scale.md)                  | 반지름은 요소 높이로 고른다           | 확정                    |
+| [0038](0038-tiptap-documents.md)              | 본문은 Tiptap JSON 으로 저장한다      | 확정                    |
 
 ## 형식
 
