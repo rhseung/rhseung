@@ -26,12 +26,7 @@ const styles = {
     transitionProperty: 'transform',
     transitionTimingFunction: 'out',
   }),
-  count: css({
-    fontVariantNumeric: 'tabular-nums',
-    lineHeight: 'compact',
-    textBox: 'trim-both cap alphabetic',
-    textStyle: 'headline.h2',
-  }),
+  count: css({ textBox: 'trim-both cap alphabetic', textStyle: 'numeric.display' }),
   grid: css({
     display: 'grid',
     gap: 'sm',
