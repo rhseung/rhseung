@@ -14,7 +14,7 @@
   "locale_switch_short": "EN",
   "search": "검색",
   "search_query": "검색어",
-  "search_placeholder": "프로젝트, 노트, 이력 검색",
+  "search_placeholder": "페이지, 프로젝트, 글, 노트 검색",
   "search_empty": "'{query}'에 맞는 결과가 없어요",
   "search_go": "이동",
   "search_pick": "고르기",

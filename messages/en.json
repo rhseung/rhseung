@@ -14,7 +14,7 @@
   "locale_switch_short": "KO",
   "search": "Search",
   "search_query": "Search query",
-  "search_placeholder": "Search projects, notes, career",
+  "search_placeholder": "Search pages, projects, posts, notes",
   "search_empty": "No results for '{query}'",
   "search_go": "Go to",
   "search_pick": "select",

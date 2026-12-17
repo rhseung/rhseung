@@ -2,7 +2,7 @@ import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Dialog } from '@base-ui/react/dialog';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import type { ComponentType, SVGProps } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import SearchIcon from '~icons/keyline-icons/search';
 import type { FileRouteTypes } from '@/routeTree.gen';
@@ -12,17 +12,19 @@ import { Kbd } from '@/shared/ui/kbd';
 import { Tooltip } from '@/shared/ui/tooltip';
 
 export interface SearchEntry {
-  href: FileRouteTypes['to'];
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   meta?: string;
+  params: { slug?: string };
   terms: string;
   title: string;
+  to: FileRouteTypes['to'];
 }
 
 // Base UI needs an index signature
 export type SearchGroup = {
   items: SearchEntry[];
   name: string;
+  queryOnly?: boolean;
 };
 
 const styles = {
@@ -208,6 +210,9 @@ const styles = {
 function matches(groups: SearchGroup[], query: string) {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return groups.flatMap((group) => {
+    if (group.queryOnly && words.length === 0) {
+      return [];
+    }
     const items = group.items.filter((entry) => words.every((word) => entry.terms.includes(word)));
     return items.length > 0 ? [{ ...group, items }] : [];
   });
@@ -221,6 +226,12 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
   const input = useRef<HTMLInputElement>(null);
   const found = useMemo(() => matches(groups, query), [groups, query]);
   const count = found.reduce((sum, group) => sum + group.items.length, 0);
+  const preload = useCallback(
+    (entry: SearchEntry) => {
+      void router.preloadRoute({ params: entry.params, to: entry.to });
+    },
+    [router],
+  );
 
   useEffect(() => {
     const toggle = (event: KeyboardEvent) => {
@@ -237,14 +248,14 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
     if (!open) {
       return;
     }
-    for (const entry of groups.flatMap((group) => group.items)) {
-      void router.preloadRoute({ to: entry.href });
+    for (const entry of groups.flatMap((group) => (group.queryOnly ? [] : group.items))) {
+      preload(entry);
     }
-  }, [groups, open, router]);
+  }, [groups, open, preload]);
 
   const go = (entry: SearchEntry) => {
     setOpen(false);
-    void navigate({ to: entry.href });
+    void navigate({ params: entry.params, to: entry.to });
   };
 
   return (
@@ -275,6 +286,11 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
               items={groups}
               itemToStringValue={(entry: SearchEntry) => entry.title}
               keepHighlight
+              onItemHighlighted={(entry: SearchEntry | undefined) => {
+                if (entry) {
+                  preload(entry);
+                }
+              }}
               onValueChange={setQuery}
               open
               value={query}
@@ -307,7 +323,7 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
                         {(entry: SearchEntry) => (
                           <Autocomplete.Item
                             className={styles.item}
-                            key={entry.href}
+                            key={`${entry.to}:${entry.params.slug ?? ''}`}
                             onClick={() => go(entry)}
                             value={entry}
                           >
