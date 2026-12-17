@@ -174,7 +174,11 @@ export default defineConfig({
   strictTokens: true,
   theme: {
     breakpoints: { lg: '1024px', md: '768px', sm: '640px', xl: '1280px' },
-    keyframes: pageTransitionKeyframes,
+    keyframes: {
+      ...pageTransitionKeyframes,
+      shimmer: { from: { backgroundPosition: '100% 0' }, to: { backgroundPosition: '-100% 0' } },
+      spin: { to: { transform: 'rotate(360deg)' } },
+    },
     semanticTokens: {
       colors: {
         activity: scale(activity),
@@ -728,6 +732,11 @@ export default defineConfig({
       },
     },
     tokens: {
+      animations: {
+        none: { value: 'none' },
+        shimmer: { value: 'shimmer 1.8s linear infinite' },
+        spin: { value: 'spin 0.8s linear infinite' },
+      },
       borderWidths: {
         hairline: { value: '1px' },
         none: { value: '0' },

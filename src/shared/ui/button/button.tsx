@@ -1,12 +1,15 @@
 import { Button as BaseButton } from '@base-ui/react/button';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import type { RecipeVariantProps } from 'styled-system/css';
 import { cva } from 'styled-system/css';
+import { PendingText, Spinner } from '../pending';
 
 export const buttonStyle = cva({
   base: {
     _active: { transform: 'scale(0.96)' },
     _disabled: { cursor: 'not-allowed', opacity: 'disabled', transform: 'none' },
+    '&[aria-busy=true]': { cursor: 'progress', opacity: 'visible' },
+    '&[aria-busy=true] svg:not([data-spinner])': { display: 'none' },
     '& svg': { flex: 'none', height: 'icon', width: 'icon' },
     alignItems: 'center',
     bg: 'transparent',
@@ -76,14 +79,41 @@ export const buttonStyle = cva({
 
 type Variants = NonNullable<RecipeVariantProps<typeof buttonStyle>>;
 
-export type ButtonProps = Omit<ComponentProps<typeof BaseButton>, 'className'> &
-  Omit<Variants, 'shape'>;
+export type ButtonProps = Omit<ComponentProps<typeof BaseButton>, 'children' | 'className'> &
+  Omit<Variants, 'shape'> & { children?: ReactNode; pending?: boolean };
 
-export function Button({ size, tone, variant, ...props }: ButtonProps) {
-  return <BaseButton {...props} className={buttonStyle({ shape: 'text', size, tone, variant })} />;
+export function Button({
+  children,
+  disabled,
+  pending = false,
+  size,
+  tone,
+  variant,
+  ...props
+}: ButtonProps) {
+  return (
+    <BaseButton
+      {...props}
+      aria-busy={pending || undefined}
+      className={buttonStyle({ shape: 'text', size, tone, variant })}
+      disabled={disabled || pending}
+      focusableWhenDisabled={pending}
+    >
+      {pending ? (
+        <>
+          <Spinner />
+          <PendingText>{children}</PendingText>
+        </>
+      ) : (
+        children
+      )}
+    </BaseButton>
+  );
 }
 
-export type IconButtonProps = Omit<ButtonProps, 'aria-label'> & { 'aria-label': string };
+export type IconButtonProps = Omit<ButtonProps, 'aria-label' | 'pending'> & {
+  'aria-label': string;
+};
 
 export function IconButton({ size, tone, variant, ...props }: IconButtonProps) {
   return <BaseButton {...props} className={buttonStyle({ shape: 'icon', size, tone, variant })} />;

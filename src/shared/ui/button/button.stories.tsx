@@ -66,3 +66,12 @@ export const Icon = meta.story({
     </div>
   ),
 });
+
+export const Pending = meta.story({
+  args: { children: '저장', pending: true, variant: 'solid' },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: '저장' });
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+  },
+});
