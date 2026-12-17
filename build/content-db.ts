@@ -72,6 +72,7 @@ export function snapshot(mode: keyof typeof databases, path = snapshotPath) {
   for (const table of tables) {
     const name = getTableName(table);
     const rows = readRows(databases[mode].id, name);
+    client.exec(`delete from "${name}"`);
     for (const row of rows) {
       const columns = Object.keys(row);
       client
