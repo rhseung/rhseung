@@ -1,3 +1,4 @@
+import type { JSONContent } from '@tiptap/core';
 import { customType, integer, text } from 'drizzle-orm/sqlite-core';
 import { Temporal } from '../lib/temporal';
 
@@ -54,5 +55,11 @@ export function timestamps() {
       .$onUpdateFn(() => Temporal.Now.instant()),
   };
 }
+
+export function document() {
+  return json<JSONContent>();
+}
+
+export const emptyDocument: JSONContent = { content: [{ type: 'paragraph' }], type: 'doc' };
 
 export { integer, text };

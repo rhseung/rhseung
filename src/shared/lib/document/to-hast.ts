@@ -1,7 +1,7 @@
 import type { JSONContent } from '@tiptap/core';
 import type { Element, ElementContent, Properties, Root } from 'hast';
 import { normalizeUri } from 'micromark-util-sanitize-uri';
-import { hues } from '@/shared/styles/palette';
+import { hues } from '../../styles/palette';
 import { calloutTones, figureAligns } from './attributes';
 
 export type NoteTitles = ReadonlyMap<string, string>;

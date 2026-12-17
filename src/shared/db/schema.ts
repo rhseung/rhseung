@@ -1,6 +1,17 @@
+import type { JSONContent } from '@tiptap/core';
 import { index, primaryKey, snakeCase } from 'drizzle-orm/sqlite-core';
 import type { Localized } from './columns';
-import { instant, integer, json, text, timestamps, wip, yearMonth } from './columns';
+import {
+  document,
+  emptyDocument,
+  instant,
+  integer,
+  json,
+  text,
+  timestamps,
+  wip,
+  yearMonth,
+} from './columns';
 
 export const contentTables = [
   'awards',
@@ -33,7 +44,7 @@ export const projectCategories = snakeCase.table('project_categories', {
 });
 
 export const projects = snakeCase.table('projects', {
-  body: json<Partial<Localized<string>>>().notNull().default({}),
+  body: json<Partial<Localized<JSONContent>>>().notNull().default({}),
   category: text()
     .notNull()
     .references(() => projectCategories.slug),
@@ -53,7 +64,7 @@ export const projects = snakeCase.table('projects', {
 export const notes = snakeCase.table(
   'notes',
   {
-    body: text().notNull().default(''),
+    body: document().notNull().default(emptyDocument),
     publishedAt: instant(),
     slug: text().primaryKey(),
     summary: text().notNull().default(''),
@@ -68,7 +79,7 @@ export const notes = snakeCase.table(
 export const posts = snakeCase.table(
   'posts',
   {
-    body: text().notNull().default(''),
+    body: document().notNull().default(emptyDocument),
     publishedAt: instant(),
     slug: text().primaryKey(),
     summary: text().notNull().default(''),

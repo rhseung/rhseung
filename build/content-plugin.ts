@@ -23,13 +23,9 @@ import {
   listRelations,
   listResearch,
 } from '../src/shared/db/queries';
+import { documentToTree } from '../src/shared/lib/document';
 import type { Mention } from '../src/shared/lib/markdown';
-import {
-  collectBacklinks,
-  markdownToTree,
-  noteMentions,
-  outline,
-} from '../src/shared/lib/markdown';
+import { collectBacklinks, noteMentions, outline } from '../src/shared/lib/markdown';
 import { fetchContributions } from './contributions';
 import { resolveIcon } from './icons';
 import { moduleSource } from './module-source';
@@ -41,10 +37,10 @@ async function renderBodies(projects: Project[]) {
   for (const { body, slug } of projects) {
     const trees: Partial<Localized<Root>> = {};
     if (body.ko) {
-      trees.ko = await markdownToTree(body.ko);
+      trees.ko = await documentToTree(body.ko);
     }
     if (body.en) {
-      trees.en = await markdownToTree(body.en);
+      trees.en = await documentToTree(body.en);
     }
     bodies[slug] = trees;
   }
@@ -57,7 +53,7 @@ async function renderNotes(db: Database) {
   const entries: NoteEntry[] = [];
   const linked: { mentions: Mention[]; slug: string; title: string }[] = [];
   for (const { body, ...note } of notes) {
-    const tree = await markdownToTree(body, { notes: titles });
+    const tree = await documentToTree(body, { notes: titles });
     bodies[note.slug] = { backlinks: [], outline: outline(tree), tree };
     entries.push(note);
     linked.push({ mentions: noteMentions(tree), slug: note.slug, title: note.title });
@@ -76,7 +72,7 @@ async function renderPosts(db: Database) {
   const bodies: Record<string, RenderedBody> = {};
   const entries: PostEntry[] = [];
   for (const { body, ...post } of posts) {
-    const tree = await markdownToTree(body);
+    const tree = await documentToTree(body);
     bodies[post.slug] = { outline: outline(tree), tree };
     entries.push(post);
   }
