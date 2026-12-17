@@ -1,14 +1,10 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { JSONContent } from '@tiptap/core';
-import type { RefObject } from 'react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
-import CheckIcon from '~icons/keyline-icons/check';
-import CircleAlertIcon from '~icons/keyline-icons/circle-alert';
 import { m } from '@/shared/i18n';
 import type { Heading } from '@/shared/lib/markdown';
 import { DetailLayout } from '@/shared/ui/detail-layout';
-import { PendingText, Spinner } from '@/shared/ui/pending';
 import { Segmented } from '@/shared/ui/segmented';
 import type { TocPick } from '@/shared/ui/toc';
 import { SideToc, TocSheet, useActiveHeading } from '@/shared/ui/toc';
@@ -17,12 +13,14 @@ import { untitled } from '../model/entry';
 import { deleteAdminEntry, saveAdminEntry } from '../server/functions';
 import type { EditorHeading, EditorNav } from './document-editor';
 import { DocumentEditor } from './document-editor';
+import { fieldStyles, LineField } from './line-field';
 import { LinksField } from './links-field';
 import type { SlugProblem } from './meta-fields';
 import { MetaFields } from './meta-fields';
+import type { SaveStatus } from './save-status';
+import { Status } from './save-status';
 
 type Locale = 'en' | 'ko';
-type SaveStatus = 'blocked' | 'failed' | 'saved' | 'saving' | 'uploadFailed';
 
 const styles = {
   header: css({
@@ -40,45 +38,6 @@ const styles = {
     gap: 'xl',
     insetBlockStart: 'page.top',
     position: 'sticky',
-  }),
-  status: css({
-    '&[data-tone=danger]': { color: 'text.danger' },
-    '& svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
-    alignItems: 'center',
-    color: 'text.neutral',
-    display: 'inline-flex',
-    flex: 'none',
-    gap: 'xs',
-    paddingInline: 'sm',
-    textStyle: 'meta.c1',
-    whiteSpace: 'nowrap',
-  }),
-  statusLabels: css({
-    '& > :not([data-shown])': { visibility: 'hidden' },
-    '& > *': { gridArea: '1 / 1' },
-    display: 'grid',
-  }),
-  summary: css({
-    _placeholder: { color: 'text.placeholder' },
-    bg: 'transparent',
-    color: 'text.neutral',
-    outline: 'none',
-    overflow: 'hidden',
-    resize: 'none',
-    textStyle: 'body.b1',
-    width: 'full',
-  }),
-  title: css({
-    _placeholder: { color: 'text.placeholder' },
-    '&[data-invalid]::placeholder': { color: 'text.danger' },
-    bg: 'transparent',
-    color: 'text.neutral.strong',
-    outline: 'none',
-    overflow: 'hidden',
-    resize: 'none',
-    smDown: { textStyle: 'headline.compact' },
-    textStyle: 'headline.h1',
-    width: 'full',
   }),
 };
 
@@ -123,84 +82,6 @@ function saveRequest(entry: AdminEntry, original: string) {
   }
   const { kind, publishedAt: _publishedAt, ...input } = entry;
   return { input, kind, original };
-}
-
-function LineField({
-  className,
-  invalid = false,
-  label,
-  next,
-  onChange,
-  placeholder,
-  ref,
-  value,
-}: {
-  className: string;
-  invalid?: boolean;
-  label: string;
-  next: () => void;
-  onChange: (value: string) => void;
-  placeholder: string;
-  ref?: RefObject<HTMLTextAreaElement | null>;
-  value: string;
-}) {
-  const own = useRef<HTMLTextAreaElement>(null);
-  const field = ref ?? own;
-  useLayoutEffect(() => {
-    const element = field.current;
-    if (element) {
-      element.style.height = 'auto';
-      element.style.height = `${String(element.scrollHeight)}px`;
-    }
-  }, [field, value]);
-  return (
-    <textarea
-      aria-invalid={invalid}
-      aria-label={label}
-      className={className}
-      data-invalid={invalid ? '' : undefined}
-      onChange={(event) => onChange(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-          event.preventDefault();
-          next();
-        }
-      }}
-      placeholder={placeholder}
-      ref={field}
-      rows={1}
-      spellCheck={false}
-      value={value}
-    />
-  );
-}
-
-const statusLabels = {
-  blocked: m.editor_save_blocked,
-  failed: m.editor_save_failed,
-  saved: m.editor_saved,
-  saving: m.editor_saving,
-  uploadFailed: m.editor_upload_failed,
-};
-
-function Status({ status }: { status: SaveStatus }) {
-  const danger = status === 'blocked' || status === 'failed' || status === 'uploadFailed';
-  const Icon = danger ? CircleAlertIcon : CheckIcon;
-  return (
-    <span className={styles.status} data-tone={danger ? 'danger' : undefined} role="status">
-      {status === 'saving' ? <Spinner /> : <Icon aria-hidden />}
-      {danger ? (
-        statusLabels[status]()
-      ) : (
-        <span className={styles.statusLabels}>
-          <span data-shown={status === 'saved' ? '' : undefined}>{statusLabels.saved()}</span>
-          <span data-shown={status === 'saving' ? '' : undefined}>
-            <PendingText>{statusLabels.saving()}</PendingText>
-          </span>
-        </span>
-      )}
-    </span>
-  );
 }
 
 function Side({
@@ -334,7 +215,7 @@ export function AdminEditorPage({
             </div>
           ) : null}
           <LineField
-            className={styles.title}
+            className={fieldStyles.title}
             invalid={
               status === 'blocked' &&
               untitled(entry) &&
@@ -347,7 +228,7 @@ export function AdminEditorPage({
             value={title}
           />
           <LineField
-            className={styles.summary}
+            className={fieldStyles.summary}
             label={m.editor_summary()}
             next={() => document.querySelector<HTMLElement>('.ProseMirror')?.focus()}
             onChange={(value) => change(withTexts(entry, locale, { summary: value }))}

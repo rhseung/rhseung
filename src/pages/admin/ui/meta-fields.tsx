@@ -19,13 +19,7 @@ import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
 import { Menu } from '@/shared/ui/menu';
 import { Tooltip } from '@/shared/ui/tooltip';
-import type {
-  AdminEntry,
-  DocumentEntry,
-  EditableKind,
-  EditorContext,
-  ProjectEntry,
-} from '../model/entry';
+import type { AdminEntry, DocumentEntry, EditorContext, ProjectEntry } from '../model/entry';
 import { adminKinds } from '../model/kinds';
 import { MonthPicker, pickerFootButton, PickerTrigger, TagPicker } from './pickers';
 import { TaxonomyDialog } from './taxonomy-dialog';
@@ -103,7 +97,7 @@ const item = cva({
   },
 });
 
-function Remove({ onRemove, title }: { onRemove: () => Promise<void>; title: string }) {
+export function Remove({ onRemove, title }: { onRemove: () => Promise<void>; title: string }) {
   const [pending, setPending] = useState(false);
   return (
     <Dialog.Root>
@@ -135,7 +129,7 @@ function Remove({ onRemove, title }: { onRemove: () => Promise<void>; title: str
   );
 }
 
-function Toggle({
+export function Toggle({
   icon,
   off,
   offIcon,
@@ -216,6 +210,99 @@ function fromMonth(value: Temporal.PlainYearMonth): YearMonth {
   return { month: value.month, year: value.year };
 }
 
+export function PeriodField({
+  end,
+  hue,
+  onChange,
+  ongoing,
+  start,
+}: {
+  end: null | YearMonth;
+  hue: Hue | undefined;
+  onChange: (patch: { end: null | YearMonth; ongoing: boolean } | { start: YearMonth }) => void;
+  ongoing: boolean;
+  start: YearMonth;
+}) {
+  const from = toMonth(start);
+  const to = toMonth(end);
+  return (
+    <span className={styles.group}>
+      <CalendarIcon aria-hidden className={styles.groupIcon} />
+      <MonthPicker
+        hue={hue}
+        onChange={(next) => onChange({ start: fromMonth(next) })}
+        trigger={
+          <PickerTrigger className={item({ as: 'control' })}>
+            <span className={from ? undefined : styles.muted}>
+              {from ? dotted(from) : m.editor_started()}
+            </span>
+          </PickerTrigger>
+        }
+        value={from}
+      />
+      <span aria-hidden>-</span>
+      <MonthPicker
+        extra={(close) => (
+          <button
+            aria-pressed={ongoing}
+            className={pickerFootButton}
+            onClick={() => {
+              onChange({ end: null, ongoing: true });
+              close();
+            }}
+            type="button"
+          >
+            <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
+          </button>
+        )}
+        hue={hue}
+        onChange={(next) => onChange({ end: fromMonth(next), ongoing: false })}
+        trigger={
+          <PickerTrigger className={item({ as: 'control' })}>
+            {ongoing ? (
+              <span className={styles.strong}>
+                <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
+              </span>
+            ) : (
+              <span className={to ? undefined : styles.muted}>
+                {to ? dotted(to) : m.editor_ended()}
+              </span>
+            )}
+          </PickerTrigger>
+        }
+        value={ongoing ? undefined : to}
+      />
+    </span>
+  );
+}
+
+export function MonthField({
+  hue,
+  onChange,
+  value,
+}: {
+  hue: Hue | undefined;
+  onChange: (value: YearMonth) => void;
+  value: YearMonth;
+}) {
+  const month = toMonth(value);
+  return (
+    <span className={styles.group}>
+      <CalendarIcon aria-hidden className={styles.groupIcon} />
+      <MonthPicker
+        hue={hue}
+        onChange={(next) => onChange(fromMonth(next))}
+        trigger={
+          <PickerTrigger className={item({ as: 'control' })}>
+            {month ? dotted(month) : m.editor_started()}
+          </PickerTrigger>
+        }
+        value={month}
+      />
+    </span>
+  );
+}
+
 function Period({
   entry,
   hue,
@@ -225,57 +312,20 @@ function Period({
   hue: Hue | undefined;
   onChange: (patch: Partial<ProjectEntry>) => void;
 }) {
-  const running = entry.progress === 'in-progress';
-  const start = toMonth(entry.start);
-  const end = toMonth(entry.end);
   return (
-    <span className={styles.group}>
-      <CalendarIcon aria-hidden className={styles.groupIcon} />
-      <MonthPicker
-        hue={hue}
-        onChange={(next) => onChange({ start: fromMonth(next) })}
-        trigger={
-          <PickerTrigger className={item({ as: 'control' })}>
-            <span className={start ? undefined : styles.muted}>
-              {start ? dotted(start) : m.editor_started()}
-            </span>
-          </PickerTrigger>
-        }
-        value={start}
-      />
-      <span aria-hidden>-</span>
-      <MonthPicker
-        extra={(close) => (
-          <button
-            aria-pressed={running}
-            className={pickerFootButton}
-            onClick={() => {
-              onChange({ end: null, progress: 'in-progress' });
-              close();
-            }}
-            type="button"
-          >
-            <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
-          </button>
-        )}
-        hue={hue}
-        onChange={(next) => onChange({ end: fromMonth(next), progress: 'done' })}
-        trigger={
-          <PickerTrigger className={item({ as: 'control' })}>
-            {running ? (
-              <span className={styles.strong}>
-                <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
-              </span>
-            ) : (
-              <span className={end ? undefined : styles.muted}>
-                {end ? dotted(end) : m.editor_ended()}
-              </span>
-            )}
-          </PickerTrigger>
-        }
-        value={running ? undefined : end}
-      />
-    </span>
+    <PeriodField
+      end={entry.end}
+      hue={hue}
+      onChange={(patch) =>
+        onChange(
+          'start' in patch
+            ? { start: patch.start }
+            : { end: patch.end, progress: patch.ongoing ? 'in-progress' : 'done' },
+        )
+      }
+      ongoing={entry.progress === 'in-progress'}
+      start={entry.start}
+    />
   );
 }
 
@@ -316,7 +366,7 @@ export function normalizeSlug(value: string) {
 
 export type SlugProblem = 'empty' | 'taken' | undefined;
 
-function Slug({
+export function Slug({
   kind,
   moved,
   onChange,
@@ -324,7 +374,7 @@ function Slug({
   problem,
   value,
 }: {
-  kind: EditableKind;
+  kind: string;
   moved: boolean;
   onChange: (slug: string) => void;
   original: string;
@@ -449,3 +499,5 @@ export function MetaFields({
     </div>
   );
 }
+
+export const metaRow = styles.row;
