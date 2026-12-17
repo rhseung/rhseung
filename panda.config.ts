@@ -4,6 +4,7 @@ import { pageWidth } from './src/shared/styles/layout';
 import { pageTransitionCss, pageTransitionKeyframes } from './src/shared/styles/page-transition';
 import type { Hue } from './src/shared/styles/palette';
 import { hues, palette } from './src/shared/styles/palette';
+import { proseMirrorCss, proseMirrorKeyframes } from './src/shared/styles/prose-mirror';
 
 type Value = Record<string, string> | string;
 
@@ -111,12 +112,16 @@ function hueSteps(hue: Hue): TokenTree {
   };
 }
 
-function disjoint<T extends object>(base: T, extra: T): T {
-  const shared = Object.keys(extra).filter((key) => key in base);
-  if (shared.length > 0) {
-    throw new Error(`globalCss keys defined twice: ${shared.join(', ')}`);
+function disjoint<T extends object>(base: T, ...extras: T[]): T {
+  const merged = { ...base };
+  for (const extra of extras) {
+    const shared = Object.keys(extra).filter((key) => key in merged);
+    if (shared.length > 0) {
+      throw new Error(`globalCss keys defined twice: ${shared.join(', ')}`);
+    }
+    Object.assign(merged, extra);
   }
-  return { ...base, ...extra };
+  return merged;
 }
 
 const schemeConditions: Record<string, string> = {};
@@ -164,6 +169,7 @@ export default defineConfig({
       'math, math *': { fontSizeAdjust: 'none' },
     },
     pageTransitionCss,
+    proseMirrorCss,
   ),
   include: ['./src/**/*.{ts,tsx}'],
   jsxFramework: 'react',
@@ -176,6 +182,7 @@ export default defineConfig({
     breakpoints: { lg: '1024px', md: '768px', sm: '640px', xl: '1280px' },
     keyframes: {
       ...pageTransitionKeyframes,
+      ...proseMirrorKeyframes,
       shimmer: { from: { backgroundPosition: '100% 0' }, to: { backgroundPosition: '-100% 0' } },
       spin: { to: { transform: 'rotate(360deg)' } },
     },

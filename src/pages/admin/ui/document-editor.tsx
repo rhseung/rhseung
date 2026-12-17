@@ -455,6 +455,7 @@ export function DocumentEditor({
       Placeholder.configure({ placeholder: m.editor_placeholder() }),
     ],
     immediatelyRender: false,
+    injectCSS: false,
     onCreate: ({ editor: created }) =>
       onHeadings?.(headingsOf(created), (pos) => jump(created, pos)),
     onUpdate: ({ editor: updated }) => {
