@@ -173,3 +173,16 @@ test('note links resolve titles and mark missing notes', () => {
     ],
   });
 });
+
+test('a resized image keeps its width on the site', () => {
+  const [paragraph] = documentToHast({
+    content: [
+      {
+        content: [{ attrs: { alt: '', src: '/a.png', width: 291.6 }, type: 'image' }],
+        type: 'paragraph',
+      },
+    ],
+    type: 'doc',
+  }).children;
+  expect(paragraph).toMatchObject({ children: [{ properties: { width: 292 }, tagName: 'img' }] });
+});

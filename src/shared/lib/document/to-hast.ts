@@ -115,11 +115,13 @@ function inlineNode(node: JSONContent, context: Context): ElementContent[] {
       return [element('br', {}), text('\n')];
     }
     case 'image': {
+      const width: unknown = node.attrs?.['width'];
       return [
         element('img', {
           alt: attr(node, 'alt'),
           src: normalizeUri(attr(node, 'src')),
           title: attr(node, 'title') || undefined,
+          width: typeof width === 'number' && width > 0 ? Math.round(width) : undefined,
         }),
       ];
     }
