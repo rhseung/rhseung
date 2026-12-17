@@ -883,6 +883,7 @@ export default defineConfig({
         post: { date: { value: '110px' } },
         rail: { value: '120px' },
         screen: { value: '100dvh' },
+        scroll: { bar: { value: '6px' } },
         search: {
           DEFAULT: { value: '620px' },
           list: { value: 'min(56dvh, 480px)' },
@@ -961,6 +962,7 @@ export default defineConfig({
           row: { value: '7px' },
         },
         row: { value: '20px' },
+        scroll: { inset: { value: '2px' } },
         search: {
           compact: { gap: { value: '12px' }, group: { value: '18px' } },
           footer: { column: { value: '16px' }, row: { value: '6px' }, y: { value: '10px' } },
