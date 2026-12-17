@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { JSONContent } from '@tiptap/core';
 import type { Root } from 'hast';
+import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import { m } from '@/shared/i18n';
@@ -39,6 +40,13 @@ const styles = {
     gap: 'post.head',
     marginBlockEnd: 'detail.block',
     smDown: { gap: 'stack' },
+  }),
+  inline: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'xl',
+    marginBlockEnd: 'detail.block',
+    xl: { display: 'none' },
   }),
   locale: css({ alignSelf: 'flex-start' }),
   preview: css({
@@ -113,45 +121,59 @@ function saveRequest(entry: AdminEntry, original: string) {
   return { input, kind, original };
 }
 
+interface ProjectFieldsProps {
+  linkKinds: EditorContext['linkKinds'];
+  onChange: (patch: Partial<ProjectEntry>) => void;
+  onUploadError: () => void;
+  project: ProjectEntry;
+  taxonomy: EditorContext['taxonomy']['linkKinds'];
+}
+
+function ProjectFields({
+  linkKinds,
+  onChange,
+  onUploadError,
+  project,
+  taxonomy,
+}: ProjectFieldsProps) {
+  return (
+    <>
+      <ImageField
+        label={m.editor_cover()}
+        onChange={(cover) => onChange({ cover })}
+        onError={onUploadError}
+        value={project.cover}
+      />
+      <LinksField
+        kinds={linkKinds}
+        links={project.links}
+        onChange={(links) => onChange({ links })}
+        taxonomy={taxonomy}
+      />
+    </>
+  );
+}
+
 function Side({
   active,
   entries,
-  entry,
-  linkKinds,
-  onChange,
+  fields,
   onPick,
-  onUploadError,
-  taxonomy,
 }: {
   active: string;
   entries: Heading[];
-  entry: AdminEntry;
-  linkKinds: EditorContext['linkKinds'];
-  onChange: (patch: Partial<ProjectEntry>) => void;
+  fields: ReactNode;
   onPick: TocPick;
-  onUploadError: () => void;
-  taxonomy: EditorContext['taxonomy']['linkKinds'];
 }) {
   const toc =
     entries.length > 0 ? <SideToc active={active} entries={entries} onPick={onPick} /> : null;
-  if (entry.kind !== 'projects') {
+  if (!fields) {
     return toc;
   }
   return (
     <div className={styles.side}>
       {toc}
-      <ImageField
-        label={m.editor_cover()}
-        onChange={(cover) => onChange({ cover })}
-        onError={onUploadError}
-        value={entry.cover}
-      />
-      <LinksField
-        kinds={linkKinds}
-        links={entry.links}
-        onChange={(links) => onChange({ links })}
-        taxonomy={taxonomy}
-      />
+      {fields}
     </div>
   );
 }
@@ -268,6 +290,19 @@ export function AdminEditorPage({
   };
 
   const { summary, title } = texts(entry, locale);
+  const patchProject = (patch: Partial<ProjectEntry>) => {
+    change(merge(latest.current, patch));
+  };
+  const fields =
+    entry.kind === 'projects' ? (
+      <ProjectFields
+        linkKinds={context.linkKinds}
+        onChange={patchProject}
+        onUploadError={() => setStatus('uploadFailed')}
+        project={entry}
+        taxonomy={context.taxonomy.linkKinds}
+      />
+    ) : null;
   const shown: SaveStatus = slugProblem ? 'blocked' : status;
   return (
     <DetailLayout
@@ -332,19 +367,9 @@ export function AdminEditorPage({
         </header>
       }
       key={locale}
-      side={
-        <Side
-          active={active}
-          entries={entries}
-          entry={entry}
-          linkKinds={context.linkKinds}
-          onChange={(patch) => change(merge(latest.current, patch))}
-          onPick={pick}
-          onUploadError={() => setStatus('uploadFailed')}
-          taxonomy={context.taxonomy.linkKinds}
-        />
-      }
+      side={<Side active={active} entries={entries} fields={fields} onPick={pick} />}
     >
+      {fields ? <div className={styles.inline}>{fields}</div> : null}
       {entries.length > 0 ? (
         <div className={styles.sheet}>
           <TocSheet active={active} entries={entries} onPick={pick} />
