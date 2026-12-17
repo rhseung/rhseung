@@ -10,10 +10,9 @@
   "theme_dark": "다크",
   "theme_system": "시스템",
   "theme_toggle": "테마: {current}. 누르면 {next}",
-  "locale_switch": "English 로 보기",
+  "locale_switch": "English로 보기",
   "locale_switch_short": "EN",
   "search": "검색",
-  "search_shortcut": "검색 (Ctrl K)",
   "search_query": "검색어",
   "search_placeholder": "프로젝트, 노트, 이력 검색",
   "search_empty": "'{query}'에 맞는 결과가 없어요",
@@ -92,5 +91,6 @@
   "project_clear": "필터 지우기",
   "career_empty": "아직 이력이 없어요",
   "section_research": "연구",
-  "research_empty": "아직 공개한 논문이 없어요"
+  "research_empty": "아직 공개한 논문이 없어요",
+  "theme_current": "{current} 테마"
 }

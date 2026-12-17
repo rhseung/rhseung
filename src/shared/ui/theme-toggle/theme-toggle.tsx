@@ -6,6 +6,7 @@ import { m } from '@/shared/i18n';
 import type { ThemeMode } from '@/shared/lib/theme';
 import { cycleThemeMode, nextThemeMode, useThemeMode } from '@/shared/lib/theme';
 import { IconButton } from '@/shared/ui/button';
+import { Tooltip } from '@/shared/ui/tooltip';
 
 const modes = [
   { icon: SunIcon, id: 'light' },
@@ -41,15 +42,17 @@ export function ThemeToggle() {
   const mode = useThemeMode();
   const next = nextThemeMode[mode];
   return (
-    <IconButton
-      aria-label={m.theme_toggle({ current: labels[mode](), next: labels[next]() })}
-      onClick={cycleThemeMode}
-    >
-      <span aria-hidden className={css({ display: 'grid' })}>
-        {modes.map(({ icon: Icon, id }) => (
-          <Icon className={glyph({ mode: id, shown: mode === id })} key={id} />
-        ))}
-      </span>
-    </IconButton>
+    <Tooltip label={m.theme_current({ current: labels[mode]() })}>
+      <IconButton
+        aria-label={m.theme_toggle({ current: labels[mode](), next: labels[next]() })}
+        onClick={cycleThemeMode}
+      >
+        <span aria-hidden className={css({ display: 'grid' })}>
+          {modes.map(({ icon: Icon, id }) => (
+            <Icon className={glyph({ mode: id, shown: mode === id })} key={id} />
+          ))}
+        </span>
+      </IconButton>
+    </Tooltip>
   );
 }

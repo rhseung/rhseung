@@ -8,6 +8,7 @@ import { buttonStyle } from '@/shared/ui/button';
 import type { SearchGroup } from '@/shared/ui/search-dialog';
 import { SearchDialog } from '@/shared/ui/search-dialog';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
+import { Tooltip, TooltipProvider } from '@/shared/ui/tooltip';
 import type { NavSection } from './nav-section';
 import { activeSection } from './nav-section';
 import { SectionMenu } from './section-menu';
@@ -60,14 +61,16 @@ function LocaleSwitch() {
   const { pathname } = useLocation();
   const other = getLocale() === 'ko' ? 'en' : 'ko';
   return (
-    <a
-      aria-label={m.locale_switch()}
-      className={buttonStyle({ shape: 'icon' })}
-      href={localizeHref(pathname, { locale: other })}
-      hrefLang={other}
-    >
-      {m.locale_switch_short()}
-    </a>
+    <Tooltip label={m.locale_switch()}>
+      <a
+        aria-label={m.locale_switch()}
+        className={buttonStyle({ shape: 'icon' })}
+        href={localizeHref(pathname, { locale: other })}
+        hrefLang={other}
+      >
+        {m.locale_switch_short()}
+      </a>
+    </Tooltip>
   );
 }
 
@@ -102,39 +105,41 @@ export function SiteShell({
   }, []);
 
   return (
-    <div className={styles.page} data-scheme={active?.hue ?? 'neutral'}>
-      <div className={cx(styles.column, wide && styles.wide)}>
-        <header className={styles.nav} data-print-hide="">
-          <nav aria-label={m.nav_location()} className={styles.location}>
-            <Link className={styles.name} to="/">
-              {m.site_name()}
-            </Link>
-            {active ? (
-              <>
-                <ChevronRightIcon aria-hidden className={styles.slash} />
-                <SectionMenu active={active} sections={sections} />
-              </>
-            ) : null}
-            {crumb ? (
-              <span className={styles.crumb}>
-                <ChevronRightIcon aria-hidden className={styles.slash} />
-                <span aria-current="page" className={styles.crumbText}>
-                  {crumb}
+    <TooltipProvider>
+      <div className={styles.page} data-scheme={active?.hue ?? 'neutral'}>
+        <div className={cx(styles.column, wide && styles.wide)}>
+          <header className={styles.nav} data-print-hide="">
+            <nav aria-label={m.nav_location()} className={styles.location}>
+              <Link className={styles.name} to="/">
+                {m.site_name()}
+              </Link>
+              {active ? (
+                <>
+                  <ChevronRightIcon aria-hidden className={styles.slash} />
+                  <SectionMenu active={active} sections={sections} />
+                </>
+              ) : null}
+              {crumb ? (
+                <span className={styles.crumb}>
+                  <ChevronRightIcon aria-hidden className={styles.slash} />
+                  <span aria-current="page" className={styles.crumbText}>
+                    {crumb}
+                  </span>
                 </span>
-              </span>
-            ) : null}
-          </nav>
-          <div className={styles.actions}>
-            <SearchDialog groups={searchGroups} />
-            <ThemeToggle />
-            <LocaleSwitch />
-          </div>
-        </header>
-        <main className={styles.body} data-page-body="">
-          {children}
-        </main>
+              ) : null}
+            </nav>
+            <div className={styles.actions}>
+              <SearchDialog groups={searchGroups} />
+              <ThemeToggle />
+              <LocaleSwitch />
+            </div>
+          </header>
+          <main className={styles.body} data-page-body="">
+            {children}
+          </main>
+        </div>
+        <div className={styles.end} data-print-hide="" />
       </div>
-      <div className={styles.end} data-print-hide="" />
-    </div>
+    </TooltipProvider>
   );
 }

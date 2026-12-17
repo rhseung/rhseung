@@ -8,6 +8,7 @@ import SearchIcon from '~icons/keyline-icons/search';
 import { m } from '@/shared/i18n';
 import { IconButton } from '@/shared/ui/button';
 import { Kbd } from '@/shared/ui/kbd';
+import { Tooltip } from '@/shared/ui/tooltip';
 
 export interface SearchEntry {
   href: string;
@@ -245,9 +246,13 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
       }}
       open={open}
     >
-      <Dialog.Trigger render={<IconButton aria-label={m.search_shortcut()} />}>
-        <SearchIcon aria-hidden />
-      </Dialog.Trigger>
+      <Tooltip keys={['mod', 'K']} label={m.search()}>
+        <Dialog.Trigger
+          render={<IconButton aria-keyshortcuts="Control+K Meta+K" aria-label={m.search()} />}
+        >
+          <SearchIcon aria-hidden />
+        </Dialog.Trigger>
+      </Tooltip>
       <Dialog.Portal>
         <Dialog.Backdrop className={styles.backdrop} />
         <Dialog.Viewport className={styles.viewport}>

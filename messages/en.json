@@ -13,7 +13,6 @@
   "locale_switch": "View in Korean",
   "locale_switch_short": "KO",
   "search": "Search",
-  "search_shortcut": "Search (Ctrl K)",
   "search_query": "Search query",
   "search_placeholder": "Search projects, notes, career",
   "search_empty": "No results for '{query}'",
@@ -92,5 +91,6 @@
   "project_clear": "Clear filters",
   "career_empty": "Nothing here yet",
   "section_research": "Research",
-  "research_empty": "No papers yet"
+  "research_empty": "No papers yet",
+  "theme_current": "{current} theme"
 }
