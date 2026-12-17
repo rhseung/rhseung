@@ -9,11 +9,11 @@ import { m } from '@/shared/i18n';
 import type { CalloutProps } from './elements';
 
 export const calloutLooks = {
-  caution: { icon: OctagonAlertIcon, title: m.md_callout_caution },
-  important: { icon: MegaphoneIcon, title: m.md_callout_important },
-  note: { icon: InfoIcon, title: m.md_callout_note },
-  tip: { icon: LightbulbIcon, title: m.md_callout_tip },
-  warning: { icon: TriangleAlertIcon, title: m.md_callout_warning },
+  caution: { hue: 'red', icon: OctagonAlertIcon, title: m.md_callout_caution },
+  important: { hue: 'violet', icon: MegaphoneIcon, title: m.md_callout_important },
+  note: { hue: 'blue', icon: InfoIcon, title: m.md_callout_note },
+  tip: { hue: 'green', icon: LightbulbIcon, title: m.md_callout_tip },
+  warning: { hue: 'orange', icon: TriangleAlertIcon, title: m.md_callout_warning },
 } as const;
 
 const callout = cva({

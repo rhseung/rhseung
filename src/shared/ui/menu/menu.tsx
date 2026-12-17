@@ -25,6 +25,7 @@ const popup = css({
 const item = cva({
   base: {
     '& svg': { color: 'text.neutral', flex: 'none', height: 'icon', width: 'icon' },
+    '& svg[data-scheme]': { color: 'text.scheme' },
     alignItems: 'center',
     borderRadius: 'md',
     color: 'text.neutral.strong',

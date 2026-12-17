@@ -63,10 +63,10 @@ export function CalloutView({ node, updateAttributes }: ReactNodeViewProps) {
             </Menu.Trigger>
             <Menu.Popup>
               {calloutTones.map((each) => {
-                const { icon: ToneIcon, title: label } = calloutLooks[each];
+                const { hue, icon: ToneIcon, title: label } = calloutLooks[each];
                 return (
                   <Menu.Item key={each} onClick={() => updateAttributes({ tone: each })}>
-                    <ToneIcon aria-hidden />
+                    <ToneIcon aria-hidden data-scheme={hue} />
                     {label()}
                     {each === tone ? <CheckIcon aria-hidden className={styles.check} /> : null}
                   </Menu.Item>
