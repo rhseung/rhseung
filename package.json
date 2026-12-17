@@ -43,7 +43,8 @@
     "temml": "0.14.1",
     "temporal-polyfill": "1.0.9",
     "unified": "11.0.5",
-    "unist-util-visit": "5.2.0"
+    "unist-util-visit": "5.2.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.3.0",

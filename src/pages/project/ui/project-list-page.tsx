@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
 import { css, cx } from 'styled-system/css';
 import PinIcon from '~icons/keyline-icons/pin';
 import SearchIcon from '~icons/keyline-icons/search';
@@ -135,14 +134,22 @@ function ProjectRow({ project }: { project: Project }) {
   );
 }
 
-export function ProjectListPage() {
+export function ProjectListPage({
+  category,
+  onCategoryChange,
+  onQueryChange,
+  query,
+}: {
+  category: string;
+  onCategoryChange: (category: string) => void;
+  onQueryChange: (query: string) => void;
+  query: string;
+}) {
   const locale = getLocale();
-  const [category, setCategory] = useState(all);
   const categories = [
     { label: m.project_category_all(), value: all },
     ...projectCategories.map(({ label, slug }) => ({ label: label[locale], value: slug })),
   ];
-  const [query, setQuery] = useState('');
   const searched = projects.filter((project) => matchesQuery(project, query, locale));
   const visible = searched.filter((project) => category === all || project.category === category);
   const countOf = (value: string) =>
@@ -167,14 +174,14 @@ export function ProjectListPage() {
             ),
             value,
           }))}
-          onValueChange={setCategory}
+          onValueChange={onCategoryChange}
           value={category}
         />
         <div className={styles.search}>
           <TextField
             aria-label={m.project_search()}
             icon={SearchIcon}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => onQueryChange(event.target.value)}
             placeholder={m.project_search_placeholder()}
             type="search"
             value={query}

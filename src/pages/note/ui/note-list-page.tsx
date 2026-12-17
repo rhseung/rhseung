@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
 import { css } from 'styled-system/css';
 import { noteBodies, notes } from '@/shared/db';
 import { m } from '@/shared/i18n';
@@ -48,8 +47,13 @@ const styles = {
   title: css({ color: 'text.neutral.strong', textStyle: 'detail.card' }),
 };
 
-export function NoteListPage() {
-  const [tag, setTag] = useState(all);
+export function NoteListPage({
+  onTagChange,
+  tag,
+}: {
+  onTagChange: (tag: string) => void;
+  tag: string;
+}) {
   const tags = [...new Set(notes.flatMap((note) => note.tags))];
   const visible = tag === all ? notes : notes.filter((note) => note.tags.includes(tag));
 
@@ -65,7 +69,7 @@ export function NoteListPage() {
             <Button
               aria-pressed={tag === name}
               key={name || 'all'}
-              onClick={() => setTag(name)}
+              onClick={() => onTagChange(name)}
               size="tiny"
               variant={tag === name ? 'solid' : 'soft'}
             >
