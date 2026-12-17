@@ -85,6 +85,8 @@ export function ContributionGraph({ grid }: { grid: ReturnType<typeof contributi
           ) : (
             <TooltipTrigger
               className={`${cell({ level: day.level })} ${phoneHidden}`}
+              closeDelay={0}
+              delay={0}
               disabled={!day.date}
               handle={tips}
               key={day.date || String(index)}
