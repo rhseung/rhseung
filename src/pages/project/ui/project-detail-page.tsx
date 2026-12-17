@@ -13,6 +13,7 @@ import {
   relations,
 } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
+import { mediaUrl } from '@/shared/lib/media';
 import { periodLabel, yearMonthLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
 import { DetailMeta } from '@/shared/ui/detail-meta';
@@ -159,7 +160,7 @@ export function ProjectDetailPage({ project }: { project: Project }) {
       {project.cover ? (
         <figure className={styles.coverFigure}>
           <div className={styles.cover}>
-            <img alt="" className={styles.coverImage} src={`/media/${project.cover}`} />
+            <img alt="" className={styles.coverImage} src={mediaUrl(project.cover)} />
           </div>
         </figure>
       ) : null}

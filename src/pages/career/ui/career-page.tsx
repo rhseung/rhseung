@@ -5,6 +5,7 @@ import FileTextIcon from '~icons/keyline-icons/file-text';
 import type { Position, YearMonth } from '@/shared/db';
 import { awards, positions } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
+import { mediaUrl } from '@/shared/lib/media';
 import { periodLabel, yearMonthLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -122,7 +123,7 @@ function Org({ logo, org }: { logo: string | null; org: string }) {
     <div className={styles.org}>
       <span aria-hidden className={logo ? cx(styles.avatar, styles.avatarPaper) : styles.avatar}>
         {logo ? (
-          <img alt="" className={styles.avatarImage} src={`/media/${logo}`} />
+          <img alt="" className={styles.avatarImage} src={mediaUrl(logo)} />
         ) : (
           name.replace(/^GIST\s*/, '').slice(0, 1)
         )}

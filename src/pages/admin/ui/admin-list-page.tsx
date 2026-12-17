@@ -5,6 +5,7 @@ import PlusIcon from '~icons/keyline-icons/plus';
 import SearchIcon from '~icons/keyline-icons/search';
 import SearchXIcon from '~icons/keyline-icons/search-x';
 import { m } from '@/shared/i18n';
+import { mediaUrl } from '@/shared/lib/media';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Spinner } from '@/shared/ui/pending';
 import { Segmented } from '@/shared/ui/segmented';
@@ -163,7 +164,7 @@ function Row({ kind, row }: { kind: AdminKindId; row: AdminRow }) {
       </div>
       {row.cover ? (
         <div className={styles.cover}>
-          <img alt="" className={styles.coverImage} loading="lazy" src={`/media/${row.cover}`} />
+          <img alt="" className={styles.coverImage} loading="lazy" src={mediaUrl(row.cover)} />
         </div>
       ) : null}
     </>

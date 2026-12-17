@@ -6,6 +6,7 @@ import SearchXIcon from '~icons/keyline-icons/search-x';
 import type { Project } from '@/shared/db';
 import { projectCategories, projects } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
+import { mediaUrl } from '@/shared/lib/media';
 import { periodLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -124,12 +125,7 @@ function ProjectRow({ project }: { project: Project }) {
       </div>
       {project.cover ? (
         <div className={cx(styles.coverSlot, styles.cover)}>
-          <img
-            alt=""
-            className={styles.coverImage}
-            loading="lazy"
-            src={`/media/${project.cover}`}
-          />
+          <img alt="" className={styles.coverImage} loading="lazy" src={mediaUrl(project.cover)} />
         </div>
       ) : null}
     </Link>
