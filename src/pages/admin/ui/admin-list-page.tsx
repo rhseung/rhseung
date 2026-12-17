@@ -1,6 +1,7 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { css, cx } from 'styled-system/css';
+import PlusIcon from '~icons/keyline-icons/plus';
 import SearchIcon from '~icons/keyline-icons/search';
 import SearchXIcon from '~icons/keyline-icons/search-x';
 import { m } from '@/shared/i18n';
@@ -11,6 +12,7 @@ import { isEditableKind } from '../model/entry';
 import type { AdminKindId } from '../model/kinds';
 import { adminKinds } from '../model/kinds';
 import type { AdminRow } from '../model/rows';
+import { createAdminEntry } from '../server/functions';
 
 const styles = {
   count: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
@@ -50,6 +52,7 @@ const styles = {
     paddingInline: 'sm',
     textStyle: 'meta.c2',
   }),
+  head: css({ alignItems: 'center', display: 'flex', gap: 'md', justifyContent: 'space-between' }),
   heading: css({
     alignItems: 'baseline',
     color: 'text.neutral.strong',
@@ -65,6 +68,23 @@ const styles = {
     width: 'icon.heading',
   }),
   list: css({ display: 'flex', flexDirection: 'column', gap: 'xl' }),
+  new: css({
+    _disabled: { cursor: 'progress', opacity: 'disabled' },
+    '& svg': { height: 'icon', width: 'icon' },
+    alignItems: 'center',
+    bg: 'bg.scheme.deep',
+    borderRadius: 'full',
+    color: 'text.on.scheme.deep',
+    cornerShape: 'round',
+    cursor: 'pointer',
+    display: 'inline-flex',
+    flex: 'none',
+    gap: 'control.gap',
+    height: 'control',
+    paddingInline: 'control.inline',
+    stateLayer: 'solid',
+    textStyle: 'control.base',
+  }),
   page: css({ display: 'flex', flexDirection: 'column', gap: 'xl' }),
   row: css({
     '&:hover [data-title]': {
@@ -173,6 +193,8 @@ export function AdminListPage({ kind, rows }: { kind: AdminKindId; rows: AdminRo
   const { icon: Icon, label } = adminKinds[kind];
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<Status>('all');
+  const [creating, setCreating] = useState(false);
+  const navigate = useNavigate();
   const drafts = rows.filter((row) => row.draft).length;
   const words = query.trim().toLowerCase();
   const shown = rows
@@ -189,11 +211,29 @@ export function AdminListPage({ kind, rows }: { kind: AdminKindId; rows: AdminRo
   );
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>
-        <Icon aria-hidden className={styles.headingIcon} />
-        {label()}
-        <span className={styles.count}>{rows.length}</span>
-      </h1>
+      <div className={styles.head}>
+        <h1 className={styles.heading}>
+          <Icon aria-hidden className={styles.headingIcon} />
+          {label()}
+          <span className={styles.count}>{rows.length}</span>
+        </h1>
+        {isEditableKind(kind) ? (
+          <button
+            className={styles.new}
+            disabled={creating}
+            onClick={() => {
+              setCreating(true);
+              void createAdminEntry({ data: { kind } })
+                .then((created) => navigate({ params: created, to: '/admin/$kind/$slug' }))
+                .finally(() => setCreating(false));
+            }}
+            type="button"
+          >
+            <PlusIcon aria-hidden />
+            {m.admin_new()}
+          </button>
+        ) : null}
+      </div>
       <div className={styles.tools}>
         <Segmented<Status>
           aria-label={m.admin_status()}

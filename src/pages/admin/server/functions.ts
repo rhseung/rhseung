@@ -4,7 +4,10 @@ import type { JSONContent } from '@tiptap/core';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod/mini';
 import {
+  createDocument,
+  createProject,
   documentWrites,
+  freeSlug,
   getDocumentEntry,
   getLatestRevision,
   getProjectEntry,
@@ -131,4 +134,24 @@ export const saveAdminEntry = createServerFn({ method: 'POST' })
     const latest = await getLatestRevision(db, data.kind, original);
     await db.batch(documentWrites(db, data.kind, original, data.input, publishedAt, latest, now));
     return { publishedAt: publishedAt?.epochMilliseconds ?? null };
+  });
+
+export const createAdminEntry = createServerFn({ method: 'POST' })
+  .middleware([adminOnly])
+  .validator(z.object({ kind: z.enum(editableKinds) }))
+  .handler(async ({ data }) => {
+    const db = openD1(env.DB);
+    const content = await listAdminContent(db);
+    const slug = freeSlug(content[data.kind].map((item) => item.slug));
+    if (data.kind === 'projects') {
+      const today = Temporal.Now.plainDateISO('Asia/Seoul');
+      const [category] = content.categories;
+      if (!category) {
+        throw new Error('no project category');
+      }
+      await createProject(db, slug, category.slug, { month: today.month, year: today.year });
+    } else {
+      await createDocument(db, data.kind, slug);
+    }
+    return { kind: data.kind, slug };
   });

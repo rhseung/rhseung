@@ -19,7 +19,13 @@ export {
   listResearch,
 } from './queries';
 export type { DocumentInput, DocumentTable, LatestRevision, ProjectInput } from './mutations';
-export { documentWrites, projectWrites } from './mutations';
+export {
+  createDocument,
+  createProject,
+  documentWrites,
+  freeSlug,
+  projectWrites,
+} from './mutations';
 
 export function openD1(binding: D1Database) {
   return drizzle(binding);

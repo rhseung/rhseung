@@ -111,3 +111,30 @@ export function projectWrites(
     ),
   ] as const;
 }
+
+export function freeSlug(taken: readonly string[], base = 'untitled') {
+  if (!taken.includes(base)) {
+    return base;
+  }
+  let index = 2;
+  while (taken.includes(`${base}-${String(index)}`)) {
+    index += 1;
+  }
+  return `${base}-${String(index)}`;
+}
+
+export function createDocument(db: Database, table: DocumentTable, slug: string) {
+  return db.insert(documentTables[table]).values({ slug, title: '', wip: true });
+}
+
+export function createProject(db: Database, slug: string, category: string, start: YearMonth) {
+  return db.insert(projects).values({
+    category,
+    progress: 'in-progress',
+    slug,
+    start,
+    summary: { en: '', ko: '' },
+    title: { en: '', ko: '' },
+    wip: true,
+  });
+}

@@ -3,7 +3,7 @@ import { Temporal } from '../lib/temporal';
 import type { Database } from './database';
 import { openMemory } from './local.server';
 import type { DocumentInput } from './mutations';
-import { documentWrites } from './mutations';
+import { documentWrites, freeSlug } from './mutations';
 import { getDocumentEntry, getLatestRevision } from './queries';
 import { posts, revisions } from './schema';
 
@@ -73,4 +73,9 @@ test('renaming moves the revisions to the new slug', async () => {
   await save(input({ slug: 'hi' }));
   expect(await getDocumentEntry(db, 'posts', 'hello')).toBeUndefined();
   expect((await revisionBodies()).map(([slug]) => slug)).toEqual(['hi']);
+});
+
+test('new entries take the first free untitled slug', () => {
+  expect(freeSlug([])).toBe('untitled');
+  expect(freeSlug(['untitled', 'untitled-2'])).toBe('untitled-3');
 });
