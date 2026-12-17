@@ -5,6 +5,7 @@ export type { Database } from './database';
 export {
   getNote,
   getProject,
+  listAdminContent,
   listAwards,
   listLinkKinds,
   listNotes,

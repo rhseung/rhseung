@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vite-plus/test';
 import { Temporal } from '../lib/temporal';
 import type { Database } from './database';
 import { openMemory } from './local.server';
-import { getProject, listAwards, listPosts, listProjects } from './queries';
+import { getProject, listAdminContent, listAwards, listPosts, listProjects } from './queries';
 import { awards, posts, projects } from './schema';
 
 let db: Database;
@@ -74,4 +74,13 @@ test('instants come back as Temporal.Instant', async () => {
   const [post] = await listPosts(db);
   expect(post?.publishedAt?.equals(publishedAt)).toBe(true);
   expect(post?.createdAt).toBeInstanceOf(Temporal.Instant);
+});
+
+test('the admin content lists drafts too', async () => {
+  await db.insert(posts).values([
+    { slug: 'draft', title: 'draft', wip: true },
+    { slug: 'public', title: 'public', wip: false },
+  ]);
+  const content = await listAdminContent(db);
+  expect(content.posts.map((post) => post.slug).toSorted()).toEqual(['draft', 'public']);
 });

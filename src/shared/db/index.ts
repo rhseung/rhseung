@@ -1,5 +1,6 @@
 export type { Localized, YearMonth } from './columns';
 export type {
+  AdminContent,
   Award,
   Contribution,
   Backlink,

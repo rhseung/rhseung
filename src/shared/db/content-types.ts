@@ -1,6 +1,7 @@
 import type { Root } from 'hast';
 import type { Backlink, Heading } from '../lib/markdown';
 import type {
+  listAdminContent,
   listAwards,
   listLinkKinds,
   listNotes,
@@ -44,3 +45,5 @@ export type ProjectCategory = Awaited<ReturnType<typeof listProjectCategories>>[
 export type Research = Awaited<ReturnType<typeof listResearch>>[number];
 export type Relation = Awaited<ReturnType<typeof listRelations>>[number];
 export type Project = Awaited<ReturnType<typeof listProjects>>[number];
+
+export type AdminContent = Awaited<ReturnType<typeof listAdminContent>>;

@@ -71,3 +71,27 @@ export async function getNote(db: Database, slug: string) {
 export function listPosts(db: Database) {
   return db.select().from(posts).where(eq(posts.wip, false)).orderBy(desc(posts.publishedAt));
 }
+
+export async function listAdminContent(db: Database) {
+  const [allAwards, kinds, allNotes, allPositions, allPosts, categories, allProjects, allResearch] =
+    await Promise.all([
+      db.select().from(awards).orderBy(desc(awards.date)),
+      db.select().from(linkKinds),
+      db.select().from(notes).orderBy(desc(notes.updatedAt)),
+      db.select().from(positions).orderBy(asc(positions.kind), desc(positions.start)),
+      db.select().from(posts).orderBy(desc(posts.updatedAt)),
+      db.select().from(projectCategories).orderBy(asc(projectCategories.order)),
+      db.select().from(projects).orderBy(desc(projects.pinned), desc(projects.start)),
+      db.select().from(research).orderBy(desc(research.start)),
+    ]);
+  return {
+    awards: allAwards,
+    categories,
+    linkKinds: kinds,
+    notes: allNotes,
+    positions: allPositions,
+    posts: allPosts,
+    projects: allProjects,
+    research: allResearch,
+  };
+}
