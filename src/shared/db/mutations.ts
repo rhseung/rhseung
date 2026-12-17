@@ -4,7 +4,15 @@ import { Temporal } from '../lib/temporal';
 import type { Localized, YearMonth } from './columns';
 import type { Database } from './database';
 import type { ContentLink, projectProgress } from './schema';
-import { notes, posts, projects, relations, revisions } from './schema';
+import {
+  linkKinds,
+  notes,
+  posts,
+  projectCategories,
+  projects,
+  relations,
+  revisions,
+} from './schema';
 
 export type DocumentTable = 'notes' | 'posts';
 
@@ -155,4 +163,39 @@ export function removeWrites(db: Database, table: 'notes' | 'posts' | 'projects'
         ),
       ),
   ] as const;
+}
+
+export interface TaxonomyInput {
+  icon?: string | undefined;
+  label: Localized<string>;
+  slug: string;
+}
+
+export function categoryWrites(db: Database, items: TaxonomyInput[], removed: string[]) {
+  const now = Temporal.Now.instant();
+  return [
+    ...items.map(({ label, slug }, order) =>
+      db
+        .insert(projectCategories)
+        .values({ label, order, slug })
+        .onConflictDoUpdate({
+          set: { label, order, updatedAt: now },
+          target: projectCategories.slug,
+        }),
+    ),
+    ...removed.map((slug) => db.delete(projectCategories).where(eq(projectCategories.slug, slug))),
+  ];
+}
+
+export function linkKindWrites(db: Database, items: TaxonomyInput[], removed: string[]) {
+  const now = Temporal.Now.instant();
+  return [
+    ...items.map(({ icon = 'keyline-icons:arrow-up-right', label, slug }) =>
+      db
+        .insert(linkKinds)
+        .values({ icon, label, slug })
+        .onConflictDoUpdate({ set: { icon, label, updatedAt: now }, target: linkKinds.slug }),
+    ),
+    ...removed.map((slug) => db.delete(linkKinds).where(eq(linkKinds.slug, slug))),
+  ];
 }

@@ -210,6 +210,7 @@ function Side({
   linkKinds,
   onChange,
   onPick,
+  taxonomy,
 }: {
   active: string;
   entries: Heading[];
@@ -217,6 +218,7 @@ function Side({
   linkKinds: EditorContext['linkKinds'];
   onChange: (patch: Partial<ProjectEntry>) => void;
   onPick: TocPick;
+  taxonomy: EditorContext['taxonomy']['linkKinds'];
 }) {
   const toc =
     entries.length > 0 ? <SideToc active={active} entries={entries} onPick={onPick} /> : null;
@@ -226,7 +228,12 @@ function Side({
   return (
     <div className={styles.side}>
       {toc}
-      <LinksField kinds={linkKinds} links={entry.links} onChange={(links) => onChange({ links })} />
+      <LinksField
+        kinds={linkKinds}
+        links={entry.links}
+        onChange={(links) => onChange({ links })}
+        taxonomy={taxonomy}
+      />
     </div>
   );
 }
@@ -372,6 +379,7 @@ export function AdminEditorPage({
           linkKinds={context.linkKinds}
           onChange={(patch) => change(merge(latest.current, patch))}
           onPick={pick}
+          taxonomy={context.taxonomy.linkKinds}
         />
       }
     >

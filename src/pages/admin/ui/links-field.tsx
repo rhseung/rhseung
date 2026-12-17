@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { css } from 'styled-system/css';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
+import PenIcon from '~icons/keyline-icons/pen';
 import PlusIcon from '~icons/keyline-icons/plus';
 import XIcon from '~icons/keyline-icons/x';
 import type { ContentLink } from '@/shared/db';
 import { m } from '@/shared/i18n';
 import { IconButton } from '@/shared/ui/button';
 import { Menu } from '@/shared/ui/menu';
+import type { TaxonomyItem } from '../model/taxonomy';
+import { TaxonomyDialog } from './taxonomy-dialog';
 
 const styles = {
   add: css({
@@ -63,11 +67,14 @@ export function LinksField({
   kinds,
   links,
   onChange,
+  taxonomy,
 }: {
   kinds: { label: string; slug: string }[];
   links: ContentLink[];
   onChange: (links: ContentLink[]) => void;
+  taxonomy: TaxonomyItem[];
 }) {
+  const [editing, setEditing] = useState(false);
   const replace = (index: number, patch: Partial<ContentLink>) =>
     onChange(links.map((link, at) => (at === index ? { ...link, ...patch } : link)));
   return (
@@ -88,6 +95,11 @@ export function LinksField({
                       {kind.label}
                     </Menu.Item>
                   ))}
+                  <Menu.Separator />
+                  <Menu.Item onClick={() => setEditing(true)}>
+                    <PenIcon aria-hidden />
+                    {m.editor_taxonomy_link_kinds()}
+                  </Menu.Item>
                 </Menu.Popup>
               </Menu.Root>
               <IconButton
@@ -120,6 +132,7 @@ export function LinksField({
         <PlusIcon aria-hidden />
         {m.editor_link_add()}
       </button>
+      <TaxonomyDialog items={taxonomy} kind="linkKinds" onOpenChange={setEditing} open={editing} />
     </section>
   );
 }

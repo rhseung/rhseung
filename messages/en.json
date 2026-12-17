@@ -220,5 +220,15 @@
   "editor_keys_hint": "Separate key names with spaces, like cmd shift p",
   "editor_note_find": "Find a note",
   "editor_note_empty": "No matching notes",
-  "editor_link_delete": "Remove link"
+  "editor_link_delete": "Remove link",
+  "editor_taxonomy_categories": "Edit categories",
+  "editor_taxonomy_link_kinds": "Edit link kinds",
+  "editor_taxonomy_add": "Add",
+  "editor_taxonomy_save": "Save",
+  "editor_taxonomy_failed": "Could not save. Check that every item has a slug and a Korean name.",
+  "editor_taxonomy_used": "In use, so it cannot be removed",
+  "editor_taxonomy_slug": "Slug",
+  "editor_taxonomy_icon": "Icon",
+  "editor_move_up": "Move up",
+  "editor_move_down": "Move down"
 }

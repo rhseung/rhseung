@@ -8,6 +8,7 @@ import EyeIcon from '~icons/keyline-icons/eye';
 import EyeOffIcon from '~icons/keyline-icons/eye-off';
 import FolderIcon from '~icons/keyline-icons/folder';
 import LinkIcon from '~icons/keyline-icons/link';
+import PenIcon from '~icons/keyline-icons/pen';
 import PinIcon from '~icons/keyline-icons/pin';
 import TagIcon from '~icons/keyline-icons/tag';
 import type { YearMonth } from '@/shared/db';
@@ -27,6 +28,7 @@ import type {
 } from '../model/entry';
 import { adminKinds } from '../model/kinds';
 import { MonthPicker, pickerFootButton, PickerTrigger, TagPicker } from './pickers';
+import { TaxonomyDialog } from './taxonomy-dialog';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -169,27 +171,38 @@ function dotted(value: { toString: () => string }) {
 function Category({
   categories,
   onChange,
+  taxonomy,
   value,
 }: {
   categories: EditorContext['categories'];
   onChange: (value: string) => void;
+  taxonomy: EditorContext['taxonomy']['categories'];
   value: string;
 }) {
+  const [editing, setEditing] = useState(false);
   return (
-    <Menu.Root>
-      <Menu.Trigger className={item({ as: 'control', edge: true })}>
-        <FolderIcon aria-hidden />
-        {categories.find((category) => category.slug === value)?.label ?? value}
-        <ChevronDownIcon aria-hidden />
-      </Menu.Trigger>
-      <Menu.Popup>
-        {categories.map((category) => (
-          <Menu.Item key={category.slug} onClick={() => onChange(category.slug)}>
-            {category.label}
+    <>
+      <Menu.Root>
+        <Menu.Trigger className={item({ as: 'control', edge: true })}>
+          <FolderIcon aria-hidden />
+          {categories.find((category) => category.slug === value)?.label ?? value}
+          <ChevronDownIcon aria-hidden />
+        </Menu.Trigger>
+        <Menu.Popup>
+          {categories.map((category) => (
+            <Menu.Item key={category.slug} onClick={() => onChange(category.slug)}>
+              {category.label}
+            </Menu.Item>
+          ))}
+          <Menu.Separator />
+          <Menu.Item onClick={() => setEditing(true)}>
+            <PenIcon aria-hidden />
+            {m.editor_taxonomy_categories()}
           </Menu.Item>
-        ))}
-      </Menu.Popup>
-    </Menu.Root>
+        </Menu.Popup>
+      </Menu.Root>
+      <TaxonomyDialog items={taxonomy} kind="categories" onOpenChange={setEditing} open={editing} />
+    </>
   );
 }
 
@@ -396,6 +409,7 @@ export function MetaFields({
           <Category
             categories={context.categories}
             onChange={(category) => onChange({ category })}
+            taxonomy={context.taxonomy.categories}
             value={entry.category}
           />
           <Period entry={entry} hue={hue} onChange={onChange} />

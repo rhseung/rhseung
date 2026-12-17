@@ -220,5 +220,15 @@
   "editor_keys_hint": "키 이름을 띄어 써요. 예: cmd shift p",
   "editor_note_find": "노트 찾기",
   "editor_note_empty": "맞는 노트가 없어요",
-  "editor_link_delete": "링크 빼기"
+  "editor_link_delete": "링크 빼기",
+  "editor_taxonomy_categories": "분류 고치기",
+  "editor_taxonomy_link_kinds": "링크 종류 고치기",
+  "editor_taxonomy_add": "더하기",
+  "editor_taxonomy_save": "저장",
+  "editor_taxonomy_failed": "저장하지 못했어요. 주소 이름과 한국어 이름을 모두 채웠는지 확인해 주세요.",
+  "editor_taxonomy_used": "쓰이고 있어서 지울 수 없어요",
+  "editor_taxonomy_slug": "주소 이름",
+  "editor_taxonomy_icon": "아이콘",
+  "editor_move_up": "위로",
+  "editor_move_down": "아래로"
 }

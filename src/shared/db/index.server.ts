@@ -18,12 +18,20 @@ export {
   listRelations,
   listResearch,
 } from './queries';
-export type { DocumentInput, DocumentTable, LatestRevision, ProjectInput } from './mutations';
+export type {
+  DocumentInput,
+  DocumentTable,
+  LatestRevision,
+  ProjectInput,
+  TaxonomyInput,
+} from './mutations';
 export {
+  categoryWrites,
   createDocument,
   createProject,
   documentWrites,
   freeSlug,
+  linkKindWrites,
   projectWrites,
   removeWrites,
 } from './mutations';

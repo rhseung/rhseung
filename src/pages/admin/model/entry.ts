@@ -1,6 +1,7 @@
 import type { JSONContent } from '@tiptap/core';
 import { z } from 'zod/mini';
 import type { YearMonth } from '@/shared/db';
+import type { TaxonomyItem } from './taxonomy';
 
 export const editableKinds = ['notes', 'posts', 'projects'] as const;
 export type EditableKind = (typeof editableKinds)[number];
@@ -67,6 +68,7 @@ export interface EditorContext {
   notes: { slug: string; title: string }[];
   slugs: string[];
   tags: string[];
+  taxonomy: { categories: TaxonomyItem[]; linkKinds: TaxonomyItem[] };
 }
 
 export function untitled(entry: AdminEntry) {

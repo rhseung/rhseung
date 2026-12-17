@@ -4,6 +4,7 @@ import type { JSONContent } from '@tiptap/core';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod/mini';
 import {
+  categoryWrites,
   createDocument,
   createProject,
   documentWrites,
@@ -11,6 +12,7 @@ import {
   getDocumentEntry,
   getLatestRevision,
   getProjectEntry,
+  linkKindWrites,
   listAdminContent,
   openD1,
   projectWrites,
@@ -23,9 +25,38 @@ import type { AdminEntry, EditorContext } from '../model/entry';
 import { editableKinds, saveInput } from '../model/entry';
 import { adminKindIds } from '../model/kinds';
 import { adminOverview, adminRows } from '../model/rows';
+import { removedSlugs, taxonomySave } from '../model/taxonomy';
 import { adminOnly } from './access';
 
 const schema = getSchema(documentExtensions);
+
+type Content = Awaited<ReturnType<typeof listAdminContent>>;
+
+function usedLinkKinds(content: Content) {
+  return new Set(
+    [...content.projects, ...content.research, ...content.positions].flatMap((item) =>
+      item.links.map((link) => link.kind),
+    ),
+  );
+}
+
+function taxonomyOf(content: Content) {
+  const usedCategories = new Set(content.projects.map((project) => project.category));
+  const usedKinds = usedLinkKinds(content);
+  return {
+    categories: content.categories.map(({ label, slug }) => ({
+      label,
+      slug,
+      used: usedCategories.has(slug),
+    })),
+    linkKinds: content.linkKinds.map(({ icon, label, slug }) => ({
+      icon,
+      label,
+      slug,
+      used: usedKinds.has(slug),
+    })),
+  };
+}
 
 function checkDocument(document: JSONContent | undefined) {
   if (document) {
@@ -54,6 +85,7 @@ export const getAdminEntry = createServerFn({ method: 'GET' })
       notes: content.notes.map((item) => ({ slug: item.slug, title: item.title })),
       slugs: content[data.kind].map((item) => item.slug),
       tags: [...new Set([...content.posts, ...content.notes].flatMap((item) => item.tags))],
+      taxonomy: taxonomyOf(content),
     };
     if (data.kind === 'projects') {
       const row = await getProjectEntry(db, data.slug);
@@ -163,5 +195,29 @@ export const deleteAdminEntry = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const db = openD1(env.DB);
     await db.batch(removeWrites(db, data.kind, data.slug));
+    return { kind: data.kind };
+  });
+
+export const saveTaxonomy = createServerFn({ method: 'POST' })
+  .middleware([adminOnly])
+  .validator(taxonomySave)
+  .handler(async ({ data }) => {
+    const db = openD1(env.DB);
+    const content = await listAdminContent(db);
+    const current = taxonomyOf(content)[data.kind];
+    const removed = removedSlugs(
+      current.map(({ slug }) => slug),
+      data.items,
+    );
+    if (current.some(({ slug, used }) => used && removed.includes(slug))) {
+      throw new Error('a used item cannot be removed');
+    }
+    const [first, ...rest] =
+      data.kind === 'categories'
+        ? categoryWrites(db, data.items, removed)
+        : linkKindWrites(db, data.items, removed);
+    if (first) {
+      await db.batch([first, ...rest]);
+    }
     return { kind: data.kind };
   });
