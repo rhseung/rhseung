@@ -930,7 +930,10 @@ export default defineConfig({
         lg: { value: '24px' },
         list: { value: '18px' },
         md: { value: '16px' },
-        mosaic: { markInset: { value: '14px' } },
+        mosaic: {
+          iconTop: { value: 'calc({spacing.stack} - 2px)' },
+          markInset: { value: '14px' },
+        },
         none: { value: '0' },
         option: { gap: { value: '10px' } },
         page: {
