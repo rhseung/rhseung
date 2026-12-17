@@ -14,6 +14,7 @@ import { Segmented } from '@/shared/ui/segmented';
 import type { TocPick } from '@/shared/ui/toc';
 import { SideToc, TocSheet, useActiveHeading } from '@/shared/ui/toc';
 import type { AdminEntry, DocumentEntry, EditorContext, ProjectEntry } from '../model/entry';
+import { untitled } from '../model/entry';
 import { deleteAdminEntry, saveAdminEntry } from '../server/functions';
 import type { EditorHeading, EditorNav } from './document-editor';
 import { DocumentEditor } from './document-editor';
@@ -102,6 +103,7 @@ const styles = {
   }),
   title: css({
     _placeholder: { color: 'text.neutral' },
+    '&[data-invalid]::placeholder': { color: 'text.danger' },
     bg: 'transparent',
     color: 'text.neutral.strong',
     outline: 'none',
@@ -158,6 +160,7 @@ function saveRequest(entry: AdminEntry, original: string) {
 
 function LineField({
   className,
+  invalid = false,
   label,
   next,
   onChange,
@@ -166,6 +169,7 @@ function LineField({
   value,
 }: {
   className: string;
+  invalid?: boolean;
   label: string;
   next: () => void;
   onChange: (value: string) => void;
@@ -184,8 +188,10 @@ function LineField({
   }, [field, value]);
   return (
     <textarea
+      aria-invalid={invalid}
       aria-label={label}
       className={className}
+      data-invalid={invalid ? '' : undefined}
       onChange={(event) => onChange(event.target.value)}
       onKeyDown={(event) => {
         if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
@@ -330,7 +336,9 @@ export function AdminEditorPage({
     latest.current = next;
     setEntry(next);
     clearTimeout(timer.current);
-    if (!problemOf(next, saved.current)) {
+    if (problemOf(next, saved.current) || untitled(next)) {
+      setStatus('blocked');
+    } else {
       setStatus('saving');
       timer.current = setTimeout(() => save(next), 800);
     }
@@ -359,6 +367,11 @@ export function AdminEditorPage({
           ) : null}
           <LineField
             className={styles.title}
+            invalid={
+              status === 'blocked' &&
+              untitled(entry) &&
+              (entry.kind !== 'projects' || locale === 'ko')
+            }
             label={m.editor_title()}
             next={() => summaryField.current?.focus()}
             onChange={(value) => change(withTexts(entry, locale, { title: value }))}

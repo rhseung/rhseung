@@ -15,6 +15,7 @@ const document = z.custom<JSONContent>(
   (value) => typeof value === 'object' && value !== null && 'type' in value && value.type === 'doc',
 );
 const localized = z.object({ en: z.string(), ko: z.string() });
+const title = z.string().check(z.trim(), z.minLength(1));
 const yearMonth = z.custom<YearMonth>(
   (value) =>
     typeof value === 'object' &&
@@ -30,7 +31,7 @@ export const documentInput = z.object({
   slug,
   summary: z.string(),
   tags: z.array(z.string().check(z.minLength(1))),
-  title: z.string(),
+  title,
   wip: z.boolean(),
 });
 
@@ -44,7 +45,7 @@ export const projectInput = z.object({
   slug,
   start: yearMonth,
   summary: localized,
-  title: localized,
+  title: z.object({ en: z.string(), ko: title }),
   wip: z.boolean(),
 });
 
@@ -66,4 +67,8 @@ export interface EditorContext {
   notes: { slug: string; title: string }[];
   slugs: string[];
   tags: string[];
+}
+
+export function untitled(entry: AdminEntry) {
+  return (entry.kind === 'projects' ? entry.title.ko : entry.title).trim() === '';
 }
