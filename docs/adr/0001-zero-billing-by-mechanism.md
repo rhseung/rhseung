@@ -41,8 +41,11 @@
 **3. 감시: 과금 신호가 생기면 바로 안다.**
 
 - budget alert 를 **$1** 로 둔다 (2026-11-28 에 $10 에서 낮춤, 정책 이름 `Budget alert 1 USD`, email).
-- 구독 목록에 가격이 0 이 아닌 항목이 생기면 실패하는 정기 검사를 둔다. 읽기 전용 API token 으로
-  cf CLI 를 돌리는 GitHub Actions schedule 을 후보로 본다.
+- 구독 목록 정기 검사는 두지 않는다 (2026-12-18). GitHub 에 Cloudflare token 을 두지 않기로 했고,
+  $1 budget alert 가 같은 신호를 준다. 구독은 필요할 때 `cf accounts subscriptions get` 으로 읽는다.
+- 제품별 사용량 경보는 쓸 수 없다. usage-based billing notification 은 Pro 이상 요금제에서만 되고,
+  spend policy(`cf billing spend-policies`)는 Workers 와 Durable Objects 만 받는다. R2 에 걸 수 있는
+  장치는 budget alert 뿐이다.
 
 ## 결과
 
@@ -50,8 +53,9 @@
   가져가 정적 자산으로 낸다.
 - 한도를 넘으면 사이트 일부가 멈춘다. 정적 자산은 요청 수에 한도가 없어서 페이지는 계속 나간다.
   `run_worker_first` 로 worker 를 먼저 타는 경로는 Worker 요청 한도를 넘으면 429 가 된다.
-- 순서: 재작성에서 R2 를 비우고 binding 을 뺀 뒤, **사용자가 직접** bucket 을 지우고 R2 Paid 를
-  해지한다.
+- 순서: 새 사이트로 전환할 때 R2 를 비우고 binding 을 뺀 뒤 bucket 을 지우고 R2 Paid 를 해지한다.
+  전환 작업을 맡은 쪽(Claude)이 한다 (2026-12-18). 그때까지 R2 는 공개 주소 없이 Worker 로만 읽혀서
+  Workers Free 요청 한도(하루 10만)가 Class B 를 한 달 310만 아래로 묶는다. 무료 한도는 1,000만이다.
 
 ### 무료 한도 (2026-11 기준)
 
@@ -71,6 +75,5 @@
 
 ## 확인할 것
 
-- 구독 목록을 읽는 cf 명령과 그 명령에 필요한 최소 token 권한.
 - Workers AI, Vectorize, Browser Rendering 이 Free 계정에서 정말 멈추기만 하는지 공식 문서로 다시
   확인한다. 하나라도 초과 과금이 있으면 허용 목록에서 뺀다.
