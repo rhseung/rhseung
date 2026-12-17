@@ -13,6 +13,7 @@ import { untitled } from '../model/entry';
 import { deleteAdminEntry, saveAdminEntry } from '../server/functions';
 import type { EditorHeading, EditorNav } from './document-editor';
 import { DocumentEditor } from './document-editor';
+import { ImageField } from './image-field';
 import { fieldStyles, LineField } from './line-field';
 import { LinksField } from './links-field';
 import type { SlugProblem } from './meta-fields';
@@ -91,6 +92,7 @@ function Side({
   linkKinds,
   onChange,
   onPick,
+  onUploadError,
   taxonomy,
 }: {
   active: string;
@@ -99,6 +101,7 @@ function Side({
   linkKinds: EditorContext['linkKinds'];
   onChange: (patch: Partial<ProjectEntry>) => void;
   onPick: TocPick;
+  onUploadError: () => void;
   taxonomy: EditorContext['taxonomy']['linkKinds'];
 }) {
   const toc =
@@ -109,6 +112,12 @@ function Side({
   return (
     <div className={styles.side}>
       {toc}
+      <ImageField
+        label={m.editor_cover()}
+        onChange={(cover) => onChange({ cover })}
+        onError={onUploadError}
+        value={entry.cover}
+      />
       <LinksField
         kinds={linkKinds}
         links={entry.links}
@@ -260,6 +269,7 @@ export function AdminEditorPage({
           linkKinds={context.linkKinds}
           onChange={(patch) => change(merge(latest.current, patch))}
           onPick={pick}
+          onUploadError={() => setStatus('uploadFailed')}
           taxonomy={context.taxonomy.linkKinds}
         />
       }

@@ -31,6 +31,7 @@ export interface DocumentInput {
 export interface ProjectInput {
   body: Partial<Localized<JSONContent>>;
   category: string;
+  cover: null | string;
   end: null | YearMonth;
   links: ContentLink[];
   pinned: boolean;

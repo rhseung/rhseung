@@ -39,6 +39,7 @@ export const documentInput = z.object({
 export const projectInput = z.object({
   body: z.object({ en: z.optional(document), ko: z.optional(document) }),
   category: z.string(),
+  cover: z.nullable(z.string()),
   end: z.nullable(yearMonth),
   links: z.array(z.object({ kind: z.string(), url: z.string() })),
   pinned: z.boolean(),

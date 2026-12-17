@@ -100,13 +100,26 @@ export const getAdminEntry = createServerFn({ method: 'GET' })
       if (!row) {
         throw notFoundError();
       }
-      const { body, category, end, links, pinned, progress, slug, start, summary, title, wip } =
-        row;
+      const {
+        body,
+        category,
+        cover,
+        end,
+        links,
+        pinned,
+        progress,
+        slug,
+        start,
+        summary,
+        title,
+        wip,
+      } = row;
       return {
         context,
         entry: {
           body,
           category,
+          cover,
           end,
           kind: 'projects',
           links,
