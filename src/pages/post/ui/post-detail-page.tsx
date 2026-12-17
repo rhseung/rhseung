@@ -3,17 +3,13 @@ import { css, cx } from 'styled-system/css';
 import type { PostEntry } from '@/shared/db';
 import { postBodies, posts } from '@/shared/db';
 import { m } from '@/shared/i18n';
+import { DetailLayout } from '@/shared/ui/detail-layout';
 import { DetailMeta } from '@/shared/ui/detail-meta';
 import { Markdown } from '@/shared/ui/markdown';
 import { SideToc, TocSheet, useActiveHeading } from '@/shared/ui/toc';
 import { postMeta } from './post-meta';
 
 const styles = {
-  aside: css({
-    display: 'none',
-    paddingBlockStart: 'toc.top',
-    xl: { display: 'block' },
-  }),
   card: css({
     _hover: { bg: 'bg.block' },
     borderRadius: 'lg',
@@ -38,11 +34,6 @@ const styles = {
     gap: 'post.head',
     marginBlockEnd: 'detail.block',
     smDown: { gap: 'stack', marginBlockEnd: 'detail.back' },
-  }),
-  layout: css({
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    xl: { columnGap: 'toc.gap', gridTemplateColumns: 'minmax(0, 1fr) token(sizes.toc)' },
   }),
   nav: css({
     boxShadow: 'divider.top',
@@ -95,26 +86,23 @@ export function PostDetailPage({ post }: { post: PostEntry }) {
   const active = useActiveHeading(outline.map((heading) => heading.id));
 
   return (
-    <div className={styles.layout}>
-      <article>
+    <DetailLayout
+      head={
         <header className={styles.header}>
           <h1 className={styles.title}>{post.title}</h1>
           {post.summary ? <p className={styles.summary}>{post.summary}</p> : null}
           <DetailMeta items={postMeta(post)} />
         </header>
-        {outline.length > 0 ? (
-          <div className={styles.sheet}>
-            <TocSheet active={active} entries={outline} />
-          </div>
-        ) : null}
-        {body ? <Markdown tree={body.tree} /> : null}
-        <Pager newer={posts[index - 1]} older={posts[index + 1]} />
-      </article>
+      }
+      side={outline.length > 0 ? <SideToc active={active} entries={outline} /> : undefined}
+    >
       {outline.length > 0 ? (
-        <aside className={styles.aside}>
-          <SideToc active={active} entries={outline} />
-        </aside>
+        <div className={styles.sheet}>
+          <TocSheet active={active} entries={outline} />
+        </div>
       ) : null}
-    </div>
+      {body ? <Markdown tree={body.tree} /> : null}
+      <Pager newer={posts[index - 1]} older={posts[index + 1]} />
+    </DetailLayout>
   );
 }

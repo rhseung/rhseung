@@ -973,7 +973,6 @@ export default defineConfig({
           gap: { value: '56px' },
           indent: { DEFAULT: { value: '14px' }, sheet: { value: '28px' } },
           item: { value: '5px' },
-          top: { value: '128px' },
         },
         xl: { value: '32px' },
         xs: { value: '4px' },
