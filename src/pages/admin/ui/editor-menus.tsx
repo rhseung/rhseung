@@ -20,6 +20,8 @@ import PaletteIcon from '~icons/keyline-icons/palette';
 import PanelTopIcon from '~icons/keyline-icons/panel-top';
 import ReplaceIcon from '~icons/keyline-icons/replace';
 import StrikethroughIcon from '~icons/keyline-icons/strikethrough';
+import SubscriptIcon from '~icons/keyline-icons/subscript';
+import SuperscriptIcon from '~icons/keyline-icons/superscript';
 import CellsMergeIcon from '~icons/keyline-icons/table-cells-merge';
 import CellsSplitIcon from '~icons/keyline-icons/table-cells-split';
 import ColumnAfterIcon from '~icons/keyline-icons/table-columns-add-after';
@@ -97,6 +99,8 @@ export function SelectionBubble({ editor }: { editor: Editor }) {
       italic: current.isActive('italic'),
       link: current.isActive('link'),
       strike: current.isActive('strike'),
+      subscript: current.isActive('subscript'),
+      superscript: current.isActive('superscript'),
     }),
   });
   const chain = () => editor.chain().focus();
@@ -142,6 +146,18 @@ export function SelectionBubble({ editor }: { editor: Editor }) {
               icon={CodeIcon}
               label={m.editor_code()}
               onClick={() => chain().toggleCode().run()}
+            />
+            <Tool
+              active={state.subscript}
+              icon={SubscriptIcon}
+              label={m.editor_subscript()}
+              onClick={() => chain().toggleSubscript().run()}
+            />
+            <Tool
+              active={state.superscript}
+              icon={SuperscriptIcon}
+              label={m.editor_superscript()}
+              onClick={() => chain().toggleSuperscript().run()}
             />
             <HighlightMenu editor={editor} />
             <ToolMenu trigger={<PaletteIcon aria-label={m.editor_color()} />}>
@@ -210,6 +226,14 @@ function TextItems({ editor }: { editor: Editor }) {
           <ContextMenu.Item onClick={() => chain().toggleCode().run()}>
             <CodeIcon aria-hidden />
             {m.editor_code()}
+          </ContextMenu.Item>
+          <ContextMenu.Item onClick={() => chain().toggleSubscript().run()}>
+            <SubscriptIcon aria-hidden />
+            {m.editor_subscript()}
+          </ContextMenu.Item>
+          <ContextMenu.Item onClick={() => chain().toggleSuperscript().run()}>
+            <SuperscriptIcon aria-hidden />
+            {m.editor_superscript()}
           </ContextMenu.Item>
           <ContextMenu.Item onClick={() => chain().toggleHighlight().run()}>
             <HighlighterIcon aria-hidden />

@@ -209,5 +209,7 @@
   "editor_remove_title": "Delete '{title}'",
   "editor_remove_body": "This can't be undone. Its saved history goes with it.",
   "editor_cancel": "Cancel",
-  "editor_highlight_clear": "Remove highlight"
+  "editor_highlight_clear": "Remove highlight",
+  "editor_subscript": "Subscript",
+  "editor_superscript": "Superscript"
 }

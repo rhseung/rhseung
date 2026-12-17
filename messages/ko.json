@@ -209,5 +209,7 @@
   "editor_remove_title": "'{title}' 지우기",
   "editor_remove_body": "지운 항목은 되돌릴 수 없어요. 저장된 기록도 함께 지워져요.",
   "editor_cancel": "취소",
-  "editor_highlight_clear": "형광펜 지우기"
+  "editor_highlight_clear": "형광펜 지우기",
+  "editor_subscript": "아래 첨자",
+  "editor_superscript": "위 첨자"
 }
