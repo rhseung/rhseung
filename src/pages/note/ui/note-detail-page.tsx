@@ -95,6 +95,33 @@ export function NoteDetailPage({ note }: { note: NoteEntry }) {
 
   return (
     <DetailLayout
+      foot={
+        <section className={styles.linked} id="backlinks">
+          <h2 className={styles.linkedTitle}>
+            {m.note_backlinks()}
+            <span className={styles.count}>{backlinks.length}</span>
+          </h2>
+          {backlinks.length > 0 ? (
+            <div className={styles.cards}>
+              {backlinks.map((link) => (
+                <Link
+                  className={styles.card}
+                  key={link.slug}
+                  params={{ slug: link.slug }}
+                  to="/notes/$slug"
+                >
+                  <span className={styles.cardTitle}>{link.title}</span>
+                  <span className={styles.cardContext}>
+                    <Context text={link.context} />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.none}>{m.note_backlinks_none()}</p>
+          )}
+        </section>
+      }
       head={
         <header className={styles.header}>
           <h1 className={styles.title}>{note.title}</h1>
@@ -110,31 +137,6 @@ export function NoteDetailPage({ note }: { note: NoteEntry }) {
         </div>
       ) : null}
       {body ? <Markdown tree={body.tree} /> : null}
-      <section className={styles.linked} id="backlinks">
-        <h2 className={styles.linkedTitle}>
-          {m.note_backlinks()}
-          <span className={styles.count}>{backlinks.length}</span>
-        </h2>
-        {backlinks.length > 0 ? (
-          <div className={styles.cards}>
-            {backlinks.map((link) => (
-              <Link
-                className={styles.card}
-                key={link.slug}
-                params={{ slug: link.slug }}
-                to="/notes/$slug"
-              >
-                <span className={styles.cardTitle}>{link.title}</span>
-                <span className={styles.cardContext}>
-                  <Context text={link.context} />
-                </span>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className={styles.none}>{m.note_backlinks_none()}</p>
-        )}
-      </section>
     </DetailLayout>
   );
 }

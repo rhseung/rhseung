@@ -87,6 +87,7 @@ export function PostDetailPage({ post }: { post: PostEntry }) {
 
   return (
     <DetailLayout
+      foot={<Pager newer={posts[index - 1]} older={posts[index + 1]} />}
       head={
         <header className={styles.header}>
           <h1 className={styles.title}>{post.title}</h1>
@@ -102,7 +103,6 @@ export function PostDetailPage({ post }: { post: PostEntry }) {
         </div>
       ) : null}
       {body ? <Markdown tree={body.tree} /> : null}
-      <Pager newer={posts[index - 1]} older={posts[index + 1]} />
     </DetailLayout>
   );
 }
