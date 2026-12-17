@@ -745,7 +745,6 @@ export default defineConfig({
         spin: { value: 'spin 0.8s linear infinite' },
       },
       borderWidths: {
-        grip: { value: '4px' },
         hairline: { value: '1px' },
         none: { value: '0' },
         quote: { value: '2px' },
@@ -935,7 +934,7 @@ export default defineConfig({
         },
         post: { date: { value: '110px' } },
         rail: { value: '120px' },
-        resize: { handle: { value: '28px' } },
+        resize: { handle: { value: '32px' } },
         screen: { value: '100dvh' },
         scroll: { bar: { value: '6px' } },
         search: {
