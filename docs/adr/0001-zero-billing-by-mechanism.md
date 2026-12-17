@@ -83,10 +83,13 @@
 - R2 는 공개 도메인에 붙이면 CDN 이 바로 내보내서 Worker 한도를 쓰지 않는다. 무료 한도(저장 10GB,
   쓰기 월 100만, 읽기 월 1,000만)는 개인 블로그 사용량의 수백 배다.
 - 남는 위험은 캐시를 피하는 대량 요청 하나다. 세 겹으로 줄인다.
-  - 사진 도메인의 캐시 규칙이 query string 을 무시한다. 같은 사진은 R2 를 한 번만 읽는다.
-  - 무료 요금제의 rate limit 규칙 하나를 사진 도메인에 건다.
+  - 캐시 규칙이 사진 도메인(`media.rhseung.me`)을 edge 와 브라우저에서 1년 캐시한다. 사진 주소는 내용
+    hash 로 만들어 바뀌지 않게 한다.
+  - query string 을 캐시 키에서 빼는 옵션은 무료 요금제에 없다. 대신 WAF 규칙이 query string 이 붙은
+    사진 요청을 막는다(403). 캐시를 피할 길이 없어진다.
+  - rate limit 규칙 하나(무료 요금제 한도)가 같은 방문자의 요청을 10초에 60회로 묶는다.
   - $1 budget alert 가 과금을 바로 알린다 (email, 켜져 있음).
-- 사진은 `rhseung-assets` 와 다른 새 bucket 에 둔다. `rhseung-assets` 에는 공개하면 안 되는 유료
+- 사진은 새 bucket `rhseung-media` 에 둔다 (APAC, 2026-12-18 생성). `rhseung-assets` 에는 공개하면 안 되는 유료
   글꼴이 있다.
 - 그래서 R2 Paid 구독은 해지하지 않는다. 전환 때는 `rhseung-assets` bucket 만 비우고 지운다.
 - binding 허용 목록 테스트는 R2 를 사진 bucket 하나에만 허용하도록 바꾼다.
