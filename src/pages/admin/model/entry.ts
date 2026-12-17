@@ -63,6 +63,7 @@ export type AdminEntry = DocumentEntry | ProjectEntry;
 export interface EditorContext {
   categories: { label: string; slug: string }[];
   linkKinds: { label: string; slug: string }[];
+  notes: { slug: string; title: string }[];
   slugs: string[];
   tags: string[];
 }

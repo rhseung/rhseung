@@ -1,6 +1,6 @@
 import type { JSONContent } from '@tiptap/core';
 import { and, eq } from 'drizzle-orm';
-import type { Temporal } from '../lib/temporal';
+import { Temporal } from '../lib/temporal';
 import type { Localized, YearMonth } from './columns';
 import type { Database } from './database';
 import type { ContentLink, projectProgress } from './schema';
@@ -33,23 +33,42 @@ export interface ProjectInput {
 
 const documentTables = { notes, posts };
 
+export interface LatestRevision {
+  body: string;
+  createdAt: Temporal.Instant;
+  id: number;
+}
+
+const revisionWindow = { minutes: 10 };
+
 function revisionWrites(
   db: Database,
   table: 'notes' | 'posts' | 'projects',
   original: string,
   slug: string,
   body: string,
+  latest: LatestRevision | undefined,
+  now: Temporal.Instant,
 ) {
-  return [
-    ...(slug === original
+  const moved =
+    slug === original
       ? []
       : [
           db
             .update(revisions)
             .set({ slug })
             .where(and(eq(revisions.table, table), eq(revisions.slug, original))),
-        ]),
-    db.insert(revisions).values({ body, slug, table }),
+        ];
+  if (latest?.body === body) {
+    return moved;
+  }
+  const recent =
+    latest !== undefined && Temporal.Instant.compare(latest.createdAt.add(revisionWindow), now) > 0;
+  return [
+    ...moved,
+    recent
+      ? db.update(revisions).set({ body }).where(eq(revisions.id, latest.id))
+      : db.insert(revisions).values({ body, createdAt: now, slug, table }),
   ];
 }
 
@@ -59,6 +78,8 @@ export function documentWrites(
   original: string,
   input: DocumentInput,
   publishedAt: null | Temporal.Instant,
+  latest: LatestRevision | undefined,
+  now: Temporal.Instant,
 ) {
   const target = documentTables[table];
   return [
@@ -66,13 +87,27 @@ export function documentWrites(
       .update(target)
       .set({ ...input, publishedAt })
       .where(eq(target.slug, original)),
-    ...revisionWrites(db, table, original, input.slug, JSON.stringify(input.body)),
+    ...revisionWrites(db, table, original, input.slug, JSON.stringify(input.body), latest, now),
   ] as const;
 }
 
-export function projectWrites(db: Database, original: string, input: ProjectInput) {
+export function projectWrites(
+  db: Database,
+  original: string,
+  input: ProjectInput,
+  latest: LatestRevision | undefined,
+  now: Temporal.Instant,
+) {
   return [
     db.update(projects).set(input).where(eq(projects.slug, original)),
-    ...revisionWrites(db, 'projects', original, input.slug, JSON.stringify(input.body)),
+    ...revisionWrites(
+      db,
+      'projects',
+      original,
+      input.slug,
+      JSON.stringify(input.body),
+      latest,
+      now,
+    ),
   ] as const;
 }

@@ -4,6 +4,7 @@ export type { Database } from './database';
 export {
   getNote,
   getDocumentEntry,
+  getLatestRevision,
   getProject,
   getProjectEntry,
   listAdminContent,
@@ -17,7 +18,7 @@ export {
   listRelations,
   listResearch,
 } from './queries';
-export type { DocumentInput, DocumentTable, ProjectInput } from './mutations';
+export type { DocumentInput, DocumentTable, LatestRevision, ProjectInput } from './mutations';
 export { documentWrites, projectWrites } from './mutations';
 
 export function openD1(binding: D1Database) {

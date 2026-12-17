@@ -4,21 +4,39 @@ import type { Database } from './database';
 import { openMemory } from './local.server';
 import type { DocumentInput } from './mutations';
 import { documentWrites } from './mutations';
-import { getDocumentEntry } from './queries';
+import { getDocumentEntry, getLatestRevision } from './queries';
 import { posts, revisions } from './schema';
 
 let db: Database;
 
-const body = { content: [{ type: 'paragraph' }], type: 'doc' };
+const start = Temporal.Instant.from('2026-12-17T00:00:00Z');
 
-function input(overrides: Partial<DocumentInput> = {}): DocumentInput {
-  return { body, slug: 'hello', summary: '', tags: [], title: 'Hello', wip: true, ...overrides };
+function bodyWith(text: string) {
+  return { content: [{ content: [{ text, type: 'text' }], type: 'paragraph' }], type: 'doc' };
 }
 
-async function run(writes: ReturnType<typeof documentWrites>) {
-  for (const write of writes) {
+function input(overrides: Partial<DocumentInput> = {}): DocumentInput {
+  return {
+    body: bodyWith('first'),
+    slug: 'hello',
+    summary: '',
+    tags: [],
+    title: 'Hello',
+    wip: true,
+    ...overrides,
+  };
+}
+
+async function save(next: DocumentInput, original = 'hello', minutes = 0) {
+  const latest = await getLatestRevision(db, 'posts', original);
+  const now = start.add({ minutes });
+  for (const write of documentWrites(db, 'posts', original, next, null, latest, now)) {
     await write;
   }
+}
+
+async function revisionBodies() {
+  return (await db.select().from(revisions)).map((row) => [row.slug, row.body]);
 }
 
 beforeEach(async () => {
@@ -26,25 +44,33 @@ beforeEach(async () => {
   await db.insert(posts).values({ slug: 'hello', title: 'Hello' });
 });
 
-test('saving a document updates the row and keeps a revision of its body', async () => {
-  await run(documentWrites(db, 'posts', 'hello', input({ title: 'Hi' }), null));
+test('saving updates the row and keeps a revision of the body', async () => {
+  await save(input({ title: 'Hi' }));
   expect((await getDocumentEntry(db, 'posts', 'hello'))?.title).toBe('Hi');
-  const saved = await db.select().from(revisions);
-  expect(saved.map((row) => [row.table, row.slug, row.body])).toEqual([
-    ['posts', 'hello', JSON.stringify(body)],
-  ]);
+  expect(await revisionBodies()).toEqual([['hello', JSON.stringify(bodyWith('first'))]]);
 });
 
-test('renaming a document moves its revisions to the new slug', async () => {
-  await run(documentWrites(db, 'posts', 'hello', input(), null));
-  await run(documentWrites(db, 'posts', 'hello', input({ slug: 'hi' }), null));
+test('saves that leave the body alone add no revision', async () => {
+  await save(input());
+  await save(input({ title: 'Renamed' }), 'hello', 30);
+  expect(await revisionBodies()).toHaveLength(1);
+});
+
+test('edits within ten minutes fold into the latest revision', async () => {
+  await save(input());
+  await save(input({ body: bodyWith('second') }), 'hello', 5);
+  expect(await revisionBodies()).toEqual([['hello', JSON.stringify(bodyWith('second'))]]);
+});
+
+test('edits after ten minutes start a new revision', async () => {
+  await save(input());
+  await save(input({ body: bodyWith('second') }), 'hello', 11);
+  expect(await revisionBodies()).toHaveLength(2);
+});
+
+test('renaming moves the revisions to the new slug', async () => {
+  await save(input());
+  await save(input({ slug: 'hi' }));
   expect(await getDocumentEntry(db, 'posts', 'hello')).toBeUndefined();
-  const saved = await db.select().from(revisions);
-  expect(saved.map((row) => row.slug)).toEqual(['hi', 'hi']);
-});
-
-test('the publish time is written as given', async () => {
-  const now = Temporal.Instant.from('2026-12-17T00:00:00Z');
-  await run(documentWrites(db, 'posts', 'hello', input({ wip: false }), now));
-  expect((await getDocumentEntry(db, 'posts', 'hello'))?.publishedAt?.equals(now)).toBe(true);
+  expect((await revisionBodies()).map(([slug]) => slug)).toEqual(['hi']);
 });

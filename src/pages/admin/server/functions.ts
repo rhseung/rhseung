@@ -6,6 +6,7 @@ import { z } from 'zod/mini';
 import {
   documentWrites,
   getDocumentEntry,
+  getLatestRevision,
   getProjectEntry,
   listAdminContent,
   openD1,
@@ -46,6 +47,7 @@ export const getAdminEntry = createServerFn({ method: 'GET' })
     const context: EditorContext = {
       categories: content.categories.map((item) => ({ label: item.label.ko, slug: item.slug })),
       linkKinds: content.linkKinds.map((item) => ({ label: item.label.ko, slug: item.slug })),
+      notes: content.notes.map((item) => ({ slug: item.slug, title: item.title })),
       slugs: content[data.kind].map((item) => item.slug),
       tags: [...new Set([...content.posts, ...content.notes].flatMap((item) => item.tags))],
     };
@@ -113,7 +115,10 @@ export const saveAdminEntry = createServerFn({ method: 'POST' })
       checkDocument(ko);
       checkDocument(en);
       const body = { ...(ko ? { ko } : null), ...(en ? { en } : null) };
-      await db.batch(projectWrites(db, original, { ...data.input, body }));
+      const latest = await getLatestRevision(db, 'projects', original);
+      await db.batch(
+        projectWrites(db, original, { ...data.input, body }, latest, Temporal.Now.instant()),
+      );
       return { publishedAt: null };
     }
     checkDocument(data.input.body);
@@ -121,7 +126,9 @@ export const saveAdminEntry = createServerFn({ method: 'POST' })
     if (!existing) {
       throw notFoundError();
     }
-    const publishedAt = existing.publishedAt ?? (data.input.wip ? null : Temporal.Now.instant());
-    await db.batch(documentWrites(db, data.kind, original, data.input, publishedAt));
+    const now = Temporal.Now.instant();
+    const publishedAt = existing.publishedAt ?? (data.input.wip ? null : now);
+    const latest = await getLatestRevision(db, data.kind, original);
+    await db.batch(documentWrites(db, data.kind, original, data.input, publishedAt, latest, now));
     return { publishedAt: publishedAt?.epochMilliseconds ?? null };
   });

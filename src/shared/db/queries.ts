@@ -10,6 +10,7 @@ import {
   projects,
   relations,
   research,
+  revisions,
 } from './schema';
 
 export function listLinkKinds(db: Database) {
@@ -104,5 +105,19 @@ export async function getDocumentEntry(db: Database, table: 'notes' | 'posts', s
 
 export async function getProjectEntry(db: Database, slug: string) {
   const [row] = await db.select().from(projects).where(eq(projects.slug, slug));
+  return row;
+}
+
+export async function getLatestRevision(
+  db: Database,
+  table: 'notes' | 'posts' | 'projects',
+  slug: string,
+) {
+  const [row] = await db
+    .select({ body: revisions.body, createdAt: revisions.createdAt, id: revisions.id })
+    .from(revisions)
+    .where(and(eq(revisions.table, table), eq(revisions.slug, slug)))
+    .orderBy(desc(revisions.id))
+    .limit(1);
   return row;
 }
