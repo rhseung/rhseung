@@ -28,9 +28,12 @@ Obsidian 을 쓰지 않고, CMS 를 별도 앱이 아니라 같은 앱의 admin 
 **발행**
 
 - 상태는 `draft`, `wip`, `published` 세 가지다. 지금의 빌드 타임 WIP gate 를 데이터 상태로 바꾼다.
-- `published` 로 바꾸면 Workers Builds deploy hook 을 불러 다시 빌드한다.
-- 빌드는 첫 단계에서 production D1 을 SQLite 파일로 내보내고, Drizzle 의 `bun:sqlite` driver 로
-  읽는다. Worker 는 같은 schema 와 query 를 D1 binding 으로 쓴다. query 코드를 admin 과 빌드가
+- 발행은 admin 첫 화면의 배포 버튼으로 한다. 버튼이 Workers Builds deploy hook(`DEPLOY_HOOK`
+  secret)을 부른다. 저장할 때마다 빌드하지 않는 것은 자동 저장이 800ms 마다 일어나서다.
+- 버튼 옆 숫자는 마지막 빌드 뒤에 고친 항목 수다. 빌드 시각은 `virtual:content` 의 `builtAt` 이다.
+  지운 항목은 세지 않는다.
+- Workers Builds 안의 빌드(`WORKERS_CI=1`)는 첫 단계에서 그 mode 의 D1 을 SQLite 파일로
+  내보내고, Drizzle 의 `bun:sqlite` driver 로 읽는다. 빌드 토큰에 D1 읽기 권한이 있어야 한다. Worker 는 같은 schema 와 query 를 D1 binding 으로 쓴다. query 코드를 admin 과 빌드가
   나눠 쓴다.
 
 **미디어**
