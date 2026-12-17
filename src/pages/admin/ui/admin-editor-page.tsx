@@ -5,10 +5,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import CheckIcon from '~icons/keyline-icons/check';
 import CircleAlertIcon from '~icons/keyline-icons/circle-alert';
-import LoaderIcon from '~icons/keyline-icons/loader';
 import PlusIcon from '~icons/keyline-icons/plus';
 import { m } from '@/shared/i18n';
 import { DetailLayout } from '@/shared/ui/detail-layout';
+import { PendingText, Spinner } from '@/shared/ui/pending';
 import { Segmented } from '@/shared/ui/segmented';
 import type { AdminEntry, DocumentEntry, EditorContext, ProjectEntry } from '../model/entry';
 import { saveAdminEntry } from '../server/functions';
@@ -195,7 +195,7 @@ function LineField({
 
 function Status({ status }: { status: SaveStatus }) {
   const danger = status === 'blocked' || status === 'failed';
-  const Icon = danger ? CircleAlertIcon : status === 'saving' ? LoaderIcon : CheckIcon;
+  const Icon = danger ? CircleAlertIcon : CheckIcon;
   const label = {
     blocked: m.editor_save_blocked,
     failed: m.editor_save_failed,
@@ -204,8 +204,17 @@ function Status({ status }: { status: SaveStatus }) {
   }[status]();
   return (
     <span className={styles.status} data-tone={danger ? 'danger' : undefined} role="status">
-      <Icon aria-hidden />
-      {label}
+      {status === 'saving' ? (
+        <>
+          <Spinner />
+          <PendingText>{label}</PendingText>
+        </>
+      ) : (
+        <>
+          <Icon aria-hidden />
+          {label}
+        </>
+      )}
     </span>
   );
 }

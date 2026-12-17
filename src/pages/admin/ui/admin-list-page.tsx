@@ -6,6 +6,7 @@ import SearchIcon from '~icons/keyline-icons/search';
 import SearchXIcon from '~icons/keyline-icons/search-x';
 import { m } from '@/shared/i18n';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { Spinner } from '@/shared/ui/pending';
 import { Segmented } from '@/shared/ui/segmented';
 import { TextField } from '@/shared/ui/text-field';
 import { isEditableKind } from '../model/entry';
@@ -229,7 +230,7 @@ export function AdminListPage({ kind, rows }: { kind: AdminKindId; rows: AdminRo
             }}
             type="button"
           >
-            <PlusIcon aria-hidden />
+            {creating ? <Spinner /> : <PlusIcon aria-hidden />}
             {m.admin_new()}
           </button>
         ) : null}
