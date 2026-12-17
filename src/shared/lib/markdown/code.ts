@@ -130,14 +130,28 @@ function span(role: Role | undefined, text: string): ElementContent {
     : node;
 }
 
-async function tokenize(code: string, lang: string | undefined) {
+export interface CodeToken {
+  role: Role | undefined;
+  text: string;
+}
+
+export async function codeTokens(code: string, lang: string | undefined): Promise<CodeToken[][]> {
   const name = lang ? await grammar(lang) : undefined;
   if (!name) {
-    return code.split('\n').map((line) => [span(undefined, line)]);
+    return code.split('\n').map((line) => [{ role: undefined, text: line }]);
   }
   const lines = (await getHighlighter()).codeToTokensBase(code, { lang: name, theme });
   return lines.map((tokens) =>
-    tokens.map((token) => span(roleOfColor.get(token.color?.toLowerCase() ?? ''), token.content)),
+    tokens.map((token) => ({
+      role: roleOfColor.get(token.color?.toLowerCase() ?? ''),
+      text: token.content,
+    })),
+  );
+}
+
+async function tokenize(code: string, lang: string | undefined) {
+  return (await codeTokens(code, lang)).map((tokens) =>
+    tokens.map(({ role, text }) => span(role, text)),
   );
 }
 

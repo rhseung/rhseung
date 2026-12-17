@@ -1,1 +1,2 @@
-export { Markdown } from './markdown';
+export { Markdown, prose } from './markdown';
+export { Keys } from './keys';
