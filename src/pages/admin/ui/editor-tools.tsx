@@ -30,7 +30,7 @@ const styles = {
     cornerShape: 'round',
     outline: 'none',
     padding: 'xs',
-    width: 'picker.address',
+    width: 'picker.wide',
   }),
   bar: css({
     alignItems: 'center',

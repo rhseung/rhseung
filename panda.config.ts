@@ -932,7 +932,6 @@ export default defineConfig({
           wide: { value: 'calc({sizes.page} + {spacing.toc.gap} + {sizes.toc})' },
         },
         picker: {
-          address: { value: '440px' },
           cell: { value: '40px' },
           DEFAULT: { value: '260px' },
           list: { value: '280px' },
