@@ -251,5 +251,13 @@
   "admin_deploy_clean": "The site is up to date",
   "admin_deploy_started": "Deploy started. The site updates in a few minutes",
   "admin_deploy_failed": "Could not start the deploy",
-  "admin_deploy_unavailable": "No deploy hook is connected"
+  "admin_deploy_unavailable": "No deploy hook is connected",
+  "editor_history_empty": "Nothing saved yet",
+  "editor_history_latest": "Latest",
+  "editor_close": "Close",
+  "editor_history_viewing": "Body saved at {time}",
+  "editor_history_restore": "Restore this body",
+  "editor_history_leave": "Back to editing",
+  "editor_history_failed": "Could not load this version",
+  "editor_history_blank": "No body in this language"
 }

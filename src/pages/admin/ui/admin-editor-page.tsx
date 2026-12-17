@@ -1,18 +1,27 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { JSONContent } from '@tiptap/core';
+import type { Root } from 'hast';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import { m } from '@/shared/i18n';
+import { documentToTree } from '@/shared/lib/document';
 import type { Heading } from '@/shared/lib/markdown';
+import { minuteLabel } from '@/shared/lib/period';
+import { Temporal } from '@/shared/lib/temporal';
+import { Button } from '@/shared/ui/button';
 import { DetailLayout } from '@/shared/ui/detail-layout';
+import { Markdown } from '@/shared/ui/markdown';
+import { Spinner } from '@/shared/ui/pending';
 import { Segmented } from '@/shared/ui/segmented';
 import type { TocPick } from '@/shared/ui/toc';
 import { SideToc, TocSheet, useActiveHeading } from '@/shared/ui/toc';
 import type { AdminEntry, DocumentEntry, EditorContext, ProjectEntry } from '../model/entry';
 import { untitled } from '../model/entry';
-import { deleteAdminEntry, saveAdminEntry } from '../server/functions';
+import { deleteAdminEntry, getAdminRevision, saveAdminEntry } from '../server/functions';
 import type { EditorHeading, EditorNav } from './document-editor';
 import { DocumentEditor } from './document-editor';
+import type { RevisionRow } from './history-drawer';
+import { HistoryDrawer } from './history-drawer';
 import { ImageField } from './image-field';
 import { fieldStyles, LineField } from './line-field';
 import { LinksField } from './links-field';
@@ -32,6 +41,25 @@ const styles = {
     smDown: { gap: 'stack' },
   }),
   locale: css({ alignSelf: 'flex-start' }),
+  preview: css({
+    alignItems: 'center',
+    bg: 'bg.card',
+    borderRadius: 'lg',
+    color: 'text.neutral.strong',
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 'md',
+    insetBlockStart: 'sm',
+    justifyContent: 'space-between',
+    marginBlockEnd: 'detail.block',
+    paddingBlock: 'stack',
+    paddingInline: 'md',
+    position: 'sticky',
+    textStyle: 'body.b2',
+    zIndex: 'raised',
+  }),
+  previewActions: css({ display: 'flex', flexWrap: 'wrap', gap: 'sm' }),
+  previewNote: css({ color: 'text.neutral' }),
   sheet: css({ xl: { display: 'none' } }),
   side: css({
     display: 'flex',
@@ -130,6 +158,25 @@ function Side({
 
 const noElement = () => null;
 
+type Revision = Awaited<ReturnType<typeof getAdminRevision>>;
+
+interface Preview {
+  revision: { body: Revision; tree: Root | null } | 'failed' | 'loading';
+  row: RevisionRow;
+}
+
+async function revisionTree(revision: Revision, locale: Locale) {
+  const shown = revision.kind === 'projects' ? revision.body[locale] : revision.body;
+  return shown ? documentToTree(shown) : null;
+}
+
+function restored(entry: AdminEntry, revision: Revision) {
+  if (revision.kind === 'projects') {
+    return entry.kind === 'projects' ? merge(entry, { body: revision.body }) : entry;
+  }
+  return entry.kind === 'projects' ? entry : merge(entry, { body: revision.body });
+}
+
 export function AdminEditorPage({
   context,
   entry: initial,
@@ -143,6 +190,8 @@ export function AdminEditorPage({
   const [original, setOriginal] = useState(initial.slug);
   const [locale, setLocale] = useState<Locale>('ko');
   const [status, setStatus] = useState<SaveStatus>('saved');
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [version, setVersion] = useState(0);
   const [outline, setOutline] = useState<{ headings: EditorHeading[]; nav?: EditorNav }>({
     headings: [],
   });
@@ -204,6 +253,20 @@ export function AdminEditorPage({
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  const pickRevision = (row: RevisionRow) => {
+    setPreview({ revision: 'loading', row });
+    getAdminRevision({ data: { id: row.id, kind: entry.kind, slug: saved.current } })
+      .then(async (body) => ({ body, tree: await revisionTree(body, locale) }))
+      .then((revision) =>
+        setPreview((current) => (current?.row.id === row.id ? { revision, row } : current)),
+      )
+      .catch(() =>
+        setPreview((current) =>
+          current?.row.id === row.id ? { revision: 'failed', row } : current,
+        ),
+      );
+  };
+
   const { summary, title } = texts(entry, locale);
   const shown: SaveStatus = slugProblem ? 'blocked' : status;
   return (
@@ -248,6 +311,14 @@ export function AdminEditorPage({
           <MetaFields
             context={context}
             entry={entry}
+            history={
+              <HistoryDrawer
+                kind={entry.kind}
+                onPick={pickRevision}
+                picked={preview?.row.id}
+                slug={original}
+              />
+            }
             onChange={(patch) => change(merge(entry, patch))}
             onRemove={async () => {
               clearTimeout(timer.current);
@@ -279,14 +350,55 @@ export function AdminEditorPage({
           <TocSheet active={active} entries={entries} onPick={pick} />
         </div>
       ) : null}
-      <DocumentEditor
-        content={bodyOf(entry, locale)}
-        notes={new Map(context.notes.map((note) => [note.slug, note.title]))}
-        onChange={(body) => change(withBody(latest.current, locale, body))}
-        onHeadings={(headings, next) => setOutline({ headings, nav: next })}
-        onUploadError={() => setStatus('uploadFailed')}
-        status={<Status status={shown} />}
-      />
+      {preview ? (
+        <>
+          <div className={styles.preview} role="status">
+            <span>
+              {m.editor_history_viewing({
+                time: minuteLabel(Temporal.Instant.fromEpochMilliseconds(preview.row.createdAt)),
+              })}
+            </span>
+            <span className={styles.previewActions}>
+              <Button onClick={() => setPreview(null)} size="tiny" variant="soft">
+                {m.editor_history_leave()}
+              </Button>
+              <Button
+                disabled={typeof preview.revision === 'string'}
+                onClick={() => {
+                  if (typeof preview.revision !== 'string') {
+                    change(restored(latest.current, preview.revision.body));
+                    setPreview(null);
+                    setVersion((current) => current + 1);
+                  }
+                }}
+                size="tiny"
+                variant="solid"
+              >
+                {m.editor_history_restore()}
+              </Button>
+            </span>
+          </div>
+          {preview.revision === 'loading' ? (
+            <Spinner />
+          ) : preview.revision === 'failed' ? (
+            <p className={styles.previewNote}>{m.editor_history_failed()}</p>
+          ) : preview.revision.tree ? (
+            <Markdown tree={preview.revision.tree} />
+          ) : (
+            <p className={styles.previewNote}>{m.editor_history_blank()}</p>
+          )}
+        </>
+      ) : (
+        <DocumentEditor
+          content={bodyOf(entry, locale)}
+          key={version}
+          notes={new Map(context.notes.map((note) => [note.slug, note.title]))}
+          onChange={(body) => change(withBody(latest.current, locale, body))}
+          onHeadings={(headings, next) => setOutline({ headings, nav: next })}
+          onUploadError={() => setStatus('uploadFailed')}
+          status={<Status status={shown} />}
+        />
+      )}
     </DetailLayout>
   );
 }

@@ -1,4 +1,4 @@
-import type { ComponentType, SVGProps } from 'react';
+import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { useState } from 'react';
 import { css, cva, cx } from 'styled-system/css';
 import BinIcon from '~icons/keyline-icons/bin';
@@ -36,6 +36,12 @@ const styles = {
     height: 'dot',
     width: 'dot',
   }),
+  end: css({
+    alignItems: 'center',
+    columnGap: 'detail.card',
+    display: 'inline-flex',
+    marginInlineStart: 'auto',
+  }),
   group: css({
     '&[data-invalid]': { color: 'text.on.danger.soft' },
     alignItems: 'center',
@@ -67,7 +73,7 @@ const styles = {
   strong: css({ color: 'text.scheme' }),
 };
 
-const item = cva({
+export const metaItem = cva({
   base: {
     '& > svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
     alignItems: 'center',
@@ -101,7 +107,7 @@ export function Remove({ onRemove, title }: { onRemove: () => Promise<void>; tit
   const [pending, setPending] = useState(false);
   return (
     <Dialog.Root>
-      <Dialog.Trigger className={cx(item({ as: 'control', edge: true }), styles.remove)}>
+      <Dialog.Trigger className={cx(metaItem({ as: 'control', edge: true }), styles.remove)}>
         <BinIcon aria-hidden />
         {m.editor_remove()}
       </Dialog.Trigger>
@@ -148,7 +154,7 @@ export function Toggle({
   return (
     <button
       aria-pressed={value}
-      className={item({ as: 'control', edge: true })}
+      className={metaItem({ as: 'control', edge: true })}
       onClick={() => onChange(!value)}
       type="button"
     >
@@ -177,7 +183,7 @@ function Category({
   return (
     <>
       <Menu.Root>
-        <Menu.Trigger className={item({ as: 'control', edge: true })}>
+        <Menu.Trigger className={metaItem({ as: 'control', edge: true })}>
           <FolderIcon aria-hidden />
           {categories.find((category) => category.slug === value)?.label ?? value}
           <ChevronDownIcon aria-hidden />
@@ -232,7 +238,7 @@ export function PeriodField({
         hue={hue}
         onChange={(next) => onChange({ start: fromMonth(next) })}
         trigger={
-          <PickerTrigger className={item({ as: 'control' })}>
+          <PickerTrigger className={metaItem({ as: 'control' })}>
             <span className={from ? undefined : styles.muted}>
               {from ? dotted(from) : m.editor_started()}
             </span>
@@ -258,7 +264,7 @@ export function PeriodField({
         hue={hue}
         onChange={(next) => onChange({ end: fromMonth(next), ongoing: false })}
         trigger={
-          <PickerTrigger className={item({ as: 'control' })}>
+          <PickerTrigger className={metaItem({ as: 'control' })}>
             {ongoing ? (
               <span className={styles.strong}>
                 <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
@@ -293,7 +299,7 @@ export function MonthField({
         hue={hue}
         onChange={(next) => onChange(fromMonth(next))}
         trigger={
-          <PickerTrigger className={item({ as: 'control' })}>
+          <PickerTrigger className={metaItem({ as: 'control' })}>
             {month ? dotted(month) : m.editor_started()}
           </PickerTrigger>
         }
@@ -343,7 +349,7 @@ function Tags({
   return (
     <TagPicker
       all={all}
-      className={item({ as: 'control', edge: true })}
+      className={metaItem({ as: 'control', edge: true })}
       hue={hue}
       onChange={onChange}
       value={value}
@@ -395,7 +401,7 @@ export function Slug({
       <LinkIcon aria-hidden className={styles.groupIcon} />
       <span className={styles.slug}>
         <span className={styles.prefix}>/{kind}/</span>
-        <label className={item({ as: 'field', invalid, tight: true })}>
+        <label className={metaItem({ as: 'field', invalid, tight: true })}>
           <input
             aria-invalid={invalid}
             aria-label={m.editor_slug()}
@@ -420,6 +426,7 @@ export function Slug({
 export function MetaFields({
   context,
   entry,
+  history,
   onChange,
   onRemove,
   original,
@@ -428,6 +435,7 @@ export function MetaFields({
 }: {
   context: EditorContext;
   entry: AdminEntry;
+  history: ReactNode;
   onChange: (patch: Partial<DocumentEntry> | Partial<ProjectEntry>) => void;
   onRemove: () => Promise<void>;
   original: string;
@@ -493,7 +501,10 @@ export function MetaFields({
         problem={slugProblem}
         value={entry.slug}
       />
-      <Remove onRemove={onRemove} title={title} />
+      <span className={styles.end}>
+        {history}
+        <Remove onRemove={onRemove} title={title} />
+      </span>
     </div>
   );
 }

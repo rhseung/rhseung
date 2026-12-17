@@ -251,5 +251,13 @@
   "admin_deploy_clean": "사이트가 최신이에요",
   "admin_deploy_started": "배포를 시작했어요. 몇 분 뒤 사이트에 보여요",
   "admin_deploy_failed": "배포를 시작하지 못했어요",
-  "admin_deploy_unavailable": "배포 훅이 연결되지 않았어요"
+  "admin_deploy_unavailable": "배포 훅이 연결되지 않았어요",
+  "editor_history_empty": "아직 저장된 기록이 없어요",
+  "editor_history_latest": "최근",
+  "editor_close": "닫기",
+  "editor_history_viewing": "{time}에 저장한 본문이에요",
+  "editor_history_restore": "이 본문으로 되돌리기",
+  "editor_history_leave": "편집으로 돌아가기",
+  "editor_history_failed": "기록을 불러오지 못했어요",
+  "editor_history_blank": "이 언어로 쓴 본문이 없어요"
 }

@@ -8,6 +8,7 @@ export {
   getProject,
   getProjectEntry,
   getRecord,
+  getRevision,
   listAdminContent,
   listAwards,
   listLinkKinds,
@@ -18,6 +19,7 @@ export {
   listProjects,
   listRelations,
   listResearch,
+  listRevisions,
 } from './queries';
 export type {
   DocumentInput,

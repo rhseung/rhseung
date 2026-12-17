@@ -17,8 +17,10 @@ import {
   getLatestRevision,
   getProjectEntry,
   getRecord,
+  getRevision,
   linkKindWrites,
   listAdminContent,
+  listRevisions,
   openD1,
   positionUpdate,
   projectWrites,
@@ -30,7 +32,7 @@ import { documentExtensions } from '@/shared/lib/document/schema';
 import { notFoundError } from '@/shared/lib/route';
 import { Temporal } from '@/shared/lib/temporal';
 import type { AdminEntry, EditorContext } from '../model/entry';
-import { editableKinds, saveInput } from '../model/entry';
+import { documentInput, editableKinds, projectInput, saveInput } from '../model/entry';
 import { adminKindIds } from '../model/kinds';
 import type { AdminRecord } from '../model/record';
 import { recordSave, recordTables } from '../model/record';
@@ -362,4 +364,37 @@ export const deleteAdminRecord = createServerFn({ method: 'POST' })
     const db = openD1(env.DB);
     await db.batch(removeRecordWrites(db, data.table, data.slug));
     return { table: data.table };
+  });
+
+const revisionOf = z.object({ kind: z.enum(editableKinds), slug: z.string() });
+
+export const listAdminRevisions = createServerFn({ method: 'GET' })
+  .middleware([adminOnly])
+  .validator(revisionOf)
+  .handler(async ({ data }) =>
+    (await listRevisions(openD1(env.DB), data.kind, data.slug)).map((row) => ({
+      createdAt: row.createdAt.epochMilliseconds,
+      id: row.id,
+    })),
+  );
+
+export const getAdminRevision = createServerFn({ method: 'GET' })
+  .middleware([adminOnly])
+  .validator(
+    z.object({
+      id: z.number(),
+      kind: z.enum(editableKinds),
+      slug: z.string(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const row = await getRevision(openD1(env.DB), data.kind, data.slug, data.id);
+    if (!row) {
+      throw notFoundError();
+    }
+    const raw: unknown = JSON.parse(row.body);
+    if (data.kind === 'projects') {
+      return { body: projectInput.shape.body.parse(raw), kind: data.kind };
+    }
+    return { body: documentInput.shape.body.parse(raw), kind: data.kind };
   });

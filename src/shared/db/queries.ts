@@ -122,6 +122,28 @@ export async function getLatestRevision(
   return row;
 }
 
+export function listRevisions(db: Database, table: 'notes' | 'posts' | 'projects', slug: string) {
+  return db
+    .select({ createdAt: revisions.createdAt, id: revisions.id })
+    .from(revisions)
+    .where(and(eq(revisions.table, table), eq(revisions.slug, slug)))
+    .orderBy(desc(revisions.id))
+    .limit(100);
+}
+
+export async function getRevision(
+  db: Database,
+  table: 'notes' | 'posts' | 'projects',
+  slug: string,
+  id: number,
+) {
+  const [row] = await db
+    .select({ body: revisions.body })
+    .from(revisions)
+    .where(and(eq(revisions.table, table), eq(revisions.slug, slug), eq(revisions.id, id)));
+  return row;
+}
+
 export async function getRecord(
   db: Database,
   table: 'awards' | 'positions' | 'research',
