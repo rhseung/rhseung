@@ -154,6 +154,7 @@ export default defineConfig({
         letterSpacing: 'body',
         WebkitFontSmoothing: 'antialiased',
       },
+      'code, kbd, samp, pre': { fontFamily: 'mono' },
       html: {
         lineHeight: 'normal',
         overflowWrap: 'break-word',
