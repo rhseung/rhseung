@@ -33,7 +33,7 @@ import { m } from '@/shared/i18n';
 import type { FigureAlign } from '@/shared/lib/document';
 import { ContextMenu, Menu } from '@/shared/ui/menu';
 import type { Icon } from './editor-tools';
-import { AddressTool, hues, Tool, ToolMenu, toolStyles } from './editor-tools';
+import { AddressTool, HighlightMenu, hues, Tool, ToolMenu, toolStyles } from './editor-tools';
 
 const check = css({ marginInlineStart: 'auto' });
 
@@ -143,12 +143,7 @@ export function SelectionBubble({ editor }: { editor: Editor }) {
               label={m.editor_code()}
               onClick={() => chain().toggleCode().run()}
             />
-            <Tool
-              active={state.highlight}
-              icon={HighlighterIcon}
-              label={m.editor_highlight()}
-              onClick={() => chain().toggleHighlight().run()}
-            />
+            <HighlightMenu editor={editor} />
             <ToolMenu trigger={<PaletteIcon aria-label={m.editor_color()} />}>
               {hues.map(({ hue, label }) => (
                 <Menu.Item key={hue} onClick={() => chain().setMark('color', { hue }).run()}>

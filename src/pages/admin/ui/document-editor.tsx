@@ -10,7 +10,6 @@ import BoldIcon from '~icons/keyline-icons/bold';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
 import CodeIcon from '~icons/keyline-icons/code';
 import CodeXmlIcon from '~icons/keyline-icons/code-xml';
-import HighlighterIcon from '~icons/keyline-icons/highlighter';
 import ImageIcon from '~icons/keyline-icons/image';
 import InfoIcon from '~icons/keyline-icons/info';
 import ItalicIcon from '~icons/keyline-icons/italic';
@@ -32,7 +31,7 @@ import { m } from '@/shared/i18n';
 import { prose } from '@/shared/ui/markdown';
 import { Menu } from '@/shared/ui/menu';
 import { EditorContextMenu, SelectionBubble } from './editor-menus';
-import { AddressTool, hues, Tool, ToolMenu, toolStyles } from './editor-tools';
+import { AddressTool, HighlightMenu, hues, Tool, ToolMenu, toolStyles } from './editor-tools';
 import { editorExtensions, NoteTitles } from './node-views';
 
 const styles = {
@@ -224,12 +223,7 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
         label={m.editor_code()}
         onClick={() => chain().toggleCode().run()}
       />
-      <Tool
-        active={state.highlight}
-        icon={HighlighterIcon}
-        label={m.editor_highlight()}
-        onClick={() => chain().toggleHighlight().run()}
-      />
+      <HighlightMenu editor={editor} />
       <ToolMenu trigger={<PaletteIcon aria-label={m.editor_color()} />}>
         {hues.map(({ hue, label }) => (
           <Menu.Item key={hue} onClick={() => chain().setMark('color', { hue }).run()}>

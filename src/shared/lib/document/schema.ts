@@ -111,7 +111,20 @@ export const documentExtensions: AnyExtension[] = [
   Details,
   DetailsSummary,
   DetailsContent,
-  Highlight.configure({ multicolor: true }),
+  Highlight.extend({
+    addAttributes() {
+      return {
+        color: {
+          default: null,
+          parseHTML: (element: HTMLElement) => element.getAttribute('data-hue'),
+          renderHTML: (attributes) => {
+            const value: unknown = attributes['color'];
+            return typeof value === 'string' ? { 'data-hue': value } : {};
+          },
+        },
+      };
+    },
+  }).configure({ multicolor: true }),
   Subscript,
   Superscript,
   mark('abbr', 'abbr', ['title']),

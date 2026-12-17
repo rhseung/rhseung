@@ -210,5 +210,6 @@
   "editor_remove": "Delete",
   "editor_remove_title": "Delete '{title}'",
   "editor_remove_body": "This can't be undone. Its saved history goes with it.",
-  "editor_cancel": "Cancel"
+  "editor_cancel": "Cancel",
+  "editor_highlight_clear": "Remove highlight"
 }

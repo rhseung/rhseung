@@ -1,8 +1,10 @@
 import { Popover } from '@base-ui/react/popover';
 import { Toolbar } from '@base-ui/react/toolbar';
+import type { Editor } from '@tiptap/react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { useState } from 'react';
 import { css } from 'styled-system/css';
+import HighlighterIcon from '~icons/keyline-icons/highlighter';
 import { m } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
 import { Menu } from '@/shared/ui/menu';
@@ -60,6 +62,15 @@ const styles = {
     stateLayer: 'base',
     textStyle: 'control.tiny',
   }),
+  marker: css({
+    bg: 'bg.scheme.soft',
+    borderColor: 'border.scheme',
+    borderRadius: 'xs',
+    borderWidth: 'hairline',
+    flex: 'none',
+    height: 'icon',
+    width: 'icon',
+  }),
   separator: css({
     alignSelf: 'center',
     bg: 'border.neutral',
@@ -78,6 +89,24 @@ const styles = {
 };
 
 export const toolStyles = { bar: styles.bar, separator: styles.separator, swatch: styles.swatch };
+
+export function HighlightMenu({ editor }: { editor: Editor }) {
+  const chain = () => editor.chain().focus();
+  return (
+    <ToolMenu trigger={<HighlighterIcon aria-label={m.editor_highlight()} />}>
+      {hues.map(({ hue, label }) => (
+        <Menu.Item key={hue} onClick={() => chain().setHighlight({ color: hue }).run()}>
+          <span aria-hidden className={styles.marker} data-scheme={hue} />
+          {label()}
+        </Menu.Item>
+      ))}
+      <Menu.Separator />
+      <Menu.Item onClick={() => chain().unsetHighlight().run()}>
+        {m.editor_highlight_clear()}
+      </Menu.Item>
+    </ToolMenu>
+  );
+}
 
 export const hues = [
   { hue: 'red', label: m.editor_color_red },
