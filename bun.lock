@@ -10,6 +10,7 @@
         "@tanstack/react-router": "^1.171.0",
         "@tanstack/react-start": "^1.170.1",
         "@tiptap/core": "3.35.2",
+        "@tiptap/extension-bubble-menu": "3.35.2",
         "@tiptap/extension-code": "3.35.2",
         "@tiptap/extension-code-block": "3.35.2",
         "@tiptap/extension-details": "3.35.2",
@@ -795,6 +796,8 @@
     "@tiptap/extension-blockquote": ["@tiptap/extension-blockquote@3.35.2", "", { "peerDependencies": { "@tiptap/core": "3.35.2", "@tiptap/pm": "3.35.2" } }, "sha512-Uq8DcuI6qfTxY/6TAIa4KmuyXJYnRvi1pth29SvKzvtp/3rzG7N+6rKX/QMeJ23Tt5uxbCw8d01/isd38i6+0A=="],
 
     "@tiptap/extension-bold": ["@tiptap/extension-bold@3.35.2", "", { "peerDependencies": { "@tiptap/core": "3.35.2" } }, "sha512-8rdYAdbIdG4PG0XlIidE55DahtFwQ+CXb3G4CEekxG0LE9+kalqqeZS25BLsp9PJFgZ9U/O3vTR8A1UdMjsZLA=="],
+
+    "@tiptap/extension-bubble-menu": ["@tiptap/extension-bubble-menu@3.35.2", "", { "dependencies": { "@floating-ui/dom": "^1.0.0" }, "peerDependencies": { "@tiptap/core": "3.35.2", "@tiptap/pm": "3.35.2" } }, "sha512-1Prc19k75sNLUa7cJLTcsdKx1h2uH53DN3ycs3X72DtvyxSdeKZ1aTTG0zK4cCpflXoouU7yuV3wrmLwtSl2SA=="],
 
     "@tiptap/extension-bullet-list": ["@tiptap/extension-bullet-list@3.35.2", "", { "peerDependencies": { "@tiptap/extension-list": "3.35.2" } }, "sha512-up+q1GAVw7BXYTC6gAytTld3l/6VUfJnnoIFDzeE+Z816uHaesif/ip3wzVFCt6iBRMSSPBY8hA7D65KDUnxGw=="],
 

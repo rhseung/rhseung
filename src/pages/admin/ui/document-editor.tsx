@@ -1,11 +1,10 @@
-import { Popover } from '@base-ui/react/popover';
 import { Toolbar } from '@base-ui/react/toolbar';
 import type { JSONContent } from '@tiptap/core';
 import { Placeholder } from '@tiptap/extensions';
 import type { Editor } from '@tiptap/react';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
-import type { ComponentType, ReactNode, SVGProps } from 'react';
-import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 import { css, cx } from 'styled-system/css';
 import BoldIcon from '~icons/keyline-icons/bold';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
@@ -30,76 +29,21 @@ import StrikethroughIcon from '~icons/keyline-icons/strikethrough';
 import TableIcon from '~icons/keyline-icons/table';
 import UndoIcon from '~icons/keyline-icons/undo';
 import { m } from '@/shared/i18n';
-import { Button } from '@/shared/ui/button';
 import { prose } from '@/shared/ui/markdown';
 import { Menu } from '@/shared/ui/menu';
-import { TextField } from '@/shared/ui/text-field';
+import { EditorContextMenu, SelectionBubble } from './editor-menus';
+import { AddressTool, hues, Tool, ToolMenu, toolStyles } from './editor-tools';
 import { editorExtensions, NoteTitles } from './node-views';
 
-type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-
 const styles = {
-  addressForm: css({ alignItems: 'center', display: 'flex', gap: 'xs' }),
-  addressPopup: css({
-    bg: 'bg.surface',
-    borderRadius: 'full',
-    boxShadow: 'popup',
-    cornerShape: 'round',
-    outline: 'none',
-    padding: 'xs',
-    width: 'picker',
-  }),
-  button: css({
-    _disabled: { cursor: 'not-allowed', opacity: 'disabled' },
-    '&[aria-pressed=true]': { bg: 'text.neutral.strong/9', color: 'text.neutral.strong' },
-    '& svg': { flex: 'none', height: 'icon', width: 'icon' },
-    alignItems: 'center',
-    borderRadius: 'full',
-    color: 'text.neutral',
-    cornerShape: 'round',
-    cursor: 'pointer',
-    display: 'inline-flex',
-    flex: 'none',
-    gap: 'xs',
-    height: 'control',
-    justifyContent: 'center',
-    minWidth: 'control',
-    paddingInline: 'xs',
-    stateLayer: 'base',
-    textStyle: 'control.tiny',
-  }),
-  separator: css({
-    alignSelf: 'center',
-    bg: 'border.neutral',
-    flex: 'none',
-    height: '[16px]',
-    marginInline: 'xs',
-    width: 'hairline',
-  }),
-  swatch: css({
-    bg: 'bg.scheme.solid',
-    borderRadius: 'full',
-    flex: 'none',
-    height: 'icon',
-    width: 'icon',
-  }),
   toolbar: css({
     '&::-webkit-scrollbar': { display: 'none' },
-    alignItems: 'center',
-    bg: 'bg.surface',
-    borderRadius: 'full',
-    boxShadow: 'popup',
-    cornerShape: 'round',
-    display: 'flex',
-    gap: 'segment.gap',
     insetBlockEnd: 'lg',
     marginInline: 'auto',
     maxWidth: 'full',
     overflowX: 'auto',
-    padding: 'xs',
     position: 'sticky',
     scrollbarWidth: 'none',
-    width: 'fit',
     zIndex: 'raised',
   }),
 };
@@ -120,6 +64,26 @@ const surface = css({
   '& [data-hue=red]': { color: 'text.red' },
   '& [data-hue=violet]': { color: 'text.violet' },
   '& [data-missing]': { textDecorationStyle: 'dashed' },
+  '& [data-resize-container]:hover [data-resize-handle], & .ProseMirror-selectednode [data-resize-handle], & [data-resize-state=true] [data-resize-handle]':
+    { visibility: 'visible' },
+  '& [data-resize-container].ProseMirror-selectednode img': { boxShadow: 'ring' },
+  '& [data-resize-handle]': {
+    alignItems: 'center',
+    cursor: 'ew-resize',
+    display: 'flex',
+    justifyContent: 'center',
+    visibility: 'hidden',
+    width: 'resize.handle',
+  },
+  '& [data-resize-handle]::after': {
+    bg: 'bg.surface',
+    borderRadius: 'full',
+    boxShadow: 'popup',
+    content: '""',
+    height: 'resize.gripLength',
+    width: 'resize.grip',
+  },
+  '& [data-resize-wrapper]': { maxWidth: 'full' },
   '& [data-stat] > b': { color: 'text.neutral.strong', textStyle: 'headline.h3' },
   '& [data-stat] > span': { color: 'text.neutral', textStyle: 'meta.c1' },
   '& [data-token=comment], & [data-token=punctuation]': { color: 'text.neutral' },
@@ -158,14 +122,6 @@ const surface = css({
   '& [data-type=details] > div': { flex: '1' },
   '& [data-type=detailsContent][hidden]': { display: 'none' },
   '& [data-type=detailsSummary]': { fontWeight: 'medium' },
-  '& [data-type=figure]::after': {
-    color: 'text.neutral',
-    content: 'attr(data-caption)',
-    display: 'block',
-    marginBlockStart: 'sm',
-    textAlign: 'center',
-    textStyle: 'meta.c1',
-  },
   '& [data-type=stats]': {
     display: 'grid',
     gap: 'md',
@@ -179,7 +135,7 @@ const surface = css({
     fontWeight: 'semibold',
   },
   '& [data-type=steps]': { display: 'flex', flexDirection: 'column', gap: 'md' },
-  '& img': { borderRadius: 'lg', maxWidth: 'full' },
+  '& img': { borderRadius: 'lg', display: 'block', maxWidth: 'full' },
   '& mark': { bg: 'bg.yellow.soft', borderRadius: 'xs', color: 'inherit' },
   '& pre': { color: 'text.neutral.strong', textStyle: 'block.code', whiteSpace: 'pre' },
   '& pre code': { bg: 'transparent', padding: 'none' },
@@ -187,117 +143,6 @@ const surface = css({
   outline: 'none',
   paddingBlockEnd: 'xl',
 });
-
-const hues = [
-  { hue: 'red', label: m.editor_color_red },
-  { hue: 'orange', label: m.editor_color_orange },
-  { hue: 'green', label: m.editor_color_green },
-  { hue: 'blue', label: m.editor_color_blue },
-  { hue: 'violet', label: m.editor_color_violet },
-] as const;
-
-function AddressTool({
-  active = false,
-  icon: Glyph,
-  label,
-  onActiveClick,
-  onSubmit,
-}: {
-  active?: boolean;
-  icon: Icon;
-  label: string;
-  onActiveClick?: () => void;
-  onSubmit: (address: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [address, setAddress] = useState('');
-  const submit = () => {
-    if (address.trim()) {
-      onSubmit(address.trim());
-    }
-    setAddress('');
-    setOpen(false);
-  };
-  if (active && onActiveClick) {
-    return <Tool active icon={Glyph} label={label} onClick={onActiveClick} />;
-  }
-  return (
-    <Popover.Root onOpenChange={setOpen} open={open}>
-      <Toolbar.Button
-        aria-label={label}
-        className={styles.button}
-        render={<Popover.Trigger />}
-        title={label}
-      >
-        <Glyph aria-hidden />
-      </Toolbar.Button>
-      <Popover.Portal>
-        <Popover.Positioner className={css({ zIndex: 'popup' })} side="top" sideOffset={8}>
-          <Popover.Popup className={styles.addressPopup}>
-            <form
-              className={styles.addressForm}
-              onSubmit={(event) => {
-                event.preventDefault();
-                submit();
-              }}
-            >
-              <TextField
-                aria-label={label}
-                autoComplete="off"
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder="https://"
-                spellCheck={false}
-                type="url"
-                value={address}
-              />
-              <Button size="tiny" type="submit" variant="solid">
-                {m.editor_apply()}
-              </Button>
-            </form>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
-  );
-}
-
-function Tool({
-  active = false,
-  disabled = false,
-  icon: Glyph,
-  label,
-  onClick,
-}: {
-  active?: boolean;
-  disabled?: boolean;
-  icon: Icon;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <Toolbar.Button
-      aria-label={label}
-      aria-pressed={active}
-      className={styles.button}
-      disabled={disabled}
-      onClick={onClick}
-      title={label}
-    >
-      <Glyph aria-hidden />
-    </Toolbar.Button>
-  );
-}
-
-function ToolMenu({ children, trigger }: { children: ReactNode; trigger: ReactNode }) {
-  return (
-    <Menu.Root>
-      <Toolbar.Button className={styles.button} render={<Menu.Trigger />}>
-        {trigger}
-      </Toolbar.Button>
-      <Menu.Popup>{children}</Menu.Popup>
-    </Menu.Root>
-  );
-}
 
 function blockLabel(editor: Editor) {
   for (const level of [2, 3, 4] as const) {
@@ -319,6 +164,7 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
       canUndo: current.can().undo(),
       code: current.isActive('code'),
       highlight: current.isActive('highlight'),
+      href: String(current.getAttributes('link')['href'] ?? ''),
       italic: current.isActive('italic'),
       link: current.isActive('link'),
       ordered: current.isActive('orderedList'),
@@ -329,9 +175,9 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
   const chain = () => editor.chain().focus();
   const insert = (content: JSONContent) => chain().insertContent(content).run();
   return (
-    <Toolbar.Root aria-label={m.editor_format()} className={styles.toolbar}>
+    <Toolbar.Root aria-label={m.editor_format()} className={cx(toolStyles.bar, styles.toolbar)}>
       {status}
-      <Toolbar.Separator className={styles.separator} />
+      <Toolbar.Separator className={toolStyles.separator} />
       <Tool
         disabled={!state.canUndo}
         icon={UndoIcon}
@@ -344,7 +190,7 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
         label={m.editor_redo()}
         onClick={() => chain().redo().run()}
       />
-      <Toolbar.Separator className={styles.separator} />
+      <Toolbar.Separator className={toolStyles.separator} />
       <ToolMenu
         trigger={
           <>
@@ -360,7 +206,7 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
           </Menu.Item>
         ))}
       </ToolMenu>
-      <Toolbar.Separator className={styles.separator} />
+      <Toolbar.Separator className={toolStyles.separator} />
       <Tool
         active={state.bold}
         icon={BoldIcon}
@@ -394,7 +240,7 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
       <ToolMenu trigger={<PaletteIcon aria-label={m.editor_color()} />}>
         {hues.map(({ hue, label }) => (
           <Menu.Item key={hue} onClick={() => chain().setMark('color', { hue }).run()}>
-            <span aria-hidden className={styles.swatch} data-scheme={hue} />
+            <span aria-hidden className={toolStyles.swatch} data-scheme={hue} />
             {label()}
           </Menu.Item>
         ))}
@@ -404,11 +250,11 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
         </Menu.Item>
       </ToolMenu>
       <AddressTool
-        active={state.link}
+        {...(state.link ? { current: state.href } : null)}
         icon={LinkIcon}
         label={m.editor_link_url()}
-        onActiveClick={() => chain().unsetLink().run()}
-        onSubmit={(href) => chain().setLink({ href }).run()}
+        onRemove={() => chain().extendMarkRange('link').unsetLink().run()}
+        onSubmit={(href) => chain().extendMarkRange('link').setLink({ href }).run()}
       />
       <AddressTool
         icon={ImageIcon}
@@ -421,7 +267,7 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
           })
         }
       />
-      <Toolbar.Separator className={styles.separator} />
+      <Toolbar.Separator className={toolStyles.separator} />
       <Tool
         active={state.bullet}
         icon={ListIcon}
@@ -440,7 +286,7 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
         label={m.editor_task_list()}
         onClick={() => chain().toggleTaskList().run()}
       />
-      <Toolbar.Separator className={styles.separator} />
+      <Toolbar.Separator className={toolStyles.separator} />
       <ToolMenu
         trigger={
           <>
@@ -543,8 +389,24 @@ function useHistoryShortcuts(editor: Editor | null) {
         editor.commands.undo();
       }
     };
+    const onInput = (event: InputEvent) => {
+      if (focusEditsText()) {
+        return;
+      }
+      if (event.inputType === 'historyUndo') {
+        event.preventDefault();
+        editor.commands.undo();
+      } else if (event.inputType === 'historyRedo') {
+        event.preventDefault();
+        editor.commands.redo();
+      }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('beforeinput', onInput);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('beforeinput', onInput);
+    };
   }, [editor]);
 }
 
@@ -588,7 +450,10 @@ export function DocumentEditor({
   }
   return (
     <NoteTitles.Provider value={notes}>
-      <EditorContent editor={editor} />
+      <EditorContextMenu editor={editor}>
+        <EditorContent editor={editor} />
+      </EditorContextMenu>
+      <SelectionBubble editor={editor} />
       <EditorToolbar editor={editor} status={status} />
     </NoteTitles.Provider>
   );

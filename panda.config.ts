@@ -907,6 +907,11 @@ export default defineConfig({
         picker: { cell: { value: '40px' }, DEFAULT: { value: '260px' }, list: { value: '280px' } },
         post: { date: { value: '110px' } },
         rail: { value: '120px' },
+        resize: {
+          grip: { value: '4px' },
+          gripLength: { value: '40px' },
+          handle: { value: '16px' },
+        },
         screen: { value: '100dvh' },
         scroll: { bar: { value: '6px' } },
         search: {
