@@ -48,12 +48,13 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. 재작�
 | [0027](0027-paper-mono-and-blocking-fonts.md) | 고정폭은 Paper Mono, 글꼴은 block     | 확정                    |
 | [0028](0028-section-scheme.md)                | 영역 색은 data-scheme, 기본은 무채색  | 확정                    |
 | [0029](0029-folder-registries.md)             | 레지스트리는 폴더로, 타입은 생성      | 확정                    |
-| [0030](0030-paraglide-3-locale-urls.md)       | Paraglide 3, 두 언어 모두 접두사      | 확정                    |
+| [0030](0030-paraglide-3-locale-urls.md)       | Paraglide 3, 두 언어 모두 접두사      | 0036 이 대체            |
 | [0031](0031-global-styles-and-state-layer.md) | 전역 스타일과 상태 막                 | 확정                    |
 | [0032](0032-site-shell.md)                    | 사이트 껍데기: 메뉴, 테마, 전환, 검색 | 확정                    |
 | [0033](0033-data-layer.md)                    | 데이터: Drizzle RC, D1, SQLite 스냅샷 | 확정                    |
 | [0034](0034-project-data-model.md)            | 프로젝트 데이터 모델                  | 확정                    |
 | [0035](0035-screens.md)                       | 화면: 본문, 상세 머리, 목록 상태      | 확정                    |
+| [0036](0036-locale-without-url.md)            | 언어는 주소가 아니라 저장된 값으로    | 확정                    |
 
 ## 형식
 
