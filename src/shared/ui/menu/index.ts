@@ -1,1 +1,1 @@
-export { Menu } from './menu';
+export { ContextMenu, Menu } from './menu';
