@@ -9,10 +9,15 @@ import {
   projectCategories,
   projects,
   relations,
+  research,
 } from './schema';
 
 export function listLinkKinds(db: Database) {
   return db.select().from(linkKinds);
+}
+
+export function listResearch(db: Database) {
+  return db.select().from(research).where(eq(research.wip, false)).orderBy(desc(research.start));
 }
 
 export function listRelations(db: Database) {

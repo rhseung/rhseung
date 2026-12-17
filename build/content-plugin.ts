@@ -21,6 +21,7 @@ import {
   listProjectCategories,
   listProjects,
   listRelations,
+  listResearch,
 } from '../src/shared/db/queries';
 import type { Mention } from '../src/shared/lib/markdown';
 import {
@@ -122,6 +123,7 @@ export function content(): Plugin {
           projectCategories: await listProjectCategories(db),
           projects,
           relations: await listRelations(db),
+          research: await listResearch(db),
         },
         resolve(root, 'src/shared/lib/temporal/index.ts'),
       );

@@ -13,6 +13,7 @@ export {
   listProjectCategories,
   listProjects,
   listRelations,
+  listResearch,
 } from './queries';
 
 export function openD1(binding: D1Database): Database {

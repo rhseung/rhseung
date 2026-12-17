@@ -90,5 +90,7 @@
   "resume_present": "Present",
   "project_none": "No projects yet",
   "project_clear": "Clear filters",
-  "career_empty": "Nothing here yet"
+  "career_empty": "Nothing here yet",
+  "section_research": "Research",
+  "research_empty": "No papers yet"
 }

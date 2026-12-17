@@ -90,5 +90,7 @@
   "resume_present": "현재",
   "project_none": "아직 프로젝트가 없어요",
   "project_clear": "필터 지우기",
-  "career_empty": "아직 이력이 없어요"
+  "career_empty": "아직 이력이 없어요",
+  "section_research": "연구",
+  "research_empty": "아직 공개한 논문이 없어요"
 }

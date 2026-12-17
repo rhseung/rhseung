@@ -13,6 +13,7 @@ export type {
   ProjectCategory,
   Relation,
   RenderedBody,
+  Research,
   SvgIcon,
 } from './content-types';
 export type { ContentLink } from './schema';
@@ -29,5 +30,6 @@ export {
   projectCategories,
   projects,
   relations,
+  research,
 } from 'virtual:content';
 export { relatedSlugs } from './relations';
