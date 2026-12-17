@@ -926,6 +926,7 @@ export default defineConfig({
           wide: { value: 'calc({sizes.page} + {spacing.toc.gap} + {sizes.toc})' },
         },
         picker: {
+          address: { value: '440px' },
           cell: { value: '40px' },
           DEFAULT: { value: '260px' },
           list: { value: '280px' },
@@ -933,11 +934,7 @@ export default defineConfig({
         },
         post: { date: { value: '110px' } },
         rail: { value: '120px' },
-        resize: {
-          grip: { value: '4px' },
-          gripLength: { value: '40px' },
-          handle: { value: '16px' },
-        },
+        resize: { handle: { value: '12px' } },
         screen: { value: '100dvh' },
         scroll: { bar: { value: '6px' } },
         search: {

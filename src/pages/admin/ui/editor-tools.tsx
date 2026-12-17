@@ -28,7 +28,7 @@ const styles = {
     cornerShape: 'round',
     outline: 'none',
     padding: 'xs',
-    width: 'picker',
+    width: 'picker.address',
   }),
   bar: css({
     alignItems: 'center',

@@ -95,7 +95,7 @@ function editable(extension: AnyExtension): AnyExtension {
       inline: true,
       resize: {
         alwaysPreserveAspectRatio: true,
-        directions: ['left', 'right'],
+        directions: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
         enabled: true,
         minWidth: 120,
       },
