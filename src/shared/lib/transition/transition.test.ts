@@ -21,3 +21,12 @@ test('a new entry or a forward step goes ahead', () => {
     'ahead',
   ]);
 });
+
+test('jumping to a heading on the same page skips the page transition', () => {
+  expect(
+    transitionTypes({
+      fromLocation: at('/ko/posts/a', 3),
+      toLocation: at('/ko/posts/a#claude', 4),
+    }),
+  ).toBe(false);
+});
