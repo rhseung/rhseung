@@ -1,6 +1,7 @@
 import { Toolbar } from '@base-ui/react/toolbar';
 import type { JSONContent } from '@tiptap/core';
 import { Placeholder } from '@tiptap/extensions';
+import type { Node as ProseNode } from '@tiptap/pm/model';
 import type { Editor } from '@tiptap/react';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import type { ReactNode } from 'react';
@@ -523,6 +524,7 @@ export function DocumentEditor({
   status: ReactNode;
 }) {
   const [uploads, setUploads] = useState(0);
+  const emitted = useRef<ProseNode>(undefined);
   const upload = async (target: Editor, files: File[], at?: number) => {
     setUploads((count) => count + files.length);
     let position = at;
@@ -572,8 +574,15 @@ export function DocumentEditor({
     ],
     immediatelyRender: false,
     injectCSS: false,
-    onCreate: ({ editor: created }) => onHeadings?.(headingsOf(created), navOf(created)),
+    onCreate: ({ editor: created }) => {
+      emitted.current = created.state.doc;
+      onHeadings?.(headingsOf(created), navOf(created));
+    },
     onUpdate: ({ editor: updated }) => {
+      if (emitted.current?.eq(updated.state.doc)) {
+        return;
+      }
+      emitted.current = updated.state.doc;
       onChange(updated.getJSON());
       onHeadings?.(headingsOf(updated), navOf(updated));
     },
