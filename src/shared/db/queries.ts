@@ -95,3 +95,14 @@ export async function listAdminContent(db: Database) {
     research: allResearch,
   };
 }
+
+export async function getDocumentEntry(db: Database, table: 'notes' | 'posts', slug: string) {
+  const target = table === 'posts' ? posts : notes;
+  const [row] = await db.select().from(target).where(eq(target.slug, slug));
+  return row;
+}
+
+export async function getProjectEntry(db: Database, slug: string) {
+  const [row] = await db.select().from(projects).where(eq(projects.slug, slug));
+  return row;
+}
