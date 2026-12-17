@@ -931,8 +931,9 @@ export default defineConfig({
         list: { value: '18px' },
         md: { value: '16px' },
         mosaic: {
-          iconTop: { value: 'calc({spacing.stack} - 2px)' },
+          iconTop: { value: 'calc({spacing.mosaic.pad} - 2px)' },
           markInset: { value: '14px' },
+          pad: { value: '10px' },
         },
         none: { value: '0' },
         option: { gap: { value: '10px' } },
