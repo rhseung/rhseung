@@ -6,6 +6,7 @@ import { createContext, useContext } from 'react';
 import { css } from 'styled-system/css';
 import { documentExtensions } from '@/shared/lib/document/schema';
 import { Keys } from '@/shared/ui/markdown';
+import { CalloutView } from './callout-view';
 import { CodeBlockView } from './code-block-view';
 import { CodeHighlight } from './code-highlight';
 import { FigureView } from './figure-view';
@@ -79,6 +80,7 @@ function StatView(props: ReactNodeViewProps) {
 }
 
 const views: Partial<Record<string, ComponentType<ReactNodeViewProps>>> = {
+  callout: CalloutView,
   codeBlock: CodeBlockView,
   figure: FigureView,
   footnoteReference: FootnoteView,

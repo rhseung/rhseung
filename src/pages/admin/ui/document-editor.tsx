@@ -90,23 +90,6 @@ const surface = css({
   '& [data-token=number]': { color: 'text.code.number' },
   '& [data-token=string]': { color: 'text.code.string' },
   '& [data-token=type]': { color: 'text.code.type' },
-  '& [data-type=callout]': {
-    bg: 'bg.blue.soft',
-    borderRadius: 'lg',
-    color: 'text.on.blue.soft',
-    paddingBlock: 'stack',
-    paddingInline: 'md',
-  },
-  '& [data-type=callout][data-tone=caution]': { bg: 'bg.red.soft', color: 'text.on.red.soft' },
-  '& [data-type=callout][data-tone=important]': {
-    bg: 'bg.violet.soft',
-    color: 'text.on.violet.soft',
-  },
-  '& [data-type=callout][data-tone=tip]': { bg: 'bg.green.soft', color: 'text.on.green.soft' },
-  '& [data-type=callout][data-tone=warning]': {
-    bg: 'bg.orange.soft',
-    color: 'text.on.orange.soft',
-  },
   '& [data-type=details]': {
     borderBlockColor: 'border.neutral',
     borderBlockWidth: 'hairline',

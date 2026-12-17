@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { css, cva } from 'styled-system/css';
 import InfoIcon from '~icons/keyline-icons/info';
 import LightbulbIcon from '~icons/keyline-icons/lightbulb';
@@ -7,7 +8,7 @@ import TriangleAlertIcon from '~icons/keyline-icons/triangle-alert';
 import { m } from '@/shared/i18n';
 import type { CalloutProps } from './elements';
 
-const tones = {
+export const calloutLooks = {
   caution: { icon: OctagonAlertIcon, title: m.md_callout_caution },
   important: { icon: MegaphoneIcon, title: m.md_callout_important },
   note: { icon: InfoIcon, title: m.md_callout_note },
@@ -38,17 +39,26 @@ const callout = cva({
   },
 });
 
-const icon = css({ height: 'callout.icon', strokeWidth: 'stroke', width: 'icon' });
+export const calloutIcon = css({ height: 'callout.icon', strokeWidth: 'stroke', width: 'icon' });
 const body = css({ display: 'flex', flexDirection: 'column', minWidth: 'zero' });
-const heading = css({ '& + *': { marginBlockStart: 'segment.gap' }, fontWeight: 'semibold' });
+export const calloutHeading = css({
+  '& + *': { marginBlockStart: 'segment.gap' },
+  fontWeight: 'semibold',
+});
 
-export function Callout({ children, title, tone }: CalloutProps) {
-  const { icon: Icon, title: fallback } = tones[tone];
+export function Callout({
+  children,
+  heading: customHeading,
+  marker,
+  title,
+  tone,
+}: CalloutProps & { heading?: ReactNode; marker?: ReactNode }) {
+  const { icon: Icon, title: fallback } = calloutLooks[tone];
   return (
     <aside className={callout({ tone })} role={tone === 'caution' ? 'alert' : 'note'}>
-      <Icon aria-hidden className={icon} />
+      {marker ?? <Icon aria-hidden className={calloutIcon} />}
       <div className={body}>
-        <b className={heading}>{title ?? fallback()}</b>
+        {customHeading ?? <b className={calloutHeading}>{title ?? fallback()}</b>}
         {children}
       </div>
     </aside>
