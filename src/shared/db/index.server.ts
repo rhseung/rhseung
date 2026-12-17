@@ -25,6 +25,7 @@ export {
   documentWrites,
   freeSlug,
   projectWrites,
+  removeWrites,
 } from './mutations';
 
 export function openD1(binding: D1Database) {

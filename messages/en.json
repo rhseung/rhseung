@@ -206,5 +206,9 @@
   "editor_math_hint_block": "⌘ Enter or Esc to finish",
   "editor_math_hint_inline": "Enter or Esc to finish",
   "editor_callout_tone": "Callout type",
-  "editor_callout_title": "Callout title"
+  "editor_callout_title": "Callout title",
+  "editor_remove": "Delete",
+  "editor_remove_title": "Delete '{title}'",
+  "editor_remove_body": "This can't be undone. Its saved history goes with it.",
+  "editor_cancel": "Cancel"
 }

@@ -3,9 +3,9 @@ import { Temporal } from '../lib/temporal';
 import type { Database } from './database';
 import { openMemory } from './local.server';
 import type { DocumentInput } from './mutations';
-import { documentWrites, freeSlug } from './mutations';
+import { documentWrites, freeSlug, removeWrites } from './mutations';
 import { getDocumentEntry, getLatestRevision } from './queries';
-import { posts, revisions } from './schema';
+import { posts, relations, revisions } from './schema';
 
 let db: Database;
 
@@ -78,4 +78,19 @@ test('renaming moves the revisions to the new slug', async () => {
 test('new entries take the first free untitled slug', () => {
   expect(freeSlug([])).toBe('untitled');
   expect(freeSlug(['untitled', 'untitled-2'])).toBe('untitled-3');
+});
+
+test('removing an entry also drops its revisions and links', async () => {
+  await save(input({ body: bodyWith('kept') }));
+  await db.insert(relations).values([
+    { fromSlug: 'hello', fromTable: 'posts', toSlug: 'graph', toTable: 'notes' },
+    { fromSlug: 'graph', fromTable: 'notes', toSlug: 'hello', toTable: 'posts' },
+    { fromSlug: 'graph', fromTable: 'notes', toSlug: 'other', toTable: 'notes' },
+  ]);
+  for (const write of removeWrites(db, 'posts', 'hello')) {
+    await write;
+  }
+  expect(await db.select().from(posts)).toEqual([]);
+  expect(await revisionBodies()).toEqual([]);
+  expect((await db.select().from(relations)).map((row) => row.toSlug)).toEqual(['other']);
 });

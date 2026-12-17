@@ -1,5 +1,7 @@
 import type { ComponentType, SVGProps } from 'react';
-import { css, cva } from 'styled-system/css';
+import { useState } from 'react';
+import { css, cva, cx } from 'styled-system/css';
+import BinIcon from '~icons/keyline-icons/bin';
 import CalendarIcon from '~icons/keyline-icons/calendar';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
 import EyeIcon from '~icons/keyline-icons/eye';
@@ -12,6 +14,8 @@ import type { YearMonth } from '@/shared/db';
 import { m } from '@/shared/i18n';
 import { Temporal } from '@/shared/lib/temporal';
 import type { Hue } from '@/shared/styles/palette';
+import { Button } from '@/shared/ui/button';
+import { Dialog } from '@/shared/ui/dialog';
 import { Menu } from '@/shared/ui/menu';
 import { Tooltip } from '@/shared/ui/tooltip';
 import type {
@@ -54,6 +58,7 @@ const styles = {
   }),
   muted: css({ color: 'text.neutral.subtle' }),
   prefix: css({ color: 'text.neutral.subtle', userSelect: 'none' }),
+  remove: css({ _hover: { color: 'text.danger' }, marginInlineStart: 'auto' }),
   row: css({
     color: 'text.neutral',
     columnGap: 'detail.card',
@@ -95,6 +100,39 @@ const item = cva({
     tight: { false: {}, true: { paddingInlineStart: 'none' } },
   },
 });
+
+function Remove({ onRemove, title }: { onRemove: () => Promise<void>; title: string }) {
+  const [pending, setPending] = useState(false);
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger className={cx(item({ as: 'control', edge: true }), styles.remove)}>
+        <BinIcon aria-hidden />
+        {m.editor_remove()}
+      </Dialog.Trigger>
+      <Dialog.Popup>
+        <Dialog.Title>
+          {m.editor_remove_title({ title: title || m.editor_title_empty() })}
+        </Dialog.Title>
+        <Dialog.Description>{m.editor_remove_body()}</Dialog.Description>
+        <Dialog.Actions>
+          <Dialog.Close render={<Button size="tiny" />}>{m.editor_cancel()}</Dialog.Close>
+          <Button
+            onClick={() => {
+              setPending(true);
+              void onRemove().finally(() => setPending(false));
+            }}
+            pending={pending}
+            size="tiny"
+            tone="danger"
+            variant="solid"
+          >
+            {m.editor_remove()}
+          </Button>
+        </Dialog.Actions>
+      </Dialog.Popup>
+    </Dialog.Root>
+  );
+}
 
 function Toggle({
   icon,
@@ -317,14 +355,18 @@ export function MetaFields({
   context,
   entry,
   onChange,
+  onRemove,
   original,
   slugProblem,
+  title,
 }: {
   context: EditorContext;
   entry: AdminEntry;
   onChange: (patch: Partial<DocumentEntry> | Partial<ProjectEntry>) => void;
+  onRemove: () => Promise<void>;
   original: string;
   slugProblem: SlugProblem;
+  title: string;
 }) {
   const { hue } = adminKinds[entry.kind];
   const publishedAt =
@@ -384,6 +426,7 @@ export function MetaFields({
         problem={slugProblem}
         value={entry.slug}
       />
+      <Remove onRemove={onRemove} title={title} />
     </div>
   );
 }

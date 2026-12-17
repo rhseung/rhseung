@@ -14,7 +14,7 @@ import { Segmented } from '@/shared/ui/segmented';
 import type { TocPick } from '@/shared/ui/toc';
 import { SideToc, TocSheet, useActiveHeading } from '@/shared/ui/toc';
 import type { AdminEntry, DocumentEntry, EditorContext, ProjectEntry } from '../model/entry';
-import { saveAdminEntry } from '../server/functions';
+import { deleteAdminEntry, saveAdminEntry } from '../server/functions';
 import type { EditorHeading, EditorNav } from './document-editor';
 import { DocumentEditor } from './document-editor';
 import type { SlugProblem } from './meta-fields';
@@ -375,8 +375,14 @@ export function AdminEditorPage({
             context={context}
             entry={entry}
             onChange={(patch) => change(merge(entry, patch))}
+            onRemove={async () => {
+              clearTimeout(timer.current);
+              await deleteAdminEntry({ data: { kind: entry.kind, slug: saved.current } });
+              await navigate({ params: { kind: entry.kind }, to: '/admin/$kind' });
+            }}
             original={original}
             slugProblem={slugProblem}
+            title={title}
           />
         </header>
       }

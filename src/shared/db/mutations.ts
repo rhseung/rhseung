@@ -1,10 +1,10 @@
 import type { JSONContent } from '@tiptap/core';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import { Temporal } from '../lib/temporal';
 import type { Localized, YearMonth } from './columns';
 import type { Database } from './database';
 import type { ContentLink, projectProgress } from './schema';
-import { notes, posts, projects, revisions } from './schema';
+import { notes, posts, projects, relations, revisions } from './schema';
 
 export type DocumentTable = 'notes' | 'posts';
 
@@ -137,4 +137,22 @@ export function createProject(db: Database, slug: string, category: string, star
     title: { en: '', ko: '' },
     wip: true,
   });
+}
+
+const entryTables = { notes, posts, projects };
+
+export function removeWrites(db: Database, table: 'notes' | 'posts' | 'projects', slug: string) {
+  const target = entryTables[table];
+  return [
+    db.delete(target).where(eq(target.slug, slug)),
+    db.delete(revisions).where(and(eq(revisions.table, table), eq(revisions.slug, slug))),
+    db
+      .delete(relations)
+      .where(
+        or(
+          and(eq(relations.fromTable, table), eq(relations.fromSlug, slug)),
+          and(eq(relations.toTable, table), eq(relations.toSlug, slug)),
+        ),
+      ),
+  ] as const;
 }

@@ -14,6 +14,7 @@ import {
   listAdminContent,
   openD1,
   projectWrites,
+  removeWrites,
 } from '@/shared/db/index.server';
 import { documentExtensions } from '@/shared/lib/document/schema';
 import { notFoundError } from '@/shared/lib/route';
@@ -154,4 +155,13 @@ export const createAdminEntry = createServerFn({ method: 'POST' })
       await createDocument(db, data.kind, slug);
     }
     return { kind: data.kind, slug };
+  });
+
+export const deleteAdminEntry = createServerFn({ method: 'POST' })
+  .middleware([adminOnly])
+  .validator(z.object({ kind: z.enum(editableKinds), slug: z.string() }))
+  .handler(async ({ data }) => {
+    const db = openD1(env.DB);
+    await db.batch(removeWrites(db, data.kind, data.slug));
+    return { kind: data.kind };
   });
