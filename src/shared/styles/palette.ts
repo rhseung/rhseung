@@ -53,7 +53,7 @@ export const palette: Record<Hue, HueValues> = {
   red: {
     angle: 25,
     dark: { chroma: 0.165, lightness: 0.76 },
-    light: { chroma: 0.258, lightness: 0.594 },
+    light: { chroma: 0.19, lightness: 0.56 },
     onSolid: 'white',
     solid: { chroma: 0.266, lightness: 0.601 },
   },
