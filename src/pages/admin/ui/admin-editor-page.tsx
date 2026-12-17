@@ -221,13 +221,16 @@ function Status({ status }: { status: SaveStatus }) {
   return (
     <span className={styles.status} data-tone={danger ? 'danger' : undefined} role="status">
       {status === 'saving' ? <Spinner /> : <Icon aria-hidden />}
-      <span className={styles.statusLabels}>
-        {Object.entries(statusLabels).map(([key, label]) => (
-          <span data-shown={key === status ? '' : undefined} key={key}>
-            {key === 'saving' ? <PendingText>{label()}</PendingText> : label()}
+      {danger ? (
+        statusLabels[status]()
+      ) : (
+        <span className={styles.statusLabels}>
+          <span data-shown={status === 'saved' ? '' : undefined}>{statusLabels.saved()}</span>
+          <span data-shown={status === 'saving' ? '' : undefined}>
+            <PendingText>{statusLabels.saving()}</PendingText>
           </span>
-        ))}
-      </span>
+        </span>
+      )}
     </span>
   );
 }
