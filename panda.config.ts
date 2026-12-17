@@ -897,7 +897,12 @@ export default defineConfig({
         kbd: { compact: { value: '18px' }, DEFAULT: { value: '20px' } },
         max: { value: 'max-content' },
         menu: { value: '148px' },
-        mosaic: { cell: { value: '84px' }, mark: { value: '44px' }, markFirst: { value: '72px' } },
+        mosaic: {
+          cell: { value: '84px' },
+          mark: { value: '44px' },
+          markFirst: { value: '72px' },
+          tile: { value: '100px' },
+        },
         option: { value: '34px' },
         page: {
           DEFAULT: { value: `${String(pageWidth)}px` },

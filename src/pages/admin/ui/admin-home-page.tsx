@@ -16,7 +16,7 @@ const styles = {
     color: 'text.on.scheme.deep',
     display: 'flex',
     flexDirection: 'column',
-    height: 'mosaic.cell',
+    height: 'mosaic.tile',
     justifyContent: 'space-between',
     overflow: 'hidden',
     padding: 'mosaic.pad',
