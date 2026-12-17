@@ -25,6 +25,7 @@ const styles = {
     paddingBlockStart: 'sm',
     paddingInline: 'md',
   }),
+    userSelect: 'none',
   blockLabel: css({ color: 'text.neutral', textStyle: 'block.caption' }),
   empty: css({ color: 'text.neutral.subtle', fontStyle: 'italic' }),
   field: css({ minHeight: 'control', paddingBlock: 'sm', paddingInline: 'control.inline.tiny' }),
@@ -35,7 +36,6 @@ const styles = {
     overflowY: 'auto',
     scrollbarWidth: 'none',
   }),
-  hint: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
   node: css({
     '&.ProseMirror-selectednode': {
       outline: '2px solid {colors.bg.scheme.solid}',
@@ -58,7 +58,6 @@ const styles = {
     transitionTimingFunction: 'out',
     width: 'picker.wide',
   }),
-  popupHint: css({ paddingBlockStart: 'xs', paddingInline: 'control.inline.tiny' }),
 };
 
 function texOf(props: ReactNodeViewProps) {
@@ -154,7 +153,6 @@ function BlockMath(props: ReactNodeViewProps) {
         <div contentEditable={false}>
           <div className={styles.blockHead}>
             <span className={styles.blockLabel}>TeX</span>
-            <span className={styles.hint}>{m.editor_math_hint_block()}</span>
           </div>
           <CodeField {...fieldProps} className={styles.blockField} language="latex" />
         </div>
@@ -199,7 +197,6 @@ function InlineMath(props: ReactNodeViewProps) {
             <div className={styles.fieldBox}>
               <CodeField {...fieldProps} className={styles.field} language="latex" />
             </div>
-            <p className={cx(styles.hint, styles.popupHint)}>{m.editor_math_hint_inline()}</p>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

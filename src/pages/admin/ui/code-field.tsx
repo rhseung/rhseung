@@ -21,10 +21,12 @@ const styles = {
     '& [data-token=type]': { color: 'text.code.type' },
     color: 'text.neutral.strong',
     pointerEvents: 'none',
+    userSelect: 'none',
   }),
   root: css({ display: 'grid' }),
   text: css({
-    _placeholder: { WebkitTextFillColor: 'text.neutral.subtle' },
+    _placeholder: { WebkitTextFillColor: 'text.placeholder' },
+    _selection: { color: 'transparent', WebkitTextFillColor: 'transparent' },
     bg: 'transparent',
     caretColor: 'text.neutral.strong',
     display: 'block',

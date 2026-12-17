@@ -203,8 +203,6 @@
   "editor_math_empty": "Equation",
   "editor_math_source": "TeX source",
   "editor_math_inline": "Inline equation",
-  "editor_math_hint_block": "⌘ Enter or Esc to finish",
-  "editor_math_hint_inline": "Enter or Esc to finish",
   "editor_callout_tone": "Callout type",
   "editor_callout_title": "Callout title",
   "editor_remove": "Delete",

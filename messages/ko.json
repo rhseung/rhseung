@@ -203,8 +203,6 @@
   "editor_math_empty": "수식",
   "editor_math_source": "TeX 원문",
   "editor_math_inline": "문장 안 수식",
-  "editor_math_hint_block": "⌘ Enter나 Esc로 마치기",
-  "editor_math_hint_inline": "Enter나 Esc로 마치기",
   "editor_callout_tone": "콜아웃 종류",
   "editor_callout_title": "콜아웃 제목",
   "editor_remove": "지우기",
