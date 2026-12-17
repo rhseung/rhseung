@@ -32,7 +32,7 @@ const styles = {
     smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
   }),
   cardTitle: css({ color: 'text.neutral.strong', fontWeight: 'semibold', textStyle: 'body.b2' }),
-  count: css({ color: 'text.neutral', marginInlineStart: 'control.gap', textStyle: 'meta.c1' }),
+  count: css({ color: 'text.neutral.subtle', marginInlineStart: 'control.gap' }),
   header: css({
     display: 'flex',
     flexDirection: 'column',

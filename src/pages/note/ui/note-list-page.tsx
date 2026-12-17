@@ -11,7 +11,7 @@ import { section } from '../section';
 const all = '';
 
 const styles = {
-  count: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
+  count: css({ color: 'text.neutral.subtle' }),
   date: css({ color: 'text.neutral', textAlign: 'end', textStyle: 'meta.c1' }),
   excerpt: css({
     lineHeight: 'loose',

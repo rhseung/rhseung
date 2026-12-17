@@ -18,7 +18,7 @@ import { section } from '../section';
 const all = 'all';
 
 const styles = {
-  count: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
+  count: css({ color: 'text.neutral.subtle' }),
   cover: css({
     aspectRatio: '4 / 3',
     bg: 'bg.neutral.soft',
@@ -76,7 +76,7 @@ const styles = {
     smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
   }),
   search: css({ smDown: { width: 'full' }, width: 'input' }),
-  segmentCount: css({ color: 'text.neutral', fontSize: 'c2' }),
+  segmentCount: css({ color: 'text.neutral.subtle' }),
   summary: css({ lineHeight: 'comfortable', textStyle: 'body.b2' }),
   title: css({ color: 'text.neutral.strong', textStyle: 'list.title' }),
   tools: css({

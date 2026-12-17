@@ -9,7 +9,7 @@ import { section } from '../section';
 
 const styles = {
   body: css({ display: 'flex', flexDirection: 'column', gap: 'sm', minWidth: 'zero' }),
-  count: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
+  count: css({ color: 'text.neutral.subtle' }),
   date: css({
     color: 'text.neutral',
     paddingBlockStart: 'xs',

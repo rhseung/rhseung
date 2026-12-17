@@ -10,7 +10,7 @@ import { SectionHeading } from '@/shared/ui/section-heading';
 import { section } from '../section';
 
 const styles = {
-  count: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
+  count: css({ color: 'text.neutral.subtle' }),
   head: css({ alignItems: 'baseline', display: 'flex', gap: 'heading' }),
   item: css({
     _last: { boxShadow: 'none' },
