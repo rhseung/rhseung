@@ -26,6 +26,7 @@ import {
 import { documentToTree } from '../src/shared/lib/document';
 import type { Mention } from '../src/shared/lib/markdown';
 import { collectBacklinks, noteMentions, outline } from '../src/shared/lib/markdown';
+import { snapshot } from './content-db';
 import { fetchContributions } from './contributions';
 import { resolveIcon } from './icons';
 import { moduleSource } from './module-source';
@@ -83,8 +84,18 @@ const resolvedId = `\0${moduleId}`;
 
 export function content(): Plugin {
   let root = process.cwd();
+  let mode = 'production';
+  let exported = false;
   return {
+    buildStart() {
+      if (process.env['WORKERS_CI'] === '1' && !exported) {
+        exported = true;
+        const counts = snapshot(mode === 'staging' ? 'staging' : 'production');
+        this.info(`exported ${mode} D1: ${JSON.stringify(counts)}`);
+      }
+    },
     configResolved(config) {
+      mode = config.mode;
       root = config.root;
     },
     async load(id) {
