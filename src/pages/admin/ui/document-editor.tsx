@@ -132,7 +132,7 @@ const surface = css({
     fontWeight: 'semibold',
   },
   '& [data-type=steps]': { display: 'flex', flexDirection: 'column', gap: 'md' },
-  '& img': { borderRadius: 'lg', display: 'block', maxWidth: 'full' },
+  '& img:not(.ProseMirror-separator)': { borderRadius: 'lg', display: 'block', maxWidth: 'full' },
   '& mark': { bg: 'bg.yellow.soft', borderRadius: 'xs', color: 'inherit' },
   '& pre': { color: 'text.neutral.strong', textStyle: 'block.code', whiteSpace: 'pre' },
   '& pre code': { bg: 'transparent', padding: 'none' },

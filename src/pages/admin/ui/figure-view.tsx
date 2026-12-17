@@ -8,17 +8,19 @@ const styles = {
     _placeholder: { color: 'text.neutral.subtle' },
     bg: 'transparent',
     color: 'text.neutral',
-    marginBlockStart: 'sm',
     outline: 'none',
-    textAlign: 'center',
-    textStyle: 'meta.c1',
+    textStyle: 'block.dense',
     width: 'full',
   }),
   figure: css({
     '&[data-align=left]': { float: 'left', marginInlineEnd: 'lg', maxWidth: '1/2' },
     '&[data-align=right]': { float: 'right', marginInlineStart: 'lg', maxWidth: '1/2' },
+    '& p': { marginBlock: 'none' },
+    '& p > .ProseMirror-trailingBreak': { display: 'none' },
+    '& p > [data-resize-container]': { verticalAlign: 'top' },
     display: 'flex',
     flexDirection: 'column',
+    gap: 'sm',
   }),
 };
 
