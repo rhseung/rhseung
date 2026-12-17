@@ -20,6 +20,7 @@ import {
   listPosts,
   listProjectCategories,
   listProjects,
+  listRedirects,
   listRelations,
   listResearch,
 } from '../src/shared/db/queries';
@@ -131,6 +132,7 @@ export function content(): Plugin {
           projectBodies,
           projectCategories: await listProjectCategories(db),
           projects,
+          redirects: await listRedirects(db),
           relations: await listRelations(db),
           research: await listResearch(db),
         },

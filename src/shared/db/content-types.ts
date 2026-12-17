@@ -9,6 +9,7 @@ import type {
   listPosts,
   listProjectCategories,
   listProjects,
+  listRedirects,
   listRelations,
   listResearch,
 } from './queries';
@@ -43,6 +44,7 @@ export interface RenderedBody {
 export type Position = Awaited<ReturnType<typeof listPositions>>[number];
 export type ProjectCategory = Awaited<ReturnType<typeof listProjectCategories>>[number];
 export type Research = Awaited<ReturnType<typeof listResearch>>[number];
+export type Redirect = Awaited<ReturnType<typeof listRedirects>>[number];
 export type Relation = Awaited<ReturnType<typeof listRelations>>[number];
 export type Project = Awaited<ReturnType<typeof listProjects>>[number];
 

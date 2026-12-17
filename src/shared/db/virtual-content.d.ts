@@ -11,6 +11,7 @@ declare module 'virtual:content' {
     PostEntry,
     Project,
     ProjectCategory,
+    Redirect,
     Relation,
     RenderedBody,
     Research,
@@ -29,6 +30,7 @@ declare module 'virtual:content' {
   export const projectCategories: ProjectCategory[];
   export const projectBodies: Record<string, Partial<Localized<Root>>>;
   export const projects: Project[];
+  export const redirects: Redirect[];
   export const relations: Relation[];
   export const research: Research[];
 }

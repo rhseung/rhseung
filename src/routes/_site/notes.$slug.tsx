@@ -1,6 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { NoteDetailPage } from '@/pages/note';
-import { notes } from '@/shared/db';
+import { movedSlug, notes, redirects } from '@/shared/db';
 import { notFoundError } from '@/shared/lib/route';
 
 export const Route = createFileRoute('/_site/notes/$slug')({
@@ -8,6 +8,10 @@ export const Route = createFileRoute('/_site/notes/$slug')({
   loader: ({ params }) => {
     const note = notes.find((item) => item.slug === params.slug);
     if (!note) {
+      const moved = movedSlug(redirects, 'notes', params.slug);
+      if (moved) {
+        redirect({ params: { slug: moved }, statusCode: 301, throw: true, to: '/notes/$slug' });
+      }
       throw notFoundError();
     }
     return { crumb: note.title, note };

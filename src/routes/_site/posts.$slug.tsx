@@ -1,6 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { PostDetailPage } from '@/pages/post';
-import { posts } from '@/shared/db';
+import { movedSlug, posts, redirects } from '@/shared/db';
 import { notFoundError } from '@/shared/lib/route';
 
 export const Route = createFileRoute('/_site/posts/$slug')({
@@ -8,6 +8,10 @@ export const Route = createFileRoute('/_site/posts/$slug')({
   loader: ({ params }) => {
     const post = posts.find((item) => item.slug === params.slug);
     if (!post) {
+      const moved = movedSlug(redirects, 'posts', params.slug);
+      if (moved) {
+        redirect({ params: { slug: moved }, statusCode: 301, throw: true, to: '/posts/$slug' });
+      }
       throw notFoundError();
     }
     return { crumb: post.title, post };

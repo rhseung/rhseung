@@ -12,6 +12,7 @@ export type {
   PostEntry,
   Project,
   ProjectCategory,
+  Redirect,
   Relation,
   RenderedBody,
   Research,
@@ -31,7 +32,9 @@ export {
   projectBodies,
   projectCategories,
   projects,
+  redirects,
   relations,
   research,
 } from 'virtual:content';
+export { movedSlug } from './moved';
 export { relatedSlugs } from './relations';
