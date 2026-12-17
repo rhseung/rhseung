@@ -24,6 +24,7 @@ import {
   removeWrites,
   researchUpdate,
 } from '@/shared/db/index.server';
+import type { AdminContent } from '@/shared/db';
 import { documentExtensions } from '@/shared/lib/document/schema';
 import { notFoundError } from '@/shared/lib/route';
 import { Temporal } from '@/shared/lib/temporal';
@@ -38,9 +39,7 @@ import { adminOnly } from './access';
 
 const schema = getSchema(documentExtensions);
 
-type Content = Awaited<ReturnType<typeof listAdminContent>>;
-
-function usedLinkKinds(content: Content) {
+function usedLinkKinds(content: AdminContent) {
   return new Set(
     [...content.projects, ...content.research, ...content.positions].flatMap((item) =>
       item.links.map((link) => link.kind),
@@ -48,7 +47,7 @@ function usedLinkKinds(content: Content) {
   );
 }
 
-function taxonomyOf(content: Content) {
+function taxonomyOf(content: AdminContent) {
   const usedCategories = new Set(content.projects.map((project) => project.category));
   const usedKinds = usedLinkKinds(content);
   return {
