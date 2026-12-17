@@ -76,8 +76,6 @@ const surface = css({
   },
   '& [data-resize-state=true] [data-resize-handle]': { bg: 'text.neutral' },
   '& [data-resize-wrapper]': { maxWidth: 'full' },
-  '& [data-stat] > b': { color: 'text.neutral.strong', textStyle: 'headline.h3' },
-  '& [data-stat] > span': { color: 'text.neutral', textStyle: 'meta.c1' },
   '& [data-token=comment], & [data-token=punctuation]': { color: 'text.neutral' },
   '& [data-token=function]': { color: 'text.code.function' },
   '& [data-token=keyword]': { color: 'text.code.keyword' },
@@ -97,19 +95,6 @@ const surface = css({
   '& [data-type=details] > div': { flex: '1' },
   '& [data-type=detailsContent][hidden]': { display: 'none' },
   '& [data-type=detailsSummary]': { fontWeight: 'medium' },
-  '& [data-type=stats]': {
-    display: 'grid',
-    gap: 'md',
-    gridTemplateColumns: '[repeat(auto-fit, minmax(120px, 1fr))]',
-  },
-  '& [data-type=step]': { paddingInlineStart: 'lg', position: 'relative' },
-  '& [data-type=step]::before': {
-    color: 'text.neutral.strong',
-    content: 'attr(data-title)',
-    display: 'block',
-    fontWeight: 'semibold',
-  },
-  '& [data-type=steps]': { display: 'flex', flexDirection: 'column', gap: 'md' },
   '& img:not(.ProseMirror-separator)': {
     borderRadius: 'lg',
     display: 'block',

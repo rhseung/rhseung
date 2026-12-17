@@ -264,14 +264,6 @@ function table(node: JSONContent, context: Context): Element {
   );
 }
 
-function statValue(value: string): ElementContent[] {
-  const match = /^([\d.,]+)(.*)$/.exec(value);
-  if (!match?.[1]) {
-    return [text(value)];
-  }
-  return match[2] ? [text(match[1]), element('span', {}, [text(match[2])])] : [text(match[1])];
-}
-
 function blockNode(node: JSONContent, context: Context): ElementContent[] {
   switch (node.type) {
     case 'blockquote': {
@@ -349,34 +341,6 @@ function blockNode(node: JSONContent, context: Context): ElementContent[] {
     }
     case 'paragraph': {
       return [element('p', {}, inlines(node, context))];
-    }
-    case 'stats': {
-      return [
-        element(
-          'div',
-          { dataStats: '' },
-          (node.content ?? []).map((stat) =>
-            element('div', { dataStat: '' }, [
-              element('b', {}, statValue(attr(stat, 'value'))),
-              element('span', {}, [text(attr(stat, 'label'))]),
-            ]),
-          ),
-        ),
-      ];
-    }
-    case 'steps': {
-      return [
-        element(
-          'ol',
-          { dataSteps: '' },
-          (node.content ?? []).map((step) =>
-            element('li', {}, [
-              element('b', {}, [text(attr(step, 'title'))]),
-              ...blocks(step, context),
-            ]),
-          ),
-        ),
-      ];
     }
     case 'table': {
       return [table(node, context)];

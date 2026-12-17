@@ -75,17 +75,6 @@ function FootnoteView(props: ReactNodeViewProps) {
   );
 }
 
-const statStyle = css({ display: 'flex', flexDirection: 'column', gap: 'xs' });
-
-function StatView(props: ReactNodeViewProps) {
-  return (
-    <NodeViewWrapper className={`${selected} ${statStyle}`} data-stat="">
-      <b>{attr(props, 'value')}</b>
-      <span>{attr(props, 'label')}</span>
-    </NodeViewWrapper>
-  );
-}
-
 const views: Partial<Record<string, ComponentType<ReactNodeViewProps>>> = {
   callout: CalloutView,
   codeBlock: CodeBlockView,
@@ -95,7 +84,6 @@ const views: Partial<Record<string, ComponentType<ReactNodeViewProps>>> = {
   mathBlock: MathView,
   mathInline: MathView,
   noteLink: NoteLinkView,
-  stat: StatView,
 };
 
 function editable(extension: AnyExtension): AnyExtension {

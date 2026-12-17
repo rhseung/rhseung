@@ -71,8 +71,6 @@ test('site directives become site elements', async () => {
     [
       ':::callout{tone="tip" title="알아 두기"}\n본문\n:::',
       ':::figure{caption="설명"}\n![그림](/media/a.png)\n:::',
-      ':::stats\n::stat{value="800+" label="사용자"}\n:::',
-      '::::steps\n:::step{title="설치"}\n내용\n:::\n::::',
       ':::details{summary="더 보기"}\n숨긴 내용\n:::',
       '저장은 :keys[cmd s], 물은 H:sub[2]O.',
     ].join('\n\n'),
@@ -82,9 +80,6 @@ test('site directives become site elements', async () => {
     tone: 'tip',
   });
   expect(toString(find(tree, 'figcaption')[0] ?? tree)).toBe('설명');
-  expect(toString(find(tree, 'b')[0] ?? tree)).toBe('800+');
-  expect(toString(find(tree, 'b')[0]?.children[1] ?? tree)).toBe('+');
-  expect(find(tree, 'ol')[0]?.properties).toHaveProperty('dataSteps');
   expect(find(tree, 'md-details')[0]?.properties).toMatchObject({ summary: '더 보기' });
   expect(find(tree, 'md-keys')[0]?.properties).toMatchObject({ keys: 'cmd s' });
   expect(toString(find(tree, 'sub')[0] ?? tree)).toBe('2');

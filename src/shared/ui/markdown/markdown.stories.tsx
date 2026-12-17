@@ -59,20 +59,6 @@ ${Array.from({ length: 20 }, (_, index) => `line ${String(index + 1)}`).join('\n
 되돌릴 수 없다.
 :::
 
-::::steps
-:::step{title="설치"}
-패키지를 설치한다.
-:::
-:::step{title="설정"}
-파일을 고친다.
-:::
-::::
-
-:::stats
-::stat{value="800+" label="사용자"}
-::stat{value="96.56배" label="가속"}
-:::
-
 :::details{summary="더 보기"}
 숨긴 내용.
 :::

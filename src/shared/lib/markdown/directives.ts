@@ -115,21 +115,6 @@ function transform(node: Directives) {
       };
       return true;
     }
-    case 'stats': {
-      element(node, 'div', { dataStats: '' });
-      return true;
-    }
-    case 'step': {
-      element(node, 'li');
-      if (node.type === 'containerDirective') {
-        node.children.unshift(label(attribute(attributes, 'title') ?? '', 'b'));
-      }
-      return true;
-    }
-    case 'steps': {
-      element(node, 'ol', { dataSteps: '' });
-      return true;
-    }
     default: {
       if (node.type === 'textDirective' && inline.has(node.name)) {
         element(

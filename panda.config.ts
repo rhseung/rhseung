@@ -328,9 +328,6 @@ export default defineConfig({
         },
         dense: { value: { fontSize: 'b2', letterSpacing: 'none', lineHeight: 'dense' } },
         note: { value: { fontSize: 'b2', letterSpacing: 'none', lineHeight: 'note' } },
-        stat: {
-          value: { fontSize: 'h2', fontWeight: 'bold', letterSpacing: 'h1', lineHeight: 'none' },
-        },
         toc: {
           DEFAULT: { value: { fontSize: 'b3', letterSpacing: 'body', lineHeight: 'normal' } },
           sheet: { value: { fontSize: 'b2', letterSpacing: 'body', lineHeight: 'snug' } },
@@ -759,11 +756,11 @@ export default defineConfig({
       },
       colors: {
         mix: {
-          placeholder: {
-            value: 'color-mix(in oklab, {colors.neutral.8} 42%, {colors.neutral.1})',
-          },
           onSolidMuted: {
             value: 'color-mix(in oklab, {colors.neutral.1} 55%, {colors.neutral.9})',
+          },
+          placeholder: {
+            value: 'color-mix(in oklab, {colors.neutral.8} 42%, {colors.neutral.1})',
           },
           subtle: { value: 'color-mix(in oklab, {colors.neutral.8} 65%, {colors.neutral.1})' },
         },

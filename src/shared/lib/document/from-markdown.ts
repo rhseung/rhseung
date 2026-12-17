@@ -185,41 +185,6 @@ class Converter {
           },
         ];
       }
-      case 'stats': {
-        return [
-          {
-            content: (children as Block[]).flatMap((child) =>
-              child.type === 'leafDirective' && child.name === 'stat'
-                ? [
-                    {
-                      attrs: { label: attribute(child, 'label'), value: attribute(child, 'value') },
-                      type: 'stat',
-                    },
-                  ]
-                : [],
-            ),
-            type: 'stats',
-          },
-        ];
-      }
-      case 'steps': {
-        return [
-          {
-            content: (children as Block[]).flatMap((child) =>
-              child.type === 'containerDirective' && child.name === 'step'
-                ? [
-                    {
-                      attrs: { title: attribute(child, 'title') },
-                      content: this.ensure(this.blocks(child.children)),
-                      type: 'step',
-                    },
-                  ]
-                : [],
-            ),
-            type: 'steps',
-          },
-        ];
-      }
       default: {
         return [{ content: [{ text: this.raw(node), type: 'text' }], type: 'paragraph' }];
       }

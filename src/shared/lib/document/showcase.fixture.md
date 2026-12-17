@@ -298,39 +298,6 @@ GitHub 의 알림 다섯 종을 그대로 따른다 - note, tip, important, warn
 
 :::
 
-### Stats
-
-:::stats
-::stat{value="23" label="매핑된 키"}
-::stat{value="0px" label="정렬 편차"}
-::stat{value="5" label="스토리"}
-:::
-
-### Steps
-
-::::steps
-
-:::step{title="글을 만든다"}
-
-`src/content/posts/<slug>/` 에 `index.ts` 와 `ko.mdx` 를 두면 라우트가 생긴다.
-번역이 없는 언어에서는 원문 위에 안내가 붙는다.
-
-:::
-
-:::step{title="문법을 넣는다"}
-
-표, 수식, 각주, 체크박스까지 한 번에 확인한다.
-
-:::
-
-:::step{title="깨진 걸 고친다"}
-
-대개 `prose` 스타일 하나가 빠져 있다.
-
-:::
-
-::::
-
 ### Detail
 
 :::details{summary="전체 키 목록"}
