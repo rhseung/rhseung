@@ -260,7 +260,7 @@ export const prose = css({
   textStyle: 'prose.body',
 });
 
-const favicon = css({
+export const favicon = css({
   borderRadius: 'full',
   cornerShape: 'round',
   display: 'inline-block',

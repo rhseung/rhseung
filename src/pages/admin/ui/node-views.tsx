@@ -10,6 +10,7 @@ import { CalloutView } from './callout-view';
 import { CodeBlockView } from './code-block-view';
 import { CodeHighlight } from './code-highlight';
 import { FigureView } from './figure-view';
+import { LinkFavicons } from './link-favicons';
 import { MathView } from './math-view';
 
 function attr(props: ReactNodeViewProps, name: string) {
@@ -114,6 +115,7 @@ function editable(extension: AnyExtension): AnyExtension {
 
 export const editorExtensions: AnyExtension[] = [
   CodeHighlight,
+  LinkFavicons,
   ...documentExtensions.map(editable).map((extension) => {
     const view = views[extension.name];
     return view

@@ -110,7 +110,11 @@ const surface = css({
     fontWeight: 'semibold',
   },
   '& [data-type=steps]': { display: 'flex', flexDirection: 'column', gap: 'md' },
-  '& img:not(.ProseMirror-separator)': { borderRadius: 'lg', display: 'block', maxWidth: 'full' },
+  '& img:not(.ProseMirror-separator)': {
+    borderRadius: 'lg',
+    display: 'block',
+    maxWidth: 'full',
+  },
   '& pre': { color: 'text.neutral.strong', textStyle: 'block.code', whiteSpace: 'pre' },
   '& pre code': { bg: 'transparent', padding: 'none' },
   minHeight: '[60dvh]',
