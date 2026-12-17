@@ -6,6 +6,7 @@ import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { css, cx } from 'styled-system/css';
+import AsteriskIcon from '~icons/keyline-icons/asterisk';
 import BoldIcon from '~icons/keyline-icons/bold';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
 import CodeIcon from '~icons/keyline-icons/code';
@@ -13,12 +14,14 @@ import CodeXmlIcon from '~icons/keyline-icons/code-xml';
 import ImageIcon from '~icons/keyline-icons/image';
 import InfoIcon from '~icons/keyline-icons/info';
 import ItalicIcon from '~icons/keyline-icons/italic';
+import KeyboardIcon from '~icons/keyline-icons/keyboard';
 import LinkIcon from '~icons/keyline-icons/link';
 import ListIcon from '~icons/keyline-icons/list';
 import ListChecksIcon from '~icons/keyline-icons/list-checks';
 import ListCollapseIcon from '~icons/keyline-icons/list-collapse';
 import ListOrderedIcon from '~icons/keyline-icons/list-ordered';
 import MinusIcon from '~icons/keyline-icons/minus';
+import NotebookPenIcon from '~icons/keyline-icons/notebook-pen';
 import PaletteIcon from '~icons/keyline-icons/palette';
 import PlusIcon from '~icons/keyline-icons/plus';
 import QuoteIcon from '~icons/keyline-icons/quote';
@@ -32,6 +35,9 @@ import { prose } from '@/shared/ui/markdown';
 import { Menu } from '@/shared/ui/menu';
 import { EditorContextMenu, SelectionBubble } from './editor-menus';
 import { AddressTool, HighlightMenu, hues, Tool, ToolMenu, toolStyles } from './editor-tools';
+import { insertFootnote } from './footnotes';
+import type { PromptKind } from './insert-prompt';
+import { InsertPrompt } from './insert-prompt';
 import { editorExtensions, NoteTitles } from './node-views';
 import { imageFiles, uploadImage } from './upload-image';
 
@@ -49,6 +55,11 @@ const styles = {
 };
 
 const surface = css({
+  '& :not([data-type=footnoteDefinition]) + [data-type=footnoteDefinition]': {
+    borderBlockStartColor: 'border.neutral',
+    borderBlockStartWidth: 'hairline',
+    paddingBlockStart: 'md',
+  },
   '& .is-editor-empty:first-child::before': {
     color: 'text.placeholder',
     content: 'attr(data-placeholder)',
@@ -121,6 +132,14 @@ const surface = css({
     paddingBlockEnd: 'md',
   },
   '& [data-type=detailsContent][hidden]': { display: 'none' },
+  '& [data-type=footnoteDefinition]': {
+    '&::before': { color: 'text.neutral.subtle', content: 'attr(data-label) "."', flex: 'none' },
+    color: 'text.neutral',
+    display: 'flex',
+    gap: 'sm',
+    textStyle: 'block.note',
+  },
+  '& [data-type=footnoteDefinition] > p': { flex: '1', marginBlock: 'none' },
   '& img:not(.ProseMirror-separator)': {
     borderRadius: 'lg',
     display: 'block',
@@ -178,15 +197,19 @@ function insertFigure(editor: Editor, src: string, at?: number) {
 
 function EditorToolbar({
   editor,
+  notes,
   onFiles,
   status,
   uploading,
 }: {
   editor: Editor;
+  notes: { slug: string; title: string }[];
   onFiles: (files: File[]) => void;
   status: ReactNode;
   uploading: boolean;
 }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const [prompt, setPrompt] = useState<null | PromptKind>(null);
   const state = useEditorState({
     editor,
     selector: ({ editor: current }) => ({
@@ -208,7 +231,11 @@ function EditorToolbar({
   const chain = () => editor.chain().focus();
   const insert = (content: JSONContent) => chain().insertContent(content).run();
   return (
-    <Toolbar.Root aria-label={m.editor_format()} className={cx(toolStyles.bar, styles.toolbar)}>
+    <Toolbar.Root
+      aria-label={m.editor_format()}
+      className={cx(toolStyles.bar, styles.toolbar)}
+      ref={bar}
+    >
       {status}
       <Toolbar.Separator className={toolStyles.separator} />
       <Tool
@@ -357,7 +384,27 @@ function EditorToolbar({
           <MinusIcon aria-hidden />
           {m.editor_divider()}
         </Menu.Item>
+        <Menu.Separator />
+        <Menu.Item onClick={() => insertFootnote(editor)}>
+          <AsteriskIcon aria-hidden />
+          {m.editor_footnote()}
+        </Menu.Item>
+        <Menu.Item onClick={() => setPrompt('note')}>
+          <NotebookPenIcon aria-hidden />
+          {m.editor_note_link()}
+        </Menu.Item>
+        <Menu.Item onClick={() => setPrompt('keys')}>
+          <KeyboardIcon aria-hidden />
+          {m.editor_keys()}
+        </Menu.Item>
       </ToolMenu>
+      <InsertPrompt
+        anchor={bar}
+        editor={editor}
+        kind={prompt}
+        notes={notes}
+        onClose={() => setPrompt(null)}
+      />
     </Toolbar.Root>
   );
 }
@@ -546,6 +593,7 @@ export function DocumentEditor({
       <SelectionBubble editor={editor} />
       <EditorToolbar
         editor={editor}
+        notes={[...notes].map(([slug, title]) => ({ slug, title }))}
         onFiles={(files) => void upload(editor, files)}
         status={status}
         uploading={uploads > 0}
