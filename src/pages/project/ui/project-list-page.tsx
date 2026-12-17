@@ -12,7 +12,7 @@ import { TextField } from '@/shared/ui/text-field';
 import { groupProjects, matchesQuery } from '../model/project-list';
 import { section } from '../section';
 
-const all = '';
+const all = 'all';
 
 const styles = {
   count: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
@@ -151,7 +151,7 @@ export function ProjectListPage({
     ...projectCategories.map(({ label, slug }) => ({ label: label[locale], value: slug })),
   ];
   const searched = projects.filter((project) => matchesQuery(project, query, locale));
-  const visible = searched.filter((project) => category === all || project.category === category);
+  const visible = searched.filter((project) => !category || project.category === category);
   const countOf = (value: string) =>
     value === all
       ? searched.length
@@ -174,8 +174,8 @@ export function ProjectListPage({
             ),
             value,
           }))}
-          onValueChange={onCategoryChange}
-          value={category}
+          onValueChange={(value) => onCategoryChange(value === all ? '' : value)}
+          value={category || all}
         />
         <div className={styles.search}>
           <TextField
