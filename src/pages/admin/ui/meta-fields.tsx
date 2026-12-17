@@ -75,7 +75,7 @@ const item = cva({
   base: {
     '& > svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
     alignItems: 'center',
-    borderRadius: 'xs',
+    borderRadius: 'sm',
     color: 'inherit',
     display: 'inline-flex',
     gap: 'control.gap',
@@ -115,14 +115,13 @@ function Remove({ onRemove, title }: { onRemove: () => Promise<void>; title: str
         </Dialog.Title>
         <Dialog.Description>{m.editor_remove_body()}</Dialog.Description>
         <Dialog.Actions>
-          <Dialog.Close render={<Button size="tiny" />}>{m.editor_cancel()}</Dialog.Close>
+          <Dialog.Close render={<Button variant="soft" />}>{m.editor_cancel()}</Dialog.Close>
           <Button
             onClick={() => {
               setPending(true);
               void onRemove().finally(() => setPending(false));
             }}
             pending={pending}
-            size="tiny"
             tone="danger"
             variant="solid"
           >

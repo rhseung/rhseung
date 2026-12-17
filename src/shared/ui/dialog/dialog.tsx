@@ -27,7 +27,7 @@ const popup = css({
   _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
   _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
   bg: 'bg.surface',
-  borderRadius: 'lg',
+  borderRadius: '3xl',
   boxShadow: 'popup',
   display: 'flex',
   flexDirection: 'column',
