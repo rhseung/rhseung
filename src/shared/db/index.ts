@@ -20,6 +20,7 @@ export type {
 export type { ContentLink } from './schema';
 export {
   awards,
+  builtAt,
   contributions,
   linkKinds,
   noteBodies,

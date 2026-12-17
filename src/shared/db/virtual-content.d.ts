@@ -15,8 +15,10 @@ declare module 'virtual:content' {
     RenderedBody,
     Research,
   } from '@/shared/db/content-types';
+  import type { Temporal } from '@/shared/lib/temporal';
 
   export const awards: Award[];
+  export const builtAt: Temporal.Instant;
   export const contributions: Contribution[];
   export const linkKinds: LinkKind[];
   export const noteBodies: Record<string, NoteBody>;

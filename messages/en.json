@@ -244,5 +244,12 @@
   "editor_education": "Education",
   "editor_award": "Award",
   "admin_new_position": "Experience or education",
-  "admin_new_award": "Award"
+  "admin_new_award": "Award",
+  "admin_deploy": "Deploy",
+  "admin_deploy_title": "Site deploy",
+  "admin_deploy_pending": "Changes not on the site yet",
+  "admin_deploy_clean": "The site is up to date",
+  "admin_deploy_started": "Deploy started. The site updates in a few minutes",
+  "admin_deploy_failed": "Could not start the deploy",
+  "admin_deploy_unavailable": "No deploy hook is connected"
 }

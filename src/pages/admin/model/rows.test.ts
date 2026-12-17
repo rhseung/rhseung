@@ -3,7 +3,7 @@ import { openMemory } from '@/shared/db/local.server';
 import { listAdminContent } from '@/shared/db/queries';
 import { awards, positions, posts } from '@/shared/db/schema';
 import { Temporal } from '@/shared/lib/temporal';
-import { adminOverview, adminRows } from './rows';
+import { adminOverview, adminRows, changedSince } from './rows';
 
 function at(day: number) {
   return Temporal.Instant.from(`2026-12-${String(day).padStart(2, '0')}T00:00:00Z`);
@@ -56,4 +56,10 @@ test('the overview counts every kind and shows the latest edits across content k
     'career/school',
     'career/prize',
   ]);
+});
+
+test('edits after the last build count as changes the site does not show yet', async () => {
+  const loaded = await content();
+  expect(changedSince(loaded, at(4))).toBe(2);
+  expect(changedSince(loaded, at(9))).toBe(0);
 });

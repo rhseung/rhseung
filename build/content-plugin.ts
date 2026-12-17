@@ -26,6 +26,7 @@ import {
 import { documentToTree } from '../src/shared/lib/document';
 import type { Mention } from '../src/shared/lib/markdown';
 import { collectBacklinks, noteMentions, outline } from '../src/shared/lib/markdown';
+import { Temporal } from '../src/shared/lib/temporal';
 import { snapshot } from './content-db';
 import { fetchContributions } from './contributions';
 import { resolveIcon } from './icons';
@@ -114,6 +115,7 @@ export function content(): Plugin {
       return moduleSource(
         {
           awards: await listAwards(db),
+          builtAt: Temporal.Now.instant(),
           contributions: await fetchContributions((message) => this.warn(message)),
           linkKinds: await Promise.all(
             (await listLinkKinds(db)).map(async (kind) => ({

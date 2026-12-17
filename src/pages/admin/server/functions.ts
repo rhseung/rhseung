@@ -3,6 +3,8 @@ import { getSchema } from '@tiptap/core';
 import type { JSONContent } from '@tiptap/core';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod/mini';
+import type { AdminContent } from '@/shared/db';
+import { builtAt } from '@/shared/db';
 import {
   awardUpdate,
   categoryWrites,
@@ -24,7 +26,6 @@ import {
   removeWrites,
   researchUpdate,
 } from '@/shared/db/index.server';
-import type { AdminContent } from '@/shared/db';
 import { documentExtensions } from '@/shared/lib/document/schema';
 import { notFoundError } from '@/shared/lib/route';
 import { Temporal } from '@/shared/lib/temporal';
@@ -33,7 +34,7 @@ import { editableKinds, saveInput } from '../model/entry';
 import { adminKindIds } from '../model/kinds';
 import type { AdminRecord } from '../model/record';
 import { recordSave, recordTables } from '../model/record';
-import { adminOverview, adminRows } from '../model/rows';
+import { adminOverview, adminRows, changedSince } from '../model/rows';
 import { removedSlugs, taxonomySave } from '../model/taxonomy';
 import { adminOnly } from './access';
 
@@ -73,7 +74,26 @@ function checkDocument(document: JSONContent | undefined) {
 
 export const getAdminOverview = createServerFn({ method: 'GET' })
   .middleware([adminOnly])
-  .handler(async () => adminOverview(await listAdminContent(openD1(env.DB))));
+  .handler(async () => {
+    const content = await listAdminContent(openD1(env.DB));
+    return {
+      ...adminOverview(content),
+      deploy: { pending: changedSince(content, builtAt), ready: Boolean(env.DEPLOY_HOOK) },
+    };
+  });
+
+export const deploySite = createServerFn({ method: 'POST' })
+  .middleware([adminOnly])
+  .handler(async () => {
+    if (!env.DEPLOY_HOOK) {
+      throw new Error('no deploy hook');
+    }
+    const response = await fetch(env.DEPLOY_HOOK, { method: 'POST' });
+    if (!response.ok) {
+      throw new Error(`deploy hook answered ${String(response.status)}`);
+    }
+    return { requested: true };
+  });
 
 export const getAdminRows = createServerFn({ method: 'GET' })
   .middleware([adminOnly])

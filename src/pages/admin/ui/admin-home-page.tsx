@@ -5,7 +5,8 @@ import { m } from '@/shared/i18n';
 import { dayLabel } from '@/shared/lib/period';
 import { Temporal } from '@/shared/lib/temporal';
 import { adminKindIds, adminKinds } from '../model/kinds';
-import type { AdminOverview } from '../model/rows';
+import type { AdminOverview, DeployState } from '../model/rows';
+import { DeployBar } from './deploy-bar';
 
 const styles = {
   card: css({
@@ -91,13 +92,17 @@ const styles = {
   }),
 };
 
-export function AdminHomePage({ overview }: { overview: AdminOverview }) {
+export function AdminHomePage({ overview }: { overview: AdminOverview & { deploy: DeployState } }) {
   return (
     <div className={styles.page}>
       <h1 className={styles.heading}>
         <SquarePenIcon aria-hidden className={styles.headingIcon} />
         {m.admin_title()}
       </h1>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>{m.admin_deploy_title()}</h2>
+        <DeployBar deploy={overview.deploy} />
+      </section>
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>{m.admin_content()}</h2>
         <div className={styles.grid}>

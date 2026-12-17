@@ -115,6 +115,17 @@ export interface AdminOverview {
   recent: (AdminRow & { kind: AdminKindId })[];
 }
 
+export interface DeployState {
+  pending: number;
+  ready: boolean;
+}
+
+export function changedSince(content: AdminContent, since: Temporal.Instant) {
+  return adminKindIds
+    .flatMap((kind) => adminRows(kind, content))
+    .filter((row) => row.updated > since.epochMilliseconds).length;
+}
+
 export function adminOverview(content: AdminContent, recent = 5): AdminOverview {
   const rows = adminKindIds.map((kind) => [kind, adminRows(kind, content)] as const);
   return {

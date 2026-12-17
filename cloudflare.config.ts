@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => ({
       ACCESS_AUD: bindings.text(''),
       ACCESS_TEAM: bindings.text('green-sea-6b10.cloudflareaccess.com'),
       DB: bindings.d1(mode === 'staging' ? databases.staging : databases.production),
+      DEPLOY_HOOK: bindings.secret(),
       MEDIA: bindings.r2({ name: mediaBucket }),
       MEDIA_ORIGIN: bindings.text('https://media.rhseung.me'),
     },

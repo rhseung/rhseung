@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vite-plus/test';
 import config, { mediaBucket } from './cloudflare.config';
 
-const allowed = ['ai', 'assets', 'browser', 'cron', 'd1', 'kv', 'vectorize'];
+const allowed = ['ai', 'assets', 'browser', 'cron', 'd1', 'kv', 'secret', 'vectorize'];
 
 interface Binding {
   name: string | undefined;
