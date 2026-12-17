@@ -202,5 +202,10 @@
   "editor_header_row": "머리 행 켜고 끄기",
   "editor_row_delete": "행 지우기",
   "editor_column_delete": "열 지우기",
-  "editor_table_delete": "표 지우기"
+  "editor_table_delete": "표 지우기",
+  "editor_math_empty": "수식",
+  "editor_math_source": "TeX 원문",
+  "editor_math_inline": "문장 안 수식",
+  "editor_math_hint_block": "⌘ Enter나 Esc로 마치기",
+  "editor_math_hint_inline": "Enter나 Esc로 마치기"
 }

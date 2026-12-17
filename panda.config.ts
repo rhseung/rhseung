@@ -904,7 +904,12 @@ export default defineConfig({
           end: { value: '96px' },
           wide: { value: 'calc({sizes.page} + {spacing.toc.gap} + {sizes.toc})' },
         },
-        picker: { cell: { value: '40px' }, DEFAULT: { value: '260px' }, list: { value: '280px' } },
+        picker: {
+          cell: { value: '40px' },
+          DEFAULT: { value: '260px' },
+          list: { value: '280px' },
+          wide: { value: '360px' },
+        },
         post: { date: { value: '110px' } },
         rail: { value: '120px' },
         resize: {

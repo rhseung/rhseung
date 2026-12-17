@@ -4,12 +4,12 @@ import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
 import type { ComponentType } from 'react';
 import { createContext, useContext } from 'react';
 import { css } from 'styled-system/css';
-import temml from 'temml';
 import { documentExtensions } from '@/shared/lib/document/schema';
 import { Keys } from '@/shared/ui/markdown';
 import { CodeBlockView } from './code-block-view';
 import { CodeHighlight } from './code-highlight';
 import { FigureView } from './figure-view';
+import { MathView } from './math-view';
 
 function attr(props: ReactNodeViewProps, name: string) {
   const value: unknown = props.node.attrs[name];
@@ -23,22 +23,6 @@ const selected = css({
   },
   borderRadius: 'xs',
 });
-
-function MathView(props: ReactNodeViewProps) {
-  const display = props.node.type.name === 'mathBlock';
-  const html = temml.renderToString(attr(props, 'tex'), {
-    displayMode: display,
-    throwOnError: false,
-  });
-  return (
-    <NodeViewWrapper
-      as={display ? 'div' : 'span'}
-      className={selected}
-      dangerouslySetInnerHTML={{ __html: html }}
-      data-equation={display ? '' : undefined}
-    />
-  );
-}
 
 function KeysView(props: ReactNodeViewProps) {
   return (

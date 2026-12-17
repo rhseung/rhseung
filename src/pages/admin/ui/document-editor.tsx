@@ -153,6 +153,24 @@ function blockLabel(editor: Editor) {
   return m.editor_paragraph();
 }
 
+function insertMath(editor: Editor, type: 'mathBlock' | 'mathInline') {
+  editor
+    .chain()
+    .focus()
+    .insertContent({ attrs: { tex: '' }, type })
+    .run();
+  let found: number | undefined;
+  editor.state.doc.descendants((node, pos) => {
+    if (found === undefined && node.type.name === type && node.attrs['tex'] === '') {
+      found = pos;
+    }
+    return found === undefined;
+  });
+  if (found !== undefined) {
+    editor.commands.setNodeSelection(found);
+  }
+}
+
 function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }) {
   const state = useEditorState({
     editor,
@@ -317,13 +335,13 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
           <TableIcon aria-hidden />
           {m.editor_table()}
         </Menu.Item>
-        <Menu.Item
-          onClick={() =>
-            insert({ attrs: { tex: String.raw`e^{i\pi} + 1 = 0` }, type: 'mathBlock' })
-          }
-        >
+        <Menu.Item onClick={() => insertMath(editor, 'mathBlock')}>
           <SigmaIcon aria-hidden />
           {m.editor_math()}
+        </Menu.Item>
+        <Menu.Item onClick={() => insertMath(editor, 'mathInline')}>
+          <SigmaIcon aria-hidden />
+          {m.editor_math_inline()}
         </Menu.Item>
         <Menu.Item onClick={() => chain().setDetails().run()}>
           <ListCollapseIcon aria-hidden />
