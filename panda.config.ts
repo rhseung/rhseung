@@ -95,15 +95,16 @@ function byScheme(pick: (hue: Hue) => string, neutralValue: string): Token {
 
 function hueSteps(hue: Hue): TokenTree {
   const { angle, dark, deep, light, solid } = palette[hue];
+  const shade = deep?.angle ?? angle;
   return {
     4: themed(oklch(0.965, 0.024, angle), oklch(0.27, 0.06, angle)),
     5: themed(
-      translucent(light.lightness, light.chroma, angle, 22),
+      translucent(light.lightness, light.chroma, shade, 22),
       translucent(dark.lightness, dark.chroma, angle, 26),
     ),
     7: { value: oklch(solid.lightness, solid.chroma, angle) },
     8: themed(
-      oklch(light.lightness, light.chroma, angle),
+      oklch(light.lightness, light.chroma, shade),
       oklch(dark.lightness, dark.chroma, angle),
     ),
     code: themed(mixWithInk(`{colors.${hue}.8}`, 82), `{colors.${hue}.8}`),
