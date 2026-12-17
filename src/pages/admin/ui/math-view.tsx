@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { css, cx } from 'styled-system/css';
 import temml from 'temml';
 import { m } from '@/shared/i18n';
+import { CodeField } from './code-field';
 
 const styles = {
   block: css({
@@ -14,20 +15,7 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
   }),
-  blockField: css({
-    _placeholder: { color: 'text.neutral.subtle' },
-    bg: 'transparent',
-    color: 'text.neutral.strong',
-    display: 'block',
-    fieldSizing: 'content',
-    outline: 'none',
-    paddingBlockEnd: 'block.y',
-    paddingBlockStart: 'xs',
-    paddingInline: 'md',
-    resize: 'none',
-    textStyle: 'block.code',
-    width: 'full',
-  }),
+  blockField: css({ paddingBlockEnd: 'block.y', paddingBlockStart: 'xs', paddingInline: 'md' }),
   blockHead: css({
     alignItems: 'center',
     boxShadow: 'divider.top',
@@ -39,21 +27,13 @@ const styles = {
   }),
   blockLabel: css({ color: 'text.neutral', textStyle: 'block.caption' }),
   empty: css({ color: 'text.neutral.subtle', fontStyle: 'italic' }),
-  field: css({
-    _placeholder: { color: 'text.neutral.subtle' },
+  field: css({ minHeight: 'control', paddingBlock: 'sm', paddingInline: 'control.inline.tiny' }),
+  fieldBox: css({
     bg: 'bg.neutral.soft',
     borderRadius: 'md',
-    color: 'text.neutral.strong',
-    display: 'block',
-    fieldSizing: 'content',
     maxHeight: 'picker.list',
-    minHeight: 'control',
-    outline: 'none',
-    paddingBlock: 'sm',
-    paddingInline: 'control.inline.tiny',
-    resize: 'none',
-    textStyle: 'block.code',
-    width: 'full',
+    overflowY: 'auto',
+    scrollbarWidth: 'none',
   }),
   hint: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
   node: css({
@@ -176,7 +156,7 @@ function BlockMath(props: ReactNodeViewProps) {
             <span className={styles.blockLabel}>TeX</span>
             <span className={styles.hint}>{m.editor_math_hint_block()}</span>
           </div>
-          <textarea {...fieldProps} className={styles.blockField} />
+          <CodeField {...fieldProps} className={styles.blockField} language="latex" />
         </div>
       ) : null}
     </NodeViewWrapper>
@@ -216,7 +196,9 @@ function InlineMath(props: ReactNodeViewProps) {
           sideOffset={8}
         >
           <Popover.Popup className={styles.popup} finalFocus={false} initialFocus={false}>
-            <textarea {...fieldProps} className={styles.field} />
+            <div className={styles.fieldBox}>
+              <CodeField {...fieldProps} className={styles.field} language="latex" />
+            </div>
             <p className={cx(styles.hint, styles.popupHint)}>{m.editor_math_hint_inline()}</p>
           </Popover.Popup>
         </Popover.Positioner>
