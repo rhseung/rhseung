@@ -2,10 +2,13 @@ import { Link } from '@tanstack/react-router';
 import { css, cx } from 'styled-system/css';
 import PinIcon from '~icons/keyline-icons/pin';
 import SearchIcon from '~icons/keyline-icons/search';
+import SearchXIcon from '~icons/keyline-icons/search-x';
 import type { Project } from '@/shared/db';
 import { projectCategories, projects } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
 import { periodLabel } from '@/shared/lib/period';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { Segmented } from '@/shared/ui/segmented';
 import { TextField } from '@/shared/ui/text-field';
@@ -34,7 +37,6 @@ const styles = {
     height: 'dot',
     width: 'dot',
   }),
-  empty: css({ paddingBlock: 'xl', textAlign: 'center', textStyle: 'body.b2' }),
   head: css({ alignItems: 'baseline', display: 'flex', gap: 'heading' }),
   list: css({ display: 'flex', flexDirection: 'column', gap: 'xl' }),
   period: css({
@@ -137,11 +139,13 @@ function ProjectRow({ project }: { project: Project }) {
 export function ProjectListPage({
   category,
   onCategoryChange,
+  onClear,
   onQueryChange,
   query,
 }: {
   category: string;
   onCategoryChange: (category: string) => void;
+  onClear: () => void;
   onQueryChange: (query: string) => void;
   query: string;
 }) {
@@ -163,33 +167,46 @@ export function ProjectListPage({
         <SectionHeading section={section} />
         <span className={styles.count}>{projects.length}</span>
       </header>
-      <div className={styles.tools}>
-        <Segmented
-          aria-label={m.project_categories()}
-          items={categories.map(({ label, value }) => ({
-            label: (
-              <>
-                {label} <span className={styles.segmentCount}>{countOf(value)}</span>
-              </>
-            ),
-            value,
-          }))}
-          onValueChange={(value) => onCategoryChange(value === all ? '' : value)}
-          value={category || all}
-        />
-        <div className={styles.search}>
-          <TextField
-            aria-label={m.project_search()}
-            icon={SearchIcon}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder={m.project_search_placeholder()}
-            type="search"
-            value={query}
+      {projects.length > 0 ? (
+        <div className={styles.tools}>
+          <Segmented
+            aria-label={m.project_categories()}
+            items={categories.map(({ label, value }) => ({
+              label: (
+                <>
+                  {label} <span className={styles.segmentCount}>{countOf(value)}</span>
+                </>
+              ),
+              value,
+            }))}
+            onValueChange={(value) => onCategoryChange(value === all ? '' : value)}
+            value={category || all}
           />
+          <div className={styles.search}>
+            <TextField
+              aria-label={m.project_search()}
+              icon={SearchIcon}
+              onChange={(event) => onQueryChange(event.target.value)}
+              placeholder={m.project_search_placeholder()}
+              type="search"
+              value={query}
+            />
+          </div>
         </div>
-      </div>
-      {visible.length === 0 ? (
-        <p className={styles.empty}>{m.project_empty()}</p>
+      ) : null}
+      {projects.length === 0 ? (
+        <EmptyState icon={section.icon}>{m.project_none()}</EmptyState>
+      ) : visible.length === 0 ? (
+        <EmptyState
+          action={
+            <Button onClick={onClear} size="tiny" variant="soft">
+              {m.project_clear()}
+            </Button>
+          }
+          icon={SearchXIcon}
+        >
+          {m.project_empty()}
+        </EmptyState>
       ) : (
         groupProjects(visible).map((group) => (
           <section

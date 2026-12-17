@@ -7,6 +7,7 @@ import { awards, positions } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
 import { periodLabel, yearMonthLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { section } from '../section';
 
@@ -185,6 +186,8 @@ function CareerSection({
 
 export function CareerPage() {
   const locale = getLocale();
+  const experience = positions.filter((position) => position.kind === 'experience');
+  const education = positions.filter((position) => position.kind === 'education');
   return (
     <div className={styles.page}>
       <header className={styles.head}>
@@ -199,32 +202,39 @@ export function CareerPage() {
           {m.resume()}
         </Button>
       </header>
-      <CareerSection id="career-experience" title={m.career_experience()}>
-        {positions
-          .filter((position) => position.kind === 'experience')
-          .map((position) => (
+      {experience.length > 0 ? (
+        <CareerSection id="career-experience" title={m.career_experience()}>
+          {experience.map((position) => (
             <PositionItem key={position.slug} position={position} />
           ))}
-      </CareerSection>
-      <CareerSection id="career-education" title={m.career_education()}>
-        {positions
-          .filter((position) => position.kind === 'education')
-          .map((position) => (
+        </CareerSection>
+      ) : null}
+      {education.length > 0 ? (
+        <CareerSection id="career-education" title={m.career_education()}>
+          {education.map((position) => (
             <PositionItem key={position.slug} position={position} />
           ))}
-      </CareerSection>
-      <CareerSection id="career-awards" title={m.career_awards()}>
-        {awards.map((award) => {
-          const { issuer, summary, title } = award.text[locale];
-          return (
-            <div className={styles.award} key={award.slug}>
-              <b className={styles.awardTitle}>{title}</b>
-              <span className={styles.date}>{yearMonthLabel(award.date)}</span>
-              <span className={styles.awardMeta}>{summary ? `${issuer}, ${summary}` : issuer}</span>
-            </div>
-          );
-        })}
-      </CareerSection>
+        </CareerSection>
+      ) : null}
+      {awards.length > 0 ? (
+        <CareerSection id="career-awards" title={m.career_awards()}>
+          {awards.map((award) => {
+            const { issuer, summary, title } = award.text[locale];
+            return (
+              <div className={styles.award} key={award.slug}>
+                <b className={styles.awardTitle}>{title}</b>
+                <span className={styles.date}>{yearMonthLabel(award.date)}</span>
+                <span className={styles.awardMeta}>
+                  {summary ? `${issuer}, ${summary}` : issuer}
+                </span>
+              </div>
+            );
+          })}
+        </CareerSection>
+      ) : null}
+      {positions.length === 0 && awards.length === 0 ? (
+        <EmptyState icon={section.icon}>{m.career_empty()}</EmptyState>
+      ) : null}
     </div>
   );
 }

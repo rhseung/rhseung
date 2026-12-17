@@ -145,27 +145,29 @@ export function ResumePage() {
           </div>
         </header>
 
-        <section>
-          <h2 className={styles.label}>{m.resume_experience({}, { locale })}</h2>
-          {experience.map((job) => {
-            const text = job.text[locale];
-            return (
-              <div className={styles.row} key={job.slug}>
-                <b className={styles.title}>
-                  {text.org}, {text.role}
-                </b>
-                <span className={styles.date}>{span(job.start, job.end, locale)}</span>
-                <ul className={styles.bullets}>
-                  {text.achievements.map((line) => (
-                    <li className={styles.note} key={line}>
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </section>
+        {experience.length > 0 ? (
+          <section>
+            <h2 className={styles.label}>{m.resume_experience({}, { locale })}</h2>
+            {experience.map((job) => {
+              const text = job.text[locale];
+              return (
+                <div className={styles.row} key={job.slug}>
+                  <b className={styles.title}>
+                    {text.org}, {text.role}
+                  </b>
+                  <span className={styles.date}>{span(job.start, job.end, locale)}</span>
+                  <ul className={styles.bullets}>
+                    {text.achievements.map((line) => (
+                      <li className={styles.note} key={line}>
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </section>
+        ) : null}
 
         {pinned.length > 0 ? (
           <section>
@@ -181,38 +183,42 @@ export function ResumePage() {
         ) : null}
 
         <div className={styles.cols}>
-          <section>
-            <h2 className={styles.label}>{m.resume_education({}, { locale })}</h2>
-            {education.map((school) => {
-              const text = school.text[locale];
-              return (
-                <div className={styles.row} key={school.slug}>
-                  <b className={styles.title}>{text.org}</b>
-                  <span className={styles.date}>{span(school.start, school.end, locale)}</span>
-                  <span className={styles.note}>{text.role}</span>
-                  {text.achievements.length > 0 ? (
-                    <ul className={styles.bullets}>
-                      {text.achievements.map((line) => (
-                        <li className={styles.note} key={line}>
-                          {line}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+          {education.length > 0 ? (
+            <section>
+              <h2 className={styles.label}>{m.resume_education({}, { locale })}</h2>
+              {education.map((school) => {
+                const text = school.text[locale];
+                return (
+                  <div className={styles.row} key={school.slug}>
+                    <b className={styles.title}>{text.org}</b>
+                    <span className={styles.date}>{span(school.start, school.end, locale)}</span>
+                    <span className={styles.note}>{text.role}</span>
+                    {text.achievements.length > 0 ? (
+                      <ul className={styles.bullets}>
+                        {text.achievements.map((line) => (
+                          <li className={styles.note} key={line}>
+                            {line}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </section>
+          ) : null}
+          {awards.length > 0 ? (
+            <section>
+              <h2 className={styles.label}>{m.resume_awards({}, { locale })}</h2>
+              {awards.map((award) => (
+                <div className={styles.row} key={award.slug}>
+                  <b className={styles.title}>{award.text[locale].title}</b>
+                  <span className={styles.date}>{yearMonthLabel(award.date)}</span>
+                  <span className={styles.note}>{award.text[locale].issuer}</span>
                 </div>
-              );
-            })}
-          </section>
-          <section>
-            <h2 className={styles.label}>{m.resume_awards({}, { locale })}</h2>
-            {awards.map((award) => (
-              <div className={styles.row} key={award.slug}>
-                <b className={styles.title}>{award.text[locale].title}</b>
-                <span className={styles.date}>{yearMonthLabel(award.date)}</span>
-                <span className={styles.note}>{award.text[locale].issuer}</span>
-              </div>
-            ))}
-          </section>
+              ))}
+            </section>
+          ) : null}
         </div>
 
         <footer className={styles.foot}>

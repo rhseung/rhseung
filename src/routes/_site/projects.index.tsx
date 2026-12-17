@@ -22,6 +22,7 @@ function ProjectsRoute() {
     <ProjectListPage
       category={category}
       onCategoryChange={(value) => update({ category: value || undefined })}
+      onClear={() => update({ category: undefined, q: undefined })}
       onQueryChange={(value) => update({ q: value || undefined })}
       query={q}
     />

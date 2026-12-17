@@ -4,6 +4,7 @@ import { noteBodies, notes } from '@/shared/db';
 import { m } from '@/shared/i18n';
 import { dayLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { section } from '../section';
 
@@ -12,7 +13,6 @@ const all = '';
 const styles = {
   count: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
   date: css({ color: 'text.neutral', textAlign: 'end', textStyle: 'meta.c1' }),
-  empty: css({ paddingBlock: 'xl', textAlign: 'center', textStyle: 'body.b2' }),
   excerpt: css({
     lineHeight: 'loose',
     overflow: 'hidden',
@@ -79,7 +79,7 @@ export function NoteListPage({
         </div>
       ) : null}
       {visible.length === 0 ? (
-        <p className={styles.empty}>{m.note_empty()}</p>
+        <EmptyState icon={section.icon}>{m.note_empty()}</EmptyState>
       ) : (
         <div>
           {visible.map((note) => (

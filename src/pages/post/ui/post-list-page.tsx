@@ -3,6 +3,7 @@ import { css } from 'styled-system/css';
 import { posts } from '@/shared/db';
 import { m } from '@/shared/i18n';
 import { dayLabel } from '@/shared/lib/period';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { section } from '../section';
 
@@ -15,7 +16,6 @@ const styles = {
     smDown: { paddingBlockStart: 'none' },
     textStyle: 'meta.c1',
   }),
-  empty: css({ paddingBlock: 'xl', textAlign: 'center', textStyle: 'body.b2' }),
   head: css({ alignItems: 'baseline', display: 'flex', gap: 'heading' }),
   list: css({ boxShadow: 'divider.top' }),
   meta: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
@@ -46,7 +46,7 @@ export function PostListPage() {
         <span className={styles.count}>{posts.length}</span>
       </header>
       {posts.length === 0 ? (
-        <p className={styles.empty}>{m.post_empty()}</p>
+        <EmptyState icon={section.icon}>{m.post_empty()}</EmptyState>
       ) : (
         <div className={styles.list}>
           {posts.map((post) => (
