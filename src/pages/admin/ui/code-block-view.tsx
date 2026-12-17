@@ -8,6 +8,7 @@ import CheckIcon from '~icons/keyline-icons/check';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
 import { m } from '@/shared/i18n';
 import { ScrollArea } from '@/shared/ui/scroll-area';
+import { useDraftField } from './draft-field';
 
 interface Language {
   aliases: readonly string[];
@@ -123,6 +124,7 @@ function labelOf(id: string) {
 export function CodeBlockView(props: ReactNodeViewProps) {
   const language = attr(props, 'language');
   const [query, setQuery] = useState('');
+  const fileField = useDraftField(attr(props, 'file'), (file) => props.updateAttributes({ file }));
   return (
     <NodeViewWrapper className={styles.frame}>
       <div className={styles.head} contentEditable={false}>
@@ -130,10 +132,9 @@ export function CodeBlockView(props: ReactNodeViewProps) {
           aria-label={m.editor_file()}
           autoComplete="off"
           className={styles.caption}
-          onChange={(event) => props.updateAttributes({ file: event.target.value })}
+          {...fileField}
           placeholder={m.editor_file()}
           spellCheck={false}
-          value={attr(props, 'file')}
         />
         <Combobox.Root
           filter={(item: Language, input: string) => {

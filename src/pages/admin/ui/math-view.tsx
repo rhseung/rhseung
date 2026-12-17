@@ -7,6 +7,7 @@ import { css, cx } from 'styled-system/css';
 import temml from 'temml';
 import { m } from '@/shared/i18n';
 import { CodeField } from './code-field';
+import { useDraftField } from './draft-field';
 
 const styles = {
   block: css({
@@ -24,8 +25,8 @@ const styles = {
     justifyContent: 'space-between',
     paddingBlockStart: 'sm',
     paddingInline: 'md',
-  }),
     userSelect: 'none',
+  }),
   blockLabel: css({ color: 'text.neutral', textStyle: 'block.caption' }),
   empty: css({ color: 'text.neutral.subtle', fontStyle: 'italic' }),
   field: css({ minHeight: 'control', paddingBlock: 'sm', paddingInline: 'control.inline.tiny' }),
@@ -106,12 +107,18 @@ function useMathEditing(props: ReactNodeViewProps, field: RefObject<HTMLTextArea
     };
   }, [editor, field, selected, tex]);
 
+  const draft = useDraftField(tex, (next) => props.updateAttributes({ tex: next }));
   const fieldProps = {
     'aria-label': m.editor_math_source(),
-    onBlur: () => setEditing(false),
-    onChange: (event: { target: { value: string } }) =>
-      props.updateAttributes({ tex: event.target.value }),
-    onFocus: () => setEditing(true),
+    onBlur: () => {
+      draft.onBlur();
+      setEditing(false);
+    },
+    onChange: draft.onChange,
+    onFocus: () => {
+      draft.onFocus();
+      setEditing(true);
+    },
     onKeyDown: (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
       const done =
         event.key === 'Escape' ||
@@ -127,7 +134,7 @@ function useMathEditing(props: ReactNodeViewProps, field: RefObject<HTMLTextArea
     ref: field,
     rows: 1,
     spellCheck: false,
-    value: tex,
+    value: draft.value,
   };
 
   return { fieldProps, open: selected || editing, setEditing, tex };

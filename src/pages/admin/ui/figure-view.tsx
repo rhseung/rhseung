@@ -2,6 +2,7 @@ import type { ReactNodeViewProps } from '@tiptap/react';
 import { NodeViewContent, NodeViewWrapper } from '@tiptap/react';
 import { css } from 'styled-system/css';
 import { m } from '@/shared/i18n';
+import { useDraftField } from './draft-field';
 
 const styles = {
   caption: css({
@@ -28,6 +29,9 @@ const styles = {
 export function FigureView(props: ReactNodeViewProps) {
   const caption: unknown = props.node.attrs['caption'];
   const align: unknown = props.node.attrs['align'];
+  const captionField = useDraftField(typeof caption === 'string' ? caption : '', (next) =>
+    props.updateAttributes({ caption: next || null }),
+  );
   return (
     <NodeViewWrapper
       as="figure"
@@ -40,10 +44,9 @@ export function FigureView(props: ReactNodeViewProps) {
         autoComplete="off"
         className={styles.caption}
         contentEditable={false}
-        onChange={(event) => props.updateAttributes({ caption: event.target.value || null })}
+        {...captionField}
         placeholder={m.editor_caption()}
         spellCheck={false}
-        value={typeof caption === 'string' ? caption : ''}
       />
     </NodeViewWrapper>
   );

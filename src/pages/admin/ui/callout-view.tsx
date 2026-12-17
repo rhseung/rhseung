@@ -7,6 +7,7 @@ import type { CalloutTone } from '@/shared/lib/document';
 import { calloutTones } from '@/shared/lib/document';
 import { Callout, calloutHeading, calloutIcon, calloutLooks } from '@/shared/ui/markdown';
 import { Menu } from '@/shared/ui/menu';
+import { useDraftField } from './draft-field';
 
 const styles = {
   check: css({ marginInlineStart: 'auto' }),
@@ -37,6 +38,9 @@ export function CalloutView({ node, updateAttributes }: ReactNodeViewProps) {
   const tone = toneOf(node.attrs['tone']);
   const title: unknown = node.attrs['title'];
   const { icon: Icon, title: fallback } = calloutLooks[tone];
+  const titleField = useDraftField(typeof title === 'string' ? title : '', (next) =>
+    updateAttributes({ title: next || null }),
+  );
   return (
     <NodeViewWrapper>
       <Callout
@@ -46,10 +50,9 @@ export function CalloutView({ node, updateAttributes }: ReactNodeViewProps) {
             autoComplete="off"
             className={cx(calloutHeading, styles.title)}
             contentEditable={false}
-            onChange={(event) => updateAttributes({ title: event.target.value || null })}
+            {...titleField}
             placeholder={fallback()}
             spellCheck={false}
-            value={typeof title === 'string' ? title : ''}
           />
         }
         marker={
