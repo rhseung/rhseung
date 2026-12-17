@@ -4,10 +4,10 @@ import preview from '#.storybook/preview';
 import { IconButton } from '@/shared/ui/button';
 import { Tooltip, TooltipProvider } from '.';
 
-function Example() {
+function Example({ tone = 'neutral' }: { tone?: 'danger' | 'neutral' }) {
   return (
     <TooltipProvider>
-      <Tooltip label="검색">
+      <Tooltip label="검색" tone={tone}>
         <IconButton aria-label="검색">
           <SearchIcon aria-hidden />
         </IconButton>
@@ -22,5 +22,15 @@ export const Default = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole('button', { name: '검색' }));
     await waitFor(() => expect(screen.getByText('검색', { selector: 'div' })).toBeVisible());
+  },
+});
+
+export const Danger = meta.story({
+  args: { tone: 'danger' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole('button', { name: '검색' }));
+    await waitFor(() =>
+      expect(screen.getByText('검색', { selector: 'div' })).toHaveAttribute('data-tone', 'danger'),
+    );
   },
 });

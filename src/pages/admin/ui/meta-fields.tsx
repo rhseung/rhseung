@@ -41,7 +41,7 @@ const styles = {
     width: 'dot',
   }),
   group: css({
-    '&[data-invalid]': { color: 'text.danger' },
+    '&[data-invalid]': { color: 'text.on.danger.soft' },
     alignItems: 'center',
     display: 'inline-flex',
     gap: 'control.gap',
@@ -348,7 +348,13 @@ function Slug({
       </span>
     </span>
   );
-  return hint ? <Tooltip label={hint}>{field}</Tooltip> : field;
+  return hint ? (
+    <Tooltip label={hint} tone={invalid ? 'danger' : 'neutral'}>
+      {field}
+    </Tooltip>
+  ) : (
+    field
+  );
 }
 
 export function MetaFields({

@@ -6,6 +6,7 @@ const popup = css({
   _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
   _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
   '&:has(kbd)': { paddingInlineEnd: 'xs' },
+  '&[data-tone=danger]': { bg: 'bg.danger.soft', boxShadow: 'popup', color: 'text.on.danger.soft' },
   bg: 'bg.neutral.solid',
   borderRadius: 'md',
   color: 'text.on.neutral.solid',
@@ -62,12 +63,23 @@ function Label({ keys, label }: { keys: readonly string[] | undefined; label: Re
 }
 
 type Side = 'bottom' | 'left' | 'right' | 'top';
+type Tone = 'danger' | 'neutral';
 
-function Popup({ children, side }: { children: ReactNode; side: Side }) {
+function Popup({
+  children,
+  side,
+  tone = 'neutral',
+}: {
+  children: ReactNode;
+  side: Side;
+  tone?: Tone;
+}) {
   return (
     <BaseTooltip.Portal>
       <BaseTooltip.Positioner className={positioner} side={side} sideOffset={6}>
-        <BaseTooltip.Popup className={popup}>{children}</BaseTooltip.Popup>
+        <BaseTooltip.Popup className={popup} data-tone={tone}>
+          {children}
+        </BaseTooltip.Popup>
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>
   );
@@ -86,16 +98,18 @@ export function Tooltip({
   keys,
   label,
   side = 'bottom',
+  tone = 'neutral',
 }: {
   children: ReactElement;
   keys?: readonly string[];
   label: ReactNode;
   side?: Side;
+  tone?: Tone;
 }) {
   return (
     <BaseTooltip.Root>
       <BaseTooltip.Trigger render={children} />
-      <Popup side={side}>
+      <Popup side={side} tone={tone}>
         <Label keys={keys} label={label} />
       </Popup>
     </BaseTooltip.Root>
