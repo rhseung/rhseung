@@ -108,12 +108,13 @@ export function SideToc({ active, entries }: { active: string; entries: Heading[
     if (!element || !link) {
       return;
     }
-    const top = link.offsetTop - element.offsetTop;
+    const top =
+      link.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop;
     if (
       top < element.scrollTop ||
       top + link.offsetHeight > element.scrollTop + element.clientHeight
     ) {
-      element.scrollTop = top - element.clientHeight / 3;
+      element.scrollTo({ behavior: 'smooth', top: top - element.clientHeight / 3 });
     }
   }, [active]);
 
