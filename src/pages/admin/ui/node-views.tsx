@@ -60,10 +60,16 @@ function NoteLinkView(props: ReactNodeViewProps) {
   );
 }
 
+const footnote = css({
+  color: 'text.scheme',
+  paddingInline: 'segment.gap',
+  textStyle: 'caption.c2',
+});
+
 function FootnoteView(props: ReactNodeViewProps) {
   return (
-    <NodeViewWrapper as="sup" className={selected}>
-      [{attr(props, 'label')}]
+    <NodeViewWrapper as="sup" className={`${selected} ${footnote}`}>
+      {attr(props, 'label')}
     </NodeViewWrapper>
   );
 }

@@ -118,7 +118,7 @@ export const prose = css({
   },
   '& [data-footnote-backref]': { marginInlineStart: 'xs', textDecorationLine: 'none' },
   '& [data-footnote-ref]': {
-    color: 'text.neutral.strong',
+    color: 'text.scheme',
     paddingInline: 'segment.gap',
     textDecorationLine: 'none',
     textStyle: 'caption.c2',
