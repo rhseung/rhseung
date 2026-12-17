@@ -9,6 +9,7 @@ import { documentExtensions } from '@/shared/lib/document/schema';
 import { Keys } from '@/shared/ui/markdown';
 import { CodeBlockView } from './code-block-view';
 import { CodeHighlight } from './code-highlight';
+import { FigureView } from './figure-view';
 
 function attr(props: ReactNodeViewProps, name: string) {
   const value: unknown = props.node.attrs[name];
@@ -95,6 +96,7 @@ function StatView(props: ReactNodeViewProps) {
 
 const views: Partial<Record<string, ComponentType<ReactNodeViewProps>>> = {
   codeBlock: CodeBlockView,
+  figure: FigureView,
   footnoteReference: FootnoteView,
   keys: KeysView,
   mathBlock: MathView,
@@ -103,9 +105,24 @@ const views: Partial<Record<string, ComponentType<ReactNodeViewProps>>> = {
   stat: StatView,
 };
 
+function editable(extension: AnyExtension): AnyExtension {
+  if (extension.name === 'image') {
+    return extension.configure({
+      inline: true,
+      resize: {
+        alwaysPreserveAspectRatio: true,
+        directions: ['left', 'right'],
+        enabled: true,
+        minWidth: 120,
+      },
+    });
+  }
+  return extension;
+}
+
 export const editorExtensions: AnyExtension[] = [
   CodeHighlight,
-  ...documentExtensions.map((extension) => {
+  ...documentExtensions.map(editable).map((extension) => {
     const view = views[extension.name];
     return view
       ? extension.extend({
