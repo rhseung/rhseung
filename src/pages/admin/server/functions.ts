@@ -1,10 +1,32 @@
 import { createServerFn } from '@tanstack/react-start';
+import { getSchema } from '@tiptap/core';
+import type { JSONContent } from '@tiptap/core';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod/mini';
-import { listAdminContent, openD1 } from '@/shared/db/index.server';
+import {
+  documentWrites,
+  getDocumentEntry,
+  getProjectEntry,
+  listAdminContent,
+  openD1,
+  projectWrites,
+} from '@/shared/db/index.server';
+import { documentExtensions } from '@/shared/lib/document/schema';
+import { notFoundError } from '@/shared/lib/route';
+import { Temporal } from '@/shared/lib/temporal';
+import type { AdminEntry, EditorContext } from '../model/entry';
+import { editableKinds, saveInput } from '../model/entry';
 import { adminKindIds } from '../model/kinds';
 import { adminOverview, adminRows } from '../model/rows';
 import { adminOnly } from './access';
+
+const schema = getSchema(documentExtensions);
+
+function checkDocument(document: JSONContent | undefined) {
+  if (document) {
+    schema.nodeFromJSON(document).check();
+  }
+}
 
 export const getAdminOverview = createServerFn({ method: 'GET' })
   .middleware([adminOnly])
@@ -14,3 +36,92 @@ export const getAdminRows = createServerFn({ method: 'GET' })
   .middleware([adminOnly])
   .validator(z.object({ kind: z.enum(adminKindIds) }))
   .handler(async ({ data }) => adminRows(data.kind, await listAdminContent(openD1(env.DB))));
+
+export const getAdminEntry = createServerFn({ method: 'GET' })
+  .middleware([adminOnly])
+  .validator(z.object({ kind: z.enum(editableKinds), slug: z.string() }))
+  .handler(async ({ data }): Promise<{ context: EditorContext; entry: AdminEntry }> => {
+    const db = openD1(env.DB);
+    const content = await listAdminContent(db);
+    const context: EditorContext = {
+      categories: content.categories.map((item) => ({ label: item.label.ko, slug: item.slug })),
+      linkKinds: content.linkKinds.map((item) => ({ label: item.label.ko, slug: item.slug })),
+      slugs: content[data.kind].map((item) => item.slug),
+      tags: [...new Set([...content.posts, ...content.notes].flatMap((item) => item.tags))],
+    };
+    if (data.kind === 'projects') {
+      const row = await getProjectEntry(db, data.slug);
+      if (!row) {
+        throw notFoundError();
+      }
+      const { body, category, end, links, pinned, progress, slug, start, summary, title, wip } =
+        row;
+      return {
+        context,
+        entry: {
+          body,
+          category,
+          end,
+          kind: 'projects',
+          links,
+          pinned,
+          progress,
+          slug,
+          start,
+          summary,
+          title,
+          wip,
+        },
+      };
+    }
+    const row = await getDocumentEntry(db, data.kind, data.slug);
+    if (!row) {
+      throw notFoundError();
+    }
+    return {
+      context,
+      entry: {
+        body: row.body,
+        kind: data.kind,
+        publishedAt: row.publishedAt?.epochMilliseconds ?? null,
+        slug: row.slug,
+        summary: row.summary,
+        tags: row.tags,
+        title: row.title,
+        wip: row.wip,
+      },
+    };
+  });
+
+export const saveAdminEntry = createServerFn({ method: 'POST' })
+  .middleware([adminOnly])
+  .validator(saveInput)
+  .handler(async ({ data }) => {
+    const db = openD1(env.DB);
+    const { input, original } = data;
+    if (input.slug !== original) {
+      const taken =
+        data.kind === 'projects'
+          ? await getProjectEntry(db, input.slug)
+          : await getDocumentEntry(db, data.kind, input.slug);
+      if (taken) {
+        throw new Error('slug taken');
+      }
+    }
+    if (data.kind === 'projects') {
+      const { en, ko } = data.input.body;
+      checkDocument(ko);
+      checkDocument(en);
+      const body = { ...(ko ? { ko } : null), ...(en ? { en } : null) };
+      await db.batch(projectWrites(db, original, { ...data.input, body }));
+      return { publishedAt: null };
+    }
+    checkDocument(data.input.body);
+    const existing = await getDocumentEntry(db, data.kind, original);
+    if (!existing) {
+      throw notFoundError();
+    }
+    const publishedAt = existing.publishedAt ?? (data.input.wip ? null : Temporal.Now.instant());
+    await db.batch(documentWrites(db, data.kind, original, data.input, publishedAt));
+    return { publishedAt: publishedAt?.epochMilliseconds ?? null };
+  });
