@@ -235,6 +235,7 @@ export default defineConfig({
           neutral: {
             DEFAULT: { value: '{colors.neutral.8}' },
             strong: { value: '{colors.neutral.9}' },
+            subtle: { value: '{colors.mix.subtle}' },
           },
           on: {
             danger: {
@@ -243,7 +244,10 @@ export default defineConfig({
             },
             neutral: {
               soft: { value: '{colors.neutral.9}' },
-              solid: { value: '{colors.neutral.1}' },
+              solid: {
+                DEFAULT: { value: '{colors.neutral.1}' },
+                muted: { value: '{colors.mix.onSolidMuted}' },
+              },
             },
             scheme: {
               deep: byScheme(() => white, '{colors.neutral.1}'),
@@ -732,6 +736,12 @@ export default defineConfig({
         tick: { value: '1.8px' },
       },
       colors: {
+        mix: {
+          onSolidMuted: {
+            value: 'color-mix(in oklab, {colors.neutral.1} 55%, {colors.neutral.9})',
+          },
+          subtle: { value: 'color-mix(in oklab, {colors.neutral.8} 65%, {colors.neutral.1})' },
+        },
         paper: {
           DEFAULT: { value: white },
           ink: { value: ink },
@@ -894,6 +904,7 @@ export default defineConfig({
           end: { value: '96px' },
           wide: { value: 'calc({sizes.page} + {spacing.toc.gap} + {sizes.toc})' },
         },
+        picker: { cell: { value: '40px' }, DEFAULT: { value: '260px' }, list: { value: '280px' } },
         post: { date: { value: '110px' } },
         rail: { value: '120px' },
         screen: { value: '100dvh' },
