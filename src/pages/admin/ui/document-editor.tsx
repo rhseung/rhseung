@@ -139,6 +139,7 @@ const surface = css({
     gap: 'sm',
     textStyle: 'block.note',
   },
+  '& [data-type=footnoteDefinition] + [data-type=footnoteDefinition]': { marginBlockStart: 'xs' },
   '& [data-type=footnoteDefinition] > p': { flex: '1', marginBlock: 'none' },
   '& img:not(.ProseMirror-separator)': {
     borderRadius: 'lg',
