@@ -22,7 +22,7 @@ const styles = {
   cover: css({
     aspectRatio: '4 / 3',
     bg: 'bg.neutral.soft',
-    borderRadius: 'standard',
+    borderRadius: 'md',
     overflow: 'hidden',
     width: 'thumb',
   }),
@@ -54,7 +54,7 @@ const styles = {
       textUnderlineOffset: '3px',
     },
     bg: 'bg.card',
-    borderRadius: 'panel',
+    borderRadius: '3xl',
     color: 'inherit',
     display: 'grid',
     gap: 'lg',

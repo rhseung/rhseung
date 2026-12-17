@@ -14,7 +14,7 @@ const styles = {
   aside: css({ display: 'none', paddingBlockStart: 'toc.top', xl: { display: 'block' } }),
   card: css({
     bg: 'bg.surface',
-    borderRadius: 'container',
+    borderRadius: 'lg',
     boxShadow: 'ring',
     color: 'inherit',
     display: 'flex',

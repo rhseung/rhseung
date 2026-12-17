@@ -16,7 +16,7 @@ const styles = {
   }),
   card: css({
     _hover: { bg: 'bg.block' },
-    borderRadius: 'container',
+    borderRadius: 'lg',
     boxShadow: 'ring',
     color: 'inherit',
     display: 'flex',

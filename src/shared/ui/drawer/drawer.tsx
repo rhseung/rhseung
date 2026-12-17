@@ -20,7 +20,7 @@ const popup = css({
   _swiping: { transitionDuration: 'instant' },
   '&[data-swipe-direction=down]': {
     '--drawer-hidden': 'translateY(100%)',
-    borderTopRadius: 'sheet',
+    borderTopRadius: 'xl',
     boxShadow: 'sheet',
     insetBlockEnd: 'none',
     insetInline: 'none',
@@ -29,7 +29,7 @@ const popup = css({
   },
   '&[data-swipe-direction=right]': {
     '--drawer-hidden': 'translateX(calc(100% + {spacing.sm}))',
-    borderRadius: 'container',
+    borderRadius: 'lg',
     insetBlock: 'sm',
     insetInlineEnd: 'sm',
     maxWidth: 'drawer.max',

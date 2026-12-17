@@ -36,7 +36,7 @@ const styles = {
   sheet: css({
     '& a': {
       _hover: { bg: 'text.neutral.strong/6', color: 'text.neutral.strong' },
-      borderRadius: 'standard',
+      borderRadius: 'md',
       color: 'text.neutral',
       display: 'block',
       paddingBlock: 'sm',

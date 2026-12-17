@@ -7,7 +7,7 @@ const popup = css({
   _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
   _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
   bg: 'bg.surface',
-  borderRadius: 'container',
+  borderRadius: 'lg',
   boxShadow: 'popup',
   display: 'flex',
   flexDirection: 'column',
@@ -24,7 +24,7 @@ const item = cva({
   base: {
     '& svg': { color: 'text.neutral', flex: 'none', height: 'icon', width: 'icon' },
     alignItems: 'center',
-    borderRadius: 'standard',
+    borderRadius: 'md',
     color: 'text.neutral.strong',
     cursor: 'pointer',
     display: 'flex',

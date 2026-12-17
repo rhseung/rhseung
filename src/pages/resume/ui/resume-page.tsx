@@ -70,7 +70,7 @@ const styles = {
     },
     aspectRatio: '210 / 297',
     bg: 'bg.paper',
-    borderRadius: 'indicator',
+    borderRadius: 'xs',
     boxShadow: 'lift',
     color: 'text.paper',
     display: 'flex',

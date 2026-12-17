@@ -27,7 +27,7 @@ const styles = {
   summary: css({
     '&::-webkit-details-marker': { display: 'none' },
     alignItems: 'flex-start',
-    borderRadius: 'indicator',
+    borderRadius: 'md',
     color: 'text.neutral.strong',
     cursor: 'pointer',
     display: 'flex',

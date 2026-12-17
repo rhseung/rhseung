@@ -4,7 +4,7 @@ import { css } from 'styled-system/css';
 const kbd = css({
   alignItems: 'center',
   bg: 'text.neutral.strong/10',
-  borderRadius: 'tile.sm',
+  borderRadius: 'xs',
   color: 'inherit',
   display: 'inline-flex',
   height: 'kbd',

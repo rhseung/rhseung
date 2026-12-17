@@ -7,7 +7,7 @@ const popup = css({
   _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
   '&:has(kbd)': { paddingInlineEnd: 'xs' },
   bg: 'bg.neutral.solid',
-  borderRadius: 'standard',
+  borderRadius: 'md',
   color: 'text.on.neutral.solid',
   maxWidth: 'dialog',
   paddingBlock: 'xs',
@@ -29,7 +29,7 @@ const keyGroup = css({ display: 'inline-flex', gap: 'segment.gap' });
 const key = css({
   alignItems: 'center',
   bg: 'text.on.neutral.solid/15',
-  borderRadius: 'tile.sm',
+  borderRadius: 'xs',
   display: 'inline-flex',
   height: 'kbd.compact',
   justifyContent: 'center',

@@ -33,7 +33,7 @@ const styles = {
   body: css({ marginBlockStart: 'detail.block' }),
   card: css({
     _hover: { bg: 'bg.neutral.soft' },
-    borderRadius: 'container',
+    borderRadius: 'lg',
     boxShadow: 'ring',
     color: 'inherit',
     display: 'flex',
@@ -49,7 +49,7 @@ const styles = {
   cover: css({
     aspectRatio: '16 / 9',
     bg: 'bg.neutral.soft',
-    borderRadius: 'container',
+    borderRadius: 'lg',
     boxShadow: 'ring',
     overflow: 'hidden',
   }),

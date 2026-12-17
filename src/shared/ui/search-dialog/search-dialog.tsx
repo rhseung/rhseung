@@ -92,7 +92,7 @@ const styles = {
   }),
   item: css({
     alignItems: 'center',
-    borderRadius: 'standard',
+    borderRadius: 'md',
     color: 'text.neutral.strong',
     cursor: 'pointer',
     display: 'flex',
@@ -129,7 +129,7 @@ const styles = {
     _ending: { opacity: 'hidden', transform: 'translateY(-6px) scale(.985)' },
     _starting: { opacity: 'hidden', transform: 'translateY(-6px) scale(.985)' },
     bg: 'bg.surface',
-    borderRadius: 'container',
+    borderRadius: 'lg',
     boxShadow: 'popup',
     display: 'flex',
     flexDirection: 'column',
@@ -177,13 +177,13 @@ const styles = {
   tile: css({
     alignItems: 'center',
     bg: 'bg.neutral.soft',
-    borderRadius: 'tile.md',
+    borderRadius: 'sm',
     color: 'text.neutral',
     display: 'grid',
     flex: 'none',
     height: 'tile.sm',
     placeItems: 'center',
-    smDown: { borderRadius: 'standard', height: 'tile.md', width: 'tile.md' },
+    smDown: { borderRadius: 'md', height: 'tile.md', width: 'tile.md' },
     width: 'tile.sm',
   }),
   title: css({

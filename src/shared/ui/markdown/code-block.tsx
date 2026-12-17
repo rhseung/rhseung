@@ -96,7 +96,7 @@ const styles = {
     '& [data-token=string]': { color: 'text.code.string' },
     '& [data-token=type]': { color: 'text.code.type' },
     bg: 'bg.neutral.soft',
-    borderRadius: 'container',
+    borderRadius: 'lg',
     color: 'text.neutral.strong',
     minWidth: 'zero',
     overflow: 'hidden',

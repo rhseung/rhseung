@@ -19,7 +19,7 @@ const callout = cva({
   base: {
     '& :is(p, ul, ol)': { marginBlock: 'none' },
     '& :is(p + p, p + ul, p + ol, ul + p, ol + p)': { marginBlockStart: 'sm' },
-    borderRadius: 'container',
+    borderRadius: 'lg',
     columnGap: 'stack',
     display: 'grid',
     gridTemplateColumns: 'auto minmax(0, 1fr)',
