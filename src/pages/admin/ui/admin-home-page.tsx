@@ -11,7 +11,7 @@ const styles = {
   card: css({
     _active: { transform: 'scale(0.98)' },
     bg: 'bg.scheme.deep',
-    borderRadius: '2xl',
+    borderRadius: '3xl',
     color: 'text.on.scheme.deep',
     display: 'flex',
     flexDirection: 'column',
@@ -77,7 +77,7 @@ const styles = {
   row: css({
     alignItems: 'center',
     bg: 'bg.card',
-    borderRadius: 'md',
+    borderRadius: 'lg',
     display: 'flex',
     gap: 'stack',
     paddingBlock: 'stack',
@@ -109,28 +109,31 @@ export function AdminHomePage({ overview }: { overview: AdminOverview }) {
         <SquarePenIcon aria-hidden className={styles.headingIcon} />
         {m.admin_title()}
       </h1>
-      <section aria-label={m.admin_overview()} className={styles.grid}>
-        {content.map((kind) => {
-          const { hue, icon: Icon, label } = adminKinds[kind];
-          return (
-            <Link
-              className={styles.card}
-              data-scheme={hue}
-              key={kind}
-              params={{ kind }}
-              to="/admin/$kind"
-            >
-              <span aria-hidden className={styles.watermark}>
-                <Icon />
-              </span>
-              <span className={styles.label}>
-                <Icon aria-hidden />
-                <span className={styles.labelText}>{label()}</span>
-              </span>
-              <span className={styles.count}>{overview.counts[kind] ?? 0}</span>
-            </Link>
-          );
-        })}
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>{m.admin_content()}</h2>
+        <div className={styles.grid}>
+          {content.map((kind) => {
+            const { hue, icon: Icon, label } = adminKinds[kind];
+            return (
+              <Link
+                className={styles.card}
+                data-scheme={hue}
+                key={kind}
+                params={{ kind }}
+                to="/admin/$kind"
+              >
+                <span aria-hidden className={styles.watermark}>
+                  <Icon />
+                </span>
+                <span className={styles.label}>
+                  <Icon aria-hidden />
+                  <span className={styles.labelText}>{label()}</span>
+                </span>
+                <span className={styles.count}>{overview.counts[kind] ?? 0}</span>
+              </Link>
+            );
+          })}
+        </div>
       </section>
       {overview.recent.length > 0 ? (
         <section className={styles.section}>

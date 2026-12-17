@@ -109,5 +109,6 @@
   "admin_no_match": "Nothing matches",
   "admin_view_site": "View on site",
   "admin_education": "Education",
-  "admin_experience": "Experience"
+  "admin_experience": "Experience",
+  "admin_content": "Content"
 }
