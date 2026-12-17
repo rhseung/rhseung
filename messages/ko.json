@@ -219,5 +219,6 @@
   "editor_keys": "단축키",
   "editor_keys_hint": "키 이름을 띄어 써요. 예: cmd shift p",
   "editor_note_find": "노트 찾기",
-  "editor_note_empty": "맞는 노트가 없어요"
+  "editor_note_empty": "맞는 노트가 없어요",
+  "editor_link_delete": "링크 빼기"
 }

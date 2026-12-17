@@ -5,7 +5,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import CheckIcon from '~icons/keyline-icons/check';
 import CircleAlertIcon from '~icons/keyline-icons/circle-alert';
-import PlusIcon from '~icons/keyline-icons/plus';
 import { m } from '@/shared/i18n';
 import type { Heading } from '@/shared/lib/markdown';
 import { DetailLayout } from '@/shared/ui/detail-layout';
@@ -18,6 +17,7 @@ import { untitled } from '../model/entry';
 import { deleteAdminEntry, saveAdminEntry } from '../server/functions';
 import type { EditorHeading, EditorNav } from './document-editor';
 import { DocumentEditor } from './document-editor';
+import { LinksField } from './links-field';
 import type { SlugProblem } from './meta-fields';
 import { MetaFields } from './meta-fields';
 
@@ -41,39 +41,6 @@ const styles = {
     insetBlockStart: 'page.top',
     position: 'sticky',
   }),
-  sideAdd: css({
-    '& svg': { height: 'icon.tiny', width: 'icon.tiny' },
-    alignItems: 'center',
-    color: 'text.neutral',
-    cursor: 'pointer',
-    display: 'inline-flex',
-    gap: 'xs',
-    paddingBlock: 'toc.item',
-    textStyle: 'block.toc',
-  }),
-  sideItem: css({
-    _hover: { color: 'text.neutral.strong' },
-    '&[data-depth="3"]': { paddingInlineStart: 'toc.indent' },
-    '& svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
-    alignItems: 'center',
-    color: 'text.neutral',
-    cursor: 'pointer',
-    display: 'flex',
-    gap: 'xs',
-    overflow: 'hidden',
-    paddingBlock: 'toc.item',
-    textAlign: 'start',
-    textOverflow: 'ellipsis',
-    textStyle: 'block.toc',
-    whiteSpace: 'nowrap',
-  }),
-  sideLabel: css({
-    color: 'text.neutral.strong',
-    fontWeight: 'semibold',
-    marginBlockEnd: 'xs',
-    textStyle: 'block.toc',
-  }),
-  sideSection: css({ display: 'flex', flexDirection: 'column' }),
   status: css({
     '&[data-tone=danger]': { color: 'text.danger' },
     '& svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
@@ -241,12 +208,14 @@ function Side({
   entries,
   entry,
   linkKinds,
+  onChange,
   onPick,
 }: {
   active: string;
   entries: Heading[];
   entry: AdminEntry;
   linkKinds: EditorContext['linkKinds'];
+  onChange: (patch: Partial<ProjectEntry>) => void;
   onPick: TocPick;
 }) {
   const toc =
@@ -257,19 +226,7 @@ function Side({
   return (
     <div className={styles.side}>
       {toc}
-      <section className={styles.sideSection}>
-        <span className={styles.sideLabel}>{m.editor_links()}</span>
-        {entry.links.map((link) => (
-          <span className={styles.sideItem} key={link.url}>
-            {linkKinds.find((kind) => kind.slug === link.kind)?.label ?? link.kind}{' '}
-            {link.url.replace(/^https?:\/\//, '')}
-          </span>
-        ))}
-        <button className={styles.sideAdd} type="button">
-          <PlusIcon aria-hidden />
-          {m.editor_link_add()}
-        </button>
-      </section>
+      <LinksField kinds={linkKinds} links={entry.links} onChange={(links) => onChange({ links })} />
     </div>
   );
 }
@@ -413,6 +370,7 @@ export function AdminEditorPage({
           entries={entries}
           entry={entry}
           linkKinds={context.linkKinds}
+          onChange={(patch) => change(merge(latest.current, patch))}
           onPick={pick}
         />
       }

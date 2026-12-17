@@ -219,5 +219,6 @@
   "editor_keys": "Shortcut",
   "editor_keys_hint": "Separate key names with spaces, like cmd shift p",
   "editor_note_find": "Find a note",
-  "editor_note_empty": "No matching notes"
+  "editor_note_empty": "No matching notes",
+  "editor_link_delete": "Remove link"
 }
