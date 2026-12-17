@@ -155,8 +155,12 @@ function lineElement(kind: string, children: ElementContent[]): Element {
   };
 }
 
-export async function codeBlock(code: string, lang: string | undefined, meta: string | undefined) {
-  const file = info(meta);
+function fileOf(code: Element) {
+  const file = code.properties['dataFile'];
+  return typeof file === 'string' ? file : info(code.data?.meta ?? undefined);
+}
+
+export async function codeBlock(code: string, lang: string | undefined, file: string) {
   const source = code.replace(/\n$/, '');
   const shell = lang !== undefined && shellLanguages.has(lang) && !file;
   const diff = lang === 'diff';
@@ -215,7 +219,7 @@ export function rehypeCodeBlocks() {
         return;
       }
       pending.push(
-        codeBlock(toString(code), language(code), code.data?.meta ?? undefined).then((block) => {
+        codeBlock(toString(code), language(code), fileOf(code)).then((block) => {
           parent.children[index] = block;
         }),
       );
