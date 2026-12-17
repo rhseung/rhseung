@@ -14,7 +14,7 @@ export type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 const styles = {
   addressForm: css({ alignItems: 'center', display: 'flex', gap: 'xs' }),
   addressInput: css({
-    _placeholder: { color: 'text.neutral.subtle' },
+    _placeholder: { color: 'text.placeholder' },
     bg: 'transparent',
     color: 'text.neutral.strong',
     flex: '1',

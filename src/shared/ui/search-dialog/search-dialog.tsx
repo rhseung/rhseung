@@ -83,7 +83,7 @@ const styles = {
   }),
   icon: css({ color: 'text.neutral', flex: 'none', height: 'icon', width: 'icon' }),
   input: css({
-    _placeholder: { color: 'text.neutral' },
+    _placeholder: { color: 'text.placeholder' },
     bg: 'transparent',
     color: 'text.neutral.strong',
     flex: '1',

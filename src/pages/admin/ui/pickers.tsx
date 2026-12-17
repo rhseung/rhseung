@@ -211,7 +211,7 @@ const tagStyles = {
     textStyle: 'body.b3',
   }),
   filter: css({
-    _placeholder: { color: 'text.neutral.subtle' },
+    _placeholder: { color: 'text.placeholder' },
     bg: 'bg.neutral.soft',
     borderRadius: 'md',
     color: 'text.neutral.strong',

@@ -5,7 +5,7 @@ import { m } from '@/shared/i18n';
 
 const styles = {
   caption: css({
-    _placeholder: { color: 'text.neutral.subtle' },
+    _placeholder: { color: 'text.placeholder' },
     bg: 'transparent',
     color: 'text.neutral',
     outline: 'none',

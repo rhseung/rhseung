@@ -21,7 +21,7 @@ const languages: Language[] = bundledLanguagesInfo
 
 const styles = {
   caption: css({
-    _placeholder: { color: 'text.neutral.subtle' },
+    _placeholder: { color: 'text.placeholder' },
     bg: 'transparent',
     color: 'text.neutral.strong',
     flex: '1',
@@ -36,7 +36,7 @@ const styles = {
     width: 'icon',
   }),
   filter: css({
-    _placeholder: { color: 'text.neutral.subtle' },
+    _placeholder: { color: 'text.placeholder' },
     bg: 'bg.neutral.soft',
     borderRadius: 'md',
     color: 'text.neutral.strong',

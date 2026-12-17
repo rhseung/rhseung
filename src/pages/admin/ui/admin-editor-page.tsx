@@ -92,7 +92,7 @@ const styles = {
     display: 'grid',
   }),
   summary: css({
-    _placeholder: { color: 'text.neutral' },
+    _placeholder: { color: 'text.placeholder' },
     bg: 'transparent',
     color: 'text.neutral',
     outline: 'none',
@@ -102,7 +102,7 @@ const styles = {
     width: 'full',
   }),
   title: css({
-    _placeholder: { color: 'text.neutral' },
+    _placeholder: { color: 'text.placeholder' },
     '&[data-invalid]::placeholder': { color: 'text.danger' },
     bg: 'transparent',
     color: 'text.neutral.strong',

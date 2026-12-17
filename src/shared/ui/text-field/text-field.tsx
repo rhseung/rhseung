@@ -17,7 +17,7 @@ const field = css({
 });
 
 const input = css({
-  _placeholder: { color: 'text.neutral' },
+  _placeholder: { color: 'text.placeholder' },
   bg: 'transparent',
   color: 'inherit',
   flex: '1',

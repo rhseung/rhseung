@@ -49,7 +49,7 @@ const styles = {
 
 const surface = css({
   '& .is-editor-empty:first-child::before': {
-    color: 'text.neutral',
+    color: 'text.placeholder',
     content: 'attr(data-placeholder)',
     float: 'left',
     height: 'zero',

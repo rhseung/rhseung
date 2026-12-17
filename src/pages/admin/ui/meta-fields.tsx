@@ -48,7 +48,7 @@ const styles = {
   }),
   groupIcon: css({ flex: 'none', height: 'icon.tiny', width: 'icon.tiny' }),
   input: css({
-    _placeholder: { color: 'text.neutral.subtle' },
+    _placeholder: { color: 'text.placeholder' },
     bg: 'transparent',
     color: 'inherit',
     fieldSizing: 'content',

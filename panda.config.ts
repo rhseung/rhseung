@@ -279,6 +279,7 @@ export default defineConfig({
             DEFAULT: { value: '{colors.paper.ink}' },
             muted: { value: '{colors.paper.muted}' },
           },
+          placeholder: { value: '{colors.mix.placeholder}' },
           scheme: byScheme((hue) => `{colors.text.${hue}}`, '{colors.neutral.9}'),
           ...perHue((hue) => ({ value: `{colors.${hue}.8}` })),
         },
@@ -758,6 +759,9 @@ export default defineConfig({
       },
       colors: {
         mix: {
+          placeholder: {
+            value: 'color-mix(in oklab, {colors.neutral.8} 42%, {colors.neutral.1})',
+          },
           onSolidMuted: {
             value: 'color-mix(in oklab, {colors.neutral.1} 55%, {colors.neutral.9})',
           },
