@@ -85,6 +85,11 @@ const styles = {
     textStyle: 'meta.c1',
     whiteSpace: 'nowrap',
   }),
+  statusLabels: css({
+    '& > :not([data-shown])': { visibility: 'hidden' },
+    '& > *': { gridArea: '1 / 1' },
+    display: 'grid',
+  }),
   summary: css({
     _placeholder: { color: 'text.neutral' },
     bg: 'transparent',
@@ -197,28 +202,26 @@ function LineField({
   );
 }
 
+const statusLabels = {
+  blocked: m.editor_save_blocked,
+  failed: m.editor_save_failed,
+  saved: m.editor_saved,
+  saving: m.editor_saving,
+};
+
 function Status({ status }: { status: SaveStatus }) {
   const danger = status === 'blocked' || status === 'failed';
   const Icon = danger ? CircleAlertIcon : CheckIcon;
-  const label = {
-    blocked: m.editor_save_blocked,
-    failed: m.editor_save_failed,
-    saved: m.editor_saved,
-    saving: m.editor_saving,
-  }[status]();
   return (
     <span className={styles.status} data-tone={danger ? 'danger' : undefined} role="status">
-      {status === 'saving' ? (
-        <>
-          <Spinner />
-          <PendingText>{label}</PendingText>
-        </>
-      ) : (
-        <>
-          <Icon aria-hidden />
-          {label}
-        </>
-      )}
+      {status === 'saving' ? <Spinner /> : <Icon aria-hidden />}
+      <span className={styles.statusLabels}>
+        {Object.entries(statusLabels).map(([key, label]) => (
+          <span data-shown={key === status ? '' : undefined} key={key}>
+            {key === 'saving' ? <PendingText>{label()}</PendingText> : label()}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
