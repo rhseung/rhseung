@@ -548,6 +548,18 @@ export default defineConfig({
           },
         },
       },
+      numeric: {
+        display: {
+          value: {
+            fontFamily: 'numeric',
+            fontSize: 'h2',
+            fontVariantNumeric: 'tabular-nums',
+            fontWeight: 'bold',
+            letterSpacing: 'numeric',
+            lineHeight: 'compact',
+          },
+        },
+      },
       prose: {
         body: {
           value: { fontFamily: 'sans', fontSize: 'b1', letterSpacing: 'none', lineHeight: 'prose' },
@@ -743,6 +755,7 @@ export default defineConfig({
       },
       fonts: {
         mono: { value: "'Paper Mono Variable', ui-monospace, monospace" },
+        numeric: { value: "'Allo Numeric', 'Pretendard GOV Variable', system-ui, sans-serif" },
         sans: { value: "'Pretendard GOV Variable', system-ui, sans-serif" },
       },
       fontSizes: {
@@ -790,6 +803,7 @@ export default defineConfig({
         h6: { value: '-0.01em' },
         label: { value: '0.08em' },
         none: { value: '0' },
+        numeric: { value: '-0.04em' },
       },
       lineHeights: {
         block: { value: '24px' },
