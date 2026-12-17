@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router';
 import { sectionIds, sections } from '@/registries.gen';
-import { m } from '@/shared/i18n';
+import { m, useLocale } from '@/shared/i18n';
 import { SiteShell } from '@/shared/ui/site-shell';
 
 const navSections = sectionIds.map((id) => sections[id]);
@@ -8,6 +8,7 @@ const navSections = sectionIds.map((id) => sections[id]);
 export const Route = createFileRoute('/_site')({ component: SiteLayout });
 
 function SiteLayout() {
+  const locale = useLocale();
   const searchGroups = [
     {
       items: navSections.map((section) => ({
@@ -21,7 +22,7 @@ function SiteLayout() {
     },
   ];
   return (
-    <SiteShell searchGroups={searchGroups} sections={navSections}>
+    <SiteShell key={locale} searchGroups={searchGroups} sections={navSections}>
       <Outlet />
     </SiteShell>
   );

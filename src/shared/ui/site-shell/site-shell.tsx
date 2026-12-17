@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { css, cx } from 'styled-system/css';
 import ChevronRightIcon from '~icons/keyline-icons/chevron-right';
-import { getLocale, localizeHref, m } from '@/shared/i18n';
+import { changeLocale, getLocale, m } from '@/shared/i18n';
 import { buttonStyle } from '@/shared/ui/button';
 import type { SearchGroup } from '@/shared/ui/search-dialog';
 import { SearchDialog } from '@/shared/ui/search-dialog';
@@ -58,18 +58,18 @@ const styles = {
 };
 
 function LocaleSwitch() {
-  const { pathname } = useLocation();
   const other = getLocale() === 'ko' ? 'en' : 'ko';
   return (
     <Tooltip label={m.locale_switch()}>
-      <a
+      <button
         aria-label={m.locale_switch()}
         className={buttonStyle({ shape: 'icon' })}
-        href={localizeHref(pathname, { locale: other })}
-        hrefLang={other}
+        lang={other}
+        onClick={() => changeLocale(other)}
+        type="button"
       >
         {m.locale_switch_short()}
-      </a>
+      </button>
     </Tooltip>
   );
 }
