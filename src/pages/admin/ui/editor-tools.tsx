@@ -2,12 +2,15 @@ import { Popover } from '@base-ui/react/popover';
 import { Toolbar } from '@base-ui/react/toolbar';
 import type { Editor } from '@tiptap/react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import HighlighterIcon from '~icons/keyline-icons/highlighter';
+import UploadIcon from '~icons/keyline-icons/upload';
 import { m } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
 import { Menu } from '@/shared/ui/menu';
+import { Spinner } from '@/shared/ui/pending';
+import { imageFiles } from './upload-image';
 
 export type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -74,6 +77,7 @@ const styles = {
     height: 'icon',
     width: 'icon',
   }),
+  picker: css({ display: 'none' }),
   separator: css({
     alignSelf: 'center',
     bg: 'border.neutral',
@@ -123,15 +127,20 @@ export function AddressTool({
   current,
   icon: Glyph,
   label,
+  onFiles,
   onRemove,
   onSubmit,
+  pending = false,
 }: {
   current?: string;
   icon: Icon;
   label: string;
+  onFiles?: (files: File[]) => void;
   onRemove?: () => void;
   onSubmit: (address: string) => void;
+  pending?: boolean;
 }) {
+  const picker = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [address, setAddress] = useState('');
   const close = () => {
@@ -153,7 +162,7 @@ export function AddressTool({
         render={<Popover.Trigger />}
         title={label}
       >
-        <Glyph aria-hidden />
+        {pending ? <Spinner /> : <Glyph aria-hidden />}
       </Toolbar.Button>
       <Popover.Portal>
         <Popover.Positioner className={css({ zIndex: 'popup' })} side="top" sideOffset={8}>
@@ -180,6 +189,30 @@ export function AddressTool({
                 value={address}
               />
               <div className={styles.addressActions}>
+                {onFiles ? (
+                  <span className={styles.addressRemove}>
+                    <input
+                      accept="image/*"
+                      className={styles.picker}
+                      multiple
+                      onChange={(event) => {
+                        const files = imageFiles(event.target.files);
+                        event.target.value = '';
+                        if (files.length > 0) {
+                          onFiles(files);
+                          close();
+                        }
+                      }}
+                      ref={picker}
+                      tabIndex={-1}
+                      type="file"
+                    />
+                    <Button onClick={() => picker.current?.click()} type="button" variant="soft">
+                      <UploadIcon aria-hidden />
+                      {m.editor_image_upload()}
+                    </Button>
+                  </span>
+                ) : null}
                 {current !== undefined && onRemove ? (
                   <span className={styles.addressRemove}>
                     <Button

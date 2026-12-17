@@ -211,5 +211,7 @@
   "editor_cancel": "Cancel",
   "editor_highlight_clear": "Remove highlight",
   "editor_subscript": "Subscript",
-  "editor_superscript": "Superscript"
+  "editor_superscript": "Superscript",
+  "editor_image_upload": "Upload file",
+  "editor_upload_failed": "Upload failed"
 }

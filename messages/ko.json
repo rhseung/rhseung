@@ -211,5 +211,7 @@
   "editor_cancel": "취소",
   "editor_highlight_clear": "형광펜 지우기",
   "editor_subscript": "아래 첨자",
-  "editor_superscript": "위 첨자"
+  "editor_superscript": "위 첨자",
+  "editor_image_upload": "파일 올리기",
+  "editor_upload_failed": "올리기 실패"
 }

@@ -22,7 +22,7 @@ import type { SlugProblem } from './meta-fields';
 import { MetaFields } from './meta-fields';
 
 type Locale = 'en' | 'ko';
-type SaveStatus = 'blocked' | 'failed' | 'saved' | 'saving';
+type SaveStatus = 'blocked' | 'failed' | 'saved' | 'saving' | 'uploadFailed';
 
 const styles = {
   header: css({
@@ -213,10 +213,11 @@ const statusLabels = {
   failed: m.editor_save_failed,
   saved: m.editor_saved,
   saving: m.editor_saving,
+  uploadFailed: m.editor_upload_failed,
 };
 
 function Status({ status }: { status: SaveStatus }) {
-  const danger = status === 'blocked' || status === 'failed';
+  const danger = status === 'blocked' || status === 'failed' || status === 'uploadFailed';
   const Icon = danger ? CircleAlertIcon : CheckIcon;
   return (
     <span className={styles.status} data-tone={danger ? 'danger' : undefined} role="status">
@@ -426,6 +427,7 @@ export function AdminEditorPage({
         notes={new Map(context.notes.map((note) => [note.slug, note.title]))}
         onChange={(body) => change(withBody(latest.current, locale, body))}
         onHeadings={(headings, next) => setOutline({ headings, nav: next })}
+        onUploadError={() => setStatus('uploadFailed')}
         status={<Status status={shown} />}
       />
     </DetailLayout>

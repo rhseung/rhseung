@@ -4,7 +4,7 @@ import { Placeholder } from '@tiptap/extensions';
 import type { Editor } from '@tiptap/react';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { css, cx } from 'styled-system/css';
 import BoldIcon from '~icons/keyline-icons/bold';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
@@ -33,6 +33,7 @@ import { Menu } from '@/shared/ui/menu';
 import { EditorContextMenu, SelectionBubble } from './editor-menus';
 import { AddressTool, HighlightMenu, hues, Tool, ToolMenu, toolStyles } from './editor-tools';
 import { editorExtensions, NoteTitles } from './node-views';
+import { imageFiles, uploadImage } from './upload-image';
 
 const styles = {
   toolbar: css({
@@ -159,7 +160,33 @@ function insertMath(editor: Editor, type: 'mathBlock' | 'mathInline') {
   }
 }
 
-function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }) {
+function figure(src: string): JSONContent {
+  return {
+    attrs: { align: 'center', caption: null },
+    content: [{ content: [{ attrs: { alt: '', src }, type: 'image' }], type: 'paragraph' }],
+    type: 'figure',
+  };
+}
+
+function insertFigure(editor: Editor, src: string, at?: number) {
+  if (at === undefined) {
+    editor.chain().focus().insertContent(figure(src)).run();
+  } else {
+    editor.chain().insertContentAt(at, figure(src)).run();
+  }
+}
+
+function EditorToolbar({
+  editor,
+  onFiles,
+  status,
+  uploading,
+}: {
+  editor: Editor;
+  onFiles: (files: File[]) => void;
+  status: ReactNode;
+  uploading: boolean;
+}) {
   const state = useEditorState({
     editor,
     selector: ({ editor: current }) => ({
@@ -260,13 +287,9 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
       <AddressTool
         icon={ImageIcon}
         label={m.editor_image_url()}
-        onSubmit={(src) =>
-          insert({
-            attrs: { align: 'center', caption: null },
-            content: [{ content: [{ attrs: { alt: '', src }, type: 'image' }], type: 'paragraph' }],
-            type: 'figure',
-          })
-        }
+        onFiles={onFiles}
+        onSubmit={(src) => insertFigure(editor, src)}
+        pending={uploading}
       />
       <Toolbar.Separator className={toolStyles.separator} />
       <Tool
@@ -441,14 +464,32 @@ export function DocumentEditor({
   notes,
   onChange,
   onHeadings,
+  onUploadError,
   status,
 }: {
   content: JSONContent | undefined;
   notes: ReadonlyMap<string, string>;
   onChange: (content: JSONContent) => void;
   onHeadings?: (headings: EditorHeading[], nav: EditorNav) => void;
+  onUploadError: () => void;
   status: ReactNode;
 }) {
+  const [uploads, setUploads] = useState(0);
+  const upload = async (target: Editor, files: File[], at?: number) => {
+    setUploads((count) => count + files.length);
+    let position = at;
+    for (const file of files) {
+      try {
+        const src = await uploadImage(file);
+        insertFigure(target, src, position);
+        position = undefined;
+      } catch {
+        onUploadError();
+      } finally {
+        setUploads((count) => count - 1);
+      }
+    }
+  };
   const editor = useEditor({
     content: content ?? { content: [{ type: 'paragraph' }], type: 'doc' },
     editorProps: {
@@ -456,6 +497,25 @@ export function DocumentEditor({
         'aria-label': m.editor_paragraph(),
         class: cx(prose, surface),
         spellcheck: 'false',
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        const files = imageFiles(event.dataTransfer?.files);
+        if (moved || files.length === 0 || !editorRef.current) {
+          return false;
+        }
+        event.preventDefault();
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+        void upload(editorRef.current, files, at);
+        return true;
+      },
+      handlePaste: (_view, event) => {
+        const files = imageFiles(event.clipboardData?.files);
+        if (files.length === 0 || !editorRef.current) {
+          return false;
+        }
+        event.preventDefault();
+        void upload(editorRef.current, files);
+        return true;
       },
     },
     extensions: [
@@ -470,6 +530,10 @@ export function DocumentEditor({
       onHeadings?.(headingsOf(updated), navOf(updated));
     },
   });
+  const editorRef = useRef(editor);
+  useEffect(() => {
+    editorRef.current = editor;
+  }, [editor]);
   useHistoryShortcuts(editor);
   if (!editor) {
     return null;
@@ -480,7 +544,12 @@ export function DocumentEditor({
         <EditorContent editor={editor} />
       </EditorContextMenu>
       <SelectionBubble editor={editor} />
-      <EditorToolbar editor={editor} status={status} />
+      <EditorToolbar
+        editor={editor}
+        onFiles={(files) => void upload(editor, files)}
+        status={status}
+        uploading={uploads > 0}
+      />
     </NoteTitles.Provider>
   );
 }
