@@ -84,6 +84,7 @@ export const documentExtensions: AnyExtension[] = [
     codeBlock: false,
     document: false,
     link: { autolink: true, openOnClick: false },
+    trailingNode: { notAfter: ['footnoteDefinition'] },
     underline: false,
   }),
   Document.extend({ content: 'block+ footnoteDefinition*' }),
