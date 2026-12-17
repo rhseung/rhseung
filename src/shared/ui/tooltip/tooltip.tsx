@@ -5,8 +5,9 @@ import { css } from 'styled-system/css';
 const popup = css({
   _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
   _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
+  '&:has(kbd)': { paddingInlineEnd: 'xs' },
   bg: 'bg.neutral.solid',
-  borderRadius: 'tile.md',
+  borderRadius: 'standard',
   color: 'text.on.neutral.solid',
   maxWidth: 'dialog',
   paddingBlock: 'xs',
@@ -28,13 +29,13 @@ const keyGroup = css({ display: 'inline-flex', gap: 'segment.gap' });
 const key = css({
   alignItems: 'center',
   bg: 'text.on.neutral.solid/15',
-  borderRadius: 'indicator',
+  borderRadius: 'tile.sm',
   display: 'inline-flex',
-  height: 'tile.sm',
+  height: 'kbd.compact',
   justifyContent: 'center',
-  minWidth: 'tile.sm',
-  paddingInline: 'xs',
-  textStyle: 'kbd',
+  minWidth: 'kbd.compact',
+  paddingInline: 'segment.inset',
+  textStyle: 'kbd.compact',
 });
 
 function shortcutKeys(keys: readonly string[]) {

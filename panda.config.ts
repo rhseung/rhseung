@@ -461,12 +461,23 @@ export default defineConfig({
         },
       },
       kbd: {
-        value: {
-          fontFamily: 'sans',
-          fontSize: 'c1',
-          fontWeight: 'medium',
-          letterSpacing: 'none',
-          lineHeight: 'none',
+        compact: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'c2',
+            fontWeight: 'medium',
+            letterSpacing: 'none',
+            lineHeight: 'none',
+          },
+        },
+        DEFAULT: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'c1',
+            fontWeight: 'medium',
+            letterSpacing: 'none',
+            lineHeight: 'none',
+          },
         },
       },
       list: {
@@ -859,7 +870,7 @@ export default defineConfig({
         },
         icon: { DEFAULT: { value: '16px' }, heading: { value: '0.8em' }, tiny: { value: '14px' } },
         input: { value: '240px' },
-        kbd: { value: '20px' },
+        kbd: { compact: { value: '18px' }, DEFAULT: { value: '20px' } },
         max: { value: 'max-content' },
         menu: { value: '148px' },
         mosaic: { cell: { value: '84px' }, mark: { value: '44px' }, markFirst: { value: '72px' } },
