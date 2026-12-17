@@ -95,19 +95,21 @@ export function TooltipProvider({ children }: { children: ReactNode }) {
 
 export function Tooltip({
   children,
+  disabled = false,
   keys,
   label,
   side = 'bottom',
   tone = 'neutral',
 }: {
   children: ReactElement;
+  disabled?: boolean;
   keys?: readonly string[];
   label: ReactNode;
   side?: Side;
   tone?: Tone;
 }) {
   return (
-    <BaseTooltip.Root>
+    <BaseTooltip.Root disabled={disabled}>
       <BaseTooltip.Trigger render={children} />
       <Popup side={side} tone={tone}>
         <Label keys={keys} label={label} />

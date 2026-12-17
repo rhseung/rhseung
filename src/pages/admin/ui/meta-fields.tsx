@@ -410,12 +410,10 @@ export function Slug({
       </span>
     </span>
   );
-  return hint ? (
-    <Tooltip label={hint} tone={invalid ? 'danger' : 'neutral'}>
+  return (
+    <Tooltip disabled={hint === undefined} label={hint} tone={invalid ? 'danger' : 'neutral'}>
       {field}
     </Tooltip>
-  ) : (
-    field
   );
 }
 
