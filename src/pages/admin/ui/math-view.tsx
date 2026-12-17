@@ -1,12 +1,43 @@
 import { Popover } from '@base-ui/react/popover';
 import type { ReactNodeViewProps } from '@tiptap/react';
 import { NodeViewWrapper } from '@tiptap/react';
+import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { css, cx } from 'styled-system/css';
 import temml from 'temml';
 import { m } from '@/shared/i18n';
 
 const styles = {
+  block: css({
+    '&[data-open]': { bg: 'bg.neutral.soft', borderRadius: 'lg' },
+    '&[data-open] > [data-equation]': { bg: 'transparent', borderRadius: 'none' },
+    display: 'flex',
+    flexDirection: 'column',
+  }),
+  blockField: css({
+    _placeholder: { color: 'text.neutral.subtle' },
+    bg: 'transparent',
+    color: 'text.neutral.strong',
+    display: 'block',
+    fieldSizing: 'content',
+    outline: 'none',
+    paddingBlockEnd: 'block.y',
+    paddingBlockStart: 'xs',
+    paddingInline: 'md',
+    resize: 'none',
+    textStyle: 'block.code',
+    width: 'full',
+  }),
+  blockHead: css({
+    alignItems: 'center',
+    boxShadow: 'divider.top',
+    display: 'flex',
+    gap: 'sm',
+    justifyContent: 'space-between',
+    paddingBlockStart: 'sm',
+    paddingInline: 'md',
+  }),
+  blockLabel: css({ color: 'text.neutral', textStyle: 'block.caption' }),
   empty: css({ color: 'text.neutral.subtle', fontStyle: 'italic' }),
   field: css({
     _placeholder: { color: 'text.neutral.subtle' },
@@ -24,12 +55,7 @@ const styles = {
     textStyle: 'block.code',
     width: 'full',
   }),
-  hint: css({
-    color: 'text.neutral',
-    paddingBlockStart: 'xs',
-    paddingInline: 'control.inline.tiny',
-    textStyle: 'meta.c1',
-  }),
+  hint: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
   node: css({
     '&.ProseMirror-selectednode': {
       outline: '2px solid {colors.bg.scheme.solid}',
@@ -52,6 +78,7 @@ const styles = {
     transitionTimingFunction: 'out',
     width: 'picker.wide',
   }),
+  popupHint: css({ paddingBlockStart: 'xs', paddingInline: 'control.inline.tiny' }),
 };
 
 function texOf(props: ReactNodeViewProps) {
@@ -59,14 +86,15 @@ function texOf(props: ReactNodeViewProps) {
   return typeof value === 'string' ? value : '';
 }
 
-export function MathView(props: ReactNodeViewProps) {
-  const { editor, getPos, node, selected, updateAttributes } = props;
+function rendered(tex: string, displayMode: boolean) {
+  return { __html: temml.renderToString(tex, { displayMode, throwOnError: false }) };
+}
+
+function useMathEditing(props: ReactNodeViewProps, field: RefObject<HTMLTextAreaElement | null>) {
+  const { editor, getPos, node, selected } = props;
   const display = node.type.name === 'mathBlock';
   const tex = texOf(props);
-  const anchor = useRef<HTMLElement>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
   const [editing, setEditing] = useState(false);
-  const open = selected || editing;
 
   const leave = () => {
     setEditing(false);
@@ -97,8 +125,68 @@ export function MathView(props: ReactNodeViewProps) {
       clearTimeout(pending);
       window.removeEventListener('keydown', onKey, true);
     };
-  }, [editor, selected, tex]);
+  }, [editor, field, selected, tex]);
 
+  const fieldProps = {
+    'aria-label': m.editor_math_source(),
+    onBlur: () => setEditing(false),
+    onChange: (event: { target: { value: string } }) =>
+      props.updateAttributes({ tex: event.target.value }),
+    onFocus: () => setEditing(true),
+    onKeyDown: (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+      const done =
+        event.key === 'Escape' ||
+        (event.key === 'Enter' &&
+          !event.nativeEvent.isComposing &&
+          (!display || event.metaKey || event.ctrlKey));
+      if (done) {
+        event.preventDefault();
+        leave();
+      }
+    },
+    placeholder: 'TeX',
+    ref: field,
+    rows: 1,
+    spellCheck: false,
+    value: tex,
+  };
+
+  return { fieldProps, open: selected || editing, setEditing, tex };
+}
+
+function BlockMath(props: ReactNodeViewProps) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  const { fieldProps, open, tex } = useMathEditing(props, field);
+  return (
+    <NodeViewWrapper className={styles.block} data-open={open ? '' : undefined}>
+      {tex === '' ? (
+        <div className={cx(styles.node, styles.empty)} data-equation="">
+          {m.editor_math_empty()}
+        </div>
+      ) : (
+        <div
+          className={styles.node}
+          dangerouslySetInnerHTML={rendered(tex, true)}
+          data-equation=""
+        />
+      )}
+      {open ? (
+        <div contentEditable={false}>
+          <div className={styles.blockHead}>
+            <span className={styles.blockLabel}>TeX</span>
+            <span className={styles.hint}>{m.editor_math_hint_block()}</span>
+          </div>
+          <textarea {...fieldProps} className={styles.blockField} />
+        </div>
+      ) : null}
+    </NodeViewWrapper>
+  );
+}
+
+function InlineMath(props: ReactNodeViewProps) {
+  const anchor = useRef<HTMLElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const { fieldProps, open, setEditing, tex } = useMathEditing(props, field);
   return (
     <Popover.Root
       onOpenChange={(next) => {
@@ -109,62 +197,38 @@ export function MathView(props: ReactNodeViewProps) {
       open={open}
     >
       {tex === '' ? (
-        <NodeViewWrapper
-          as={display ? 'div' : 'span'}
-          className={cx(styles.node, styles.empty)}
-          data-equation={display ? '' : undefined}
-          ref={anchor}
-        >
+        <NodeViewWrapper as="span" className={cx(styles.node, styles.empty)} ref={anchor}>
           {m.editor_math_empty()}
         </NodeViewWrapper>
       ) : (
         <NodeViewWrapper
-          as={display ? 'div' : 'span'}
+          as="span"
           className={styles.node}
-          dangerouslySetInnerHTML={{
-            __html: temml.renderToString(tex, { displayMode: display, throwOnError: false }),
-          }}
-          data-equation={display ? '' : undefined}
+          dangerouslySetInnerHTML={rendered(tex, false)}
           ref={anchor}
         />
       )}
       <Popover.Portal>
         <Popover.Positioner
-          align={display ? 'center' : 'start'}
+          align="start"
           anchor={anchor}
           className={css({ zIndex: 'popup' })}
           sideOffset={8}
         >
           <Popover.Popup className={styles.popup} finalFocus={false} initialFocus={false}>
-            <textarea
-              aria-label={m.editor_math_source()}
-              className={styles.field}
-              onBlur={() => setEditing(false)}
-              onChange={(event) => updateAttributes({ tex: event.target.value })}
-              onFocus={() => setEditing(true)}
-              onKeyDown={(event) => {
-                const done =
-                  event.key === 'Escape' ||
-                  (event.key === 'Enter' &&
-                    !event.nativeEvent.isComposing &&
-                    (!display || event.metaKey || event.ctrlKey));
-                if (done) {
-                  event.preventDefault();
-                  leave();
-                }
-              }}
-              placeholder="TeX"
-              ref={field}
-              rows={1}
-              spellCheck={false}
-              value={tex}
-            />
-            <p className={styles.hint}>
-              {display ? m.editor_math_hint_block() : m.editor_math_hint_inline()}
-            </p>
+            <textarea {...fieldProps} className={styles.field} />
+            <p className={cx(styles.hint, styles.popupHint)}>{m.editor_math_hint_inline()}</p>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+export function MathView(props: ReactNodeViewProps) {
+  return props.node.type.name === 'mathBlock' ? (
+    <BlockMath {...props} />
+  ) : (
+    <InlineMath {...props} />
   );
 }
