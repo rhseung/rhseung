@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import ListIcon from '~icons/keyline-icons/list';
@@ -71,6 +72,8 @@ const styles = {
   }),
 };
 
+export type TocPick = (entry: Heading) => void;
+
 function Links({
   active,
   className,
@@ -80,7 +83,7 @@ function Links({
   active: string;
   className: string;
   entries: Heading[];
-  onPick?: () => void;
+  onPick?: ((entry: Heading, event: MouseEvent) => void) | undefined;
 }) {
   return (
     <nav aria-label={m.toc_label()} className={className}>
@@ -90,7 +93,7 @@ function Links({
           data-depth={entry.depth}
           href={`#${entry.id}`}
           key={entry.id}
-          onClick={onPick}
+          onClick={(event) => onPick?.(entry, event)}
         >
           {entry.text}
         </a>
@@ -99,7 +102,24 @@ function Links({
   );
 }
 
-export function SideToc({ active, entries }: { active: string; entries: Heading[] }) {
+function picked(pick: TocPick | undefined) {
+  return pick
+    ? (entry: Heading, event: MouseEvent) => {
+        event.preventDefault();
+        pick(entry);
+      }
+    : undefined;
+}
+
+export function SideToc({
+  active,
+  entries,
+  onPick,
+}: {
+  active: string;
+  entries: Heading[];
+  onPick?: TocPick;
+}) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -120,12 +140,20 @@ export function SideToc({ active, entries }: { active: string; entries: Heading[
 
   return (
     <div className={styles.stick} ref={box}>
-      <Links active={active} className={styles.side} entries={entries} />
+      <Links active={active} className={styles.side} entries={entries} onPick={picked(onPick)} />
     </div>
   );
 }
 
-export function TocSheet({ active, entries }: { active: string; entries: Heading[] }) {
+export function TocSheet({
+  active,
+  entries,
+  onPick,
+}: {
+  active: string;
+  entries: Heading[];
+  onPick?: TocPick;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <Drawer.Root onOpenChange={setOpen} open={open} swipeDirection="right">
@@ -143,7 +171,10 @@ export function TocSheet({ active, entries }: { active: string; entries: Heading
           active={active}
           className={styles.sheet}
           entries={entries}
-          onPick={() => setOpen(false)}
+          onPick={(entry, event) => {
+            picked(onPick)?.(entry, event);
+            setOpen(false);
+          }}
         />
       </Drawer.Popup>
     </Drawer.Root>

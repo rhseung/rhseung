@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 
 const readLine = 120;
 
-export function useActiveHeading(ids: readonly string[]) {
+const byId = (id: string) => document.getElementById(id);
+
+export function useActiveHeading(
+  ids: readonly string[],
+  locate: (id: string) => Element | null = byId,
+) {
   const [active, setActive] = useState(ids[0] ?? '');
   const key = ids.join('\n');
 
@@ -11,7 +16,7 @@ export function useActiveHeading(ids: readonly string[]) {
     const update = () => {
       let current = list[0] ?? '';
       for (const id of list) {
-        const element = document.getElementById(id);
+        const element = locate(id);
         if (element && element.getBoundingClientRect().top <= readLine) {
           current = id;
         }
@@ -25,7 +30,7 @@ export function useActiveHeading(ids: readonly string[]) {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, [key]);
+  }, [key, locate]);
 
   return active;
 }
