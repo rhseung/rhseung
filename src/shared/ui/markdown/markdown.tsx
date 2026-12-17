@@ -206,7 +206,7 @@ export const prose = css({
   '& img': { borderRadius: 'lg', display: 'block', height: 'auto', maxWidth: 'full' },
   '& mark': { bg: 'bg.orange.soft', borderRadius: 'xs', color: 'text.on.orange.soft' },
   '& ol': { listStyleType: 'decimal' },
-  '& ol > li::marker': { color: 'text.neutral' },
+  '& ol > li::marker': { color: 'text.neutral.subtle' },
   '& strong': { fontWeight: 'bold' },
   '& ul': { listStyleType: 'disc' },
   '& ul[data-type=taskList] > li[data-checked]': {
