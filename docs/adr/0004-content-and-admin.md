@@ -20,8 +20,11 @@ Obsidian 을 쓰지 않고, CMS 를 별도 앱이 아니라 같은 앱의 admin 
 
 **admin**
 
-- `/admin` 은 경로 기반 self-hosted Access 앱이 막는다. worker 는 `Cf-Access-Jwt-Assertion` 을
-  검증한다.
+- `/admin` 은 경로 기반 self-hosted Access 앱(`rhseung admin`)이 막는다. 대상은 apex 와 www 의
+  `/admin`, `/api/admin` 이다. staging 은 호스트 전체를 막는 `rhseung staging` 앱 아래에 있다.
+- worker 는 `Cf-Access-Jwt-Assertion` 이나 `CF_Authorization` 쿠키를 검증한다. server function 은
+  `/_serverFn` 으로 가서 Access 경로 밖이므로 이 검증이 유일한 문이다. 앱별 AUD 는
+  `cloudflare.config.ts` 의 `accessAudiences` 에 있다.
 - 쓰기 API 는 `/admin/api/*` 아래에만 둔다. 공개 server function 은 읽기만 한다.
 - 글은 revision 을 남긴다. 노트 사이 링크는 `[[slug]]` 로 쓴다.
 
