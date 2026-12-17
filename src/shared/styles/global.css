@@ -9,6 +9,7 @@
 
 @layer base {
   math {
+    -webkit-font-smoothing: auto;
     font-family: 'Latin Modern Math', math;
   }
 }
