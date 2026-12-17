@@ -5,6 +5,8 @@ export const databases = {
   staging: { id: '974b12b0-17d8-44c0-a950-bf02eb6df85f', name: 'rhseung-staging' },
 };
 
+export const mediaBucket = 'rhseung-media';
+
 export default defineConfig(({ mode }) => ({
   worker: {
     compatibilityDate: '2026-12-01',
@@ -14,6 +16,8 @@ export default defineConfig(({ mode }) => ({
       ACCESS_AUD: bindings.text(''),
       ACCESS_TEAM: bindings.text('green-sea-6b10.cloudflareaccess.com'),
       DB: bindings.d1(mode === 'staging' ? databases.staging : databases.production),
+      MEDIA: bindings.r2({ name: mediaBucket }),
+      MEDIA_ORIGIN: bindings.text('https://media.rhseung.me'),
     },
     name: mode === 'staging' ? 'rhseung-staging' : 'rhseung',
     previewUrls: false,
