@@ -12,26 +12,29 @@ import { Menu } from '@/shared/ui/menu';
 export type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
 const styles = {
-  addressForm: css({ alignItems: 'center', display: 'flex', gap: 'xs' }),
+  addressActions: css({ display: 'flex', gap: 'xs', justifyContent: 'flex-end' }),
+  addressForm: css({ display: 'flex', flexDirection: 'column', gap: 'sm' }),
   addressInput: css({
     _placeholder: { color: 'text.placeholder' },
-    bg: 'transparent',
+    bg: 'bg.neutral.soft',
+    borderRadius: 'full',
     color: 'text.neutral.strong',
-    flex: '1',
-    minWidth: 'zero',
+    cornerShape: 'round',
+    height: 'control',
     outline: 'none',
-    paddingInline: 'control.inline.tiny',
+    paddingInline: 'control.inline',
     textStyle: 'body.b3',
+    width: 'full',
   }),
   addressPopup: css({
     bg: 'bg.surface',
-    borderRadius: 'full',
+    borderRadius: '2xl',
     boxShadow: 'popup',
-    cornerShape: 'round',
     outline: 'none',
-    padding: 'xs',
+    padding: 'sm',
     width: 'picker.wide',
   }),
+  addressRemove: css({ marginInlineEnd: 'auto' }),
   bar: css({
     alignItems: 'center',
     bg: 'bg.surface',
@@ -176,21 +179,25 @@ export function AddressTool({
                 type="url"
                 value={address}
               />
-              {current !== undefined && onRemove ? (
-                <Button
-                  onClick={() => {
-                    onRemove();
-                    close();
-                  }}
-                  size="tiny"
-                  type="button"
-                >
-                  {m.editor_link_remove()}
+              <div className={styles.addressActions}>
+                {current !== undefined && onRemove ? (
+                  <span className={styles.addressRemove}>
+                    <Button
+                      onClick={() => {
+                        onRemove();
+                        close();
+                      }}
+                      tone="danger"
+                      type="button"
+                    >
+                      {m.editor_link_remove()}
+                    </Button>
+                  </span>
+                ) : null}
+                <Button type="submit" variant="solid">
+                  {current === undefined ? m.editor_apply() : m.editor_link_update()}
                 </Button>
-              ) : null}
-              <Button size="tiny" type="submit" variant="solid">
-                {current === undefined ? m.editor_apply() : m.editor_link_update()}
-              </Button>
+              </div>
             </form>
           </Popover.Popup>
         </Popover.Positioner>
