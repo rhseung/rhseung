@@ -3,14 +3,14 @@
 
 @font-face {
   font-display: swap;
-  font-family: 'Latin Modern Math';
-  src: url('./fonts/latin-modern-math.woff2') format('woff2');
+  font-family: 'New Computer Modern Math';
+  src: url('./fonts/new-computer-modern-math.woff2') format('woff2');
 }
 
 @layer base {
   math {
     -webkit-font-smoothing: auto;
-    font-family: 'Latin Modern Math', math;
+    font-family: 'New Computer Modern Math', math;
   }
 }
 
