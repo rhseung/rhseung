@@ -1,7 +1,7 @@
 import { expect, test } from 'vite-plus/test';
 import type { Contribution } from '@/shared/db';
 import { Temporal } from '@/shared/lib/temporal';
-import { contributionGrid, monthsEnding, weeks } from './contribution-grid';
+import { contributionGrid, monthsEnding, rankLevels, weeks } from './contribution-grid';
 
 function year(end: string): Contribution[] {
   const last = Temporal.PlainDate.from(end);
@@ -39,4 +39,24 @@ test('month labels run from eleven months back to the last month', () => {
   const months = monthsEnding(Temporal.PlainDate.from('2026-12-17')).map(String);
   expect(months[0]).toBe('2026-01');
   expect(months.at(-1)).toBe('2026-12');
+});
+
+test('a few very busy days do not push every other active day into the lowest level', () => {
+  const days = [1, 2, 3, 4, 5, 6, 7, 8, 200, 300].map((count, index) => ({
+    count,
+    date: `2026-12-${String(index + 1).padStart(2, '0')}`,
+    level: 1 as const,
+  }));
+  expect(rankLevels(days).map((day) => day.level)).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 4, 4]);
+});
+
+test('days without contributions stay at level zero', () => {
+  expect(rankLevels([{ count: 0, date: '2026-12-01', level: 2 }])[0]?.level).toBe(0);
+});
+
+test('totals cover the whole year and the six months a phone shows', () => {
+  const { phoneTotal, total } = contributionGrid(year('2026-12-17'));
+  expect(total).toBe(Array.from({ length: 365 }, (_, index) => index).reduce((a, b) => a + b, 0));
+  expect(phoneTotal).toBeLessThan(total);
+  expect(phoneTotal).toBeGreaterThan(0);
 });

@@ -6,6 +6,8 @@ import GithubIcon from '~icons/tabler/brand-github';
 import type { SectionDefinition } from '@/shared/config/registries/section';
 import { awards, contributions, posts, projects } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
+import { Tooltip } from '@/shared/ui/tooltip';
+import { contributionGrid } from '../model/contribution-grid';
 import type { RecentKind } from '../model/recent';
 import { recentEntries } from '../model/recent';
 import { ContributionGraph } from './contribution-graph';
@@ -74,6 +76,7 @@ const styles = {
     smDown: { letterSpacing: 'h2' },
     textStyle: 'headline.h3',
   }),
+  onlyDesktop: css({ color: 'text.neutral', smDown: { display: 'none' }, textStyle: 'meta.c1' }),
   onlyPhone: css({
     color: 'text.neutral',
     display: 'none',
@@ -107,6 +110,7 @@ const styles = {
 export function HomePage({ sections }: { sections: Record<RecentKind, SectionDefinition> }) {
   const locale = getLocale();
   const entries = recentEntries({ awards, posts, projects }, locale);
+  const grid = contributionGrid(contributions);
 
   return (
     <div className={styles.page}>
@@ -121,32 +125,27 @@ export function HomePage({ sections }: { sections: Record<RecentKind, SectionDef
         <div className={styles.identity}>
           <h1 className={styles.name}>{m.site_name()}</h1>
           <nav aria-label={m.home_contact()} className={styles.links}>
-            <a
-              aria-label="GitHub"
-              className={styles.link}
-              href="https://github.com/rhseung"
-              rel="noreferrer"
-              target="_blank"
-              title="GitHub"
-            >
-              <GithubIcon aria-hidden />
-            </a>
-            <a
-              aria-label={m.home_email()}
-              className={styles.link}
-              href="mailto:ryu@rhseung.me"
-              title={m.home_email()}
-            >
-              <MailIcon aria-hidden />
-            </a>
-            <Link
-              aria-label={m.resume()}
-              className={styles.link}
-              title={m.resume()}
-              to="/career/resume"
-            >
-              <FileTextIcon aria-hidden />
-            </Link>
+            <Tooltip label="GitHub">
+              <a
+                aria-label="GitHub"
+                className={styles.link}
+                href="https://github.com/rhseung"
+                rel="noreferrer"
+                target="_blank"
+              >
+                <GithubIcon aria-hidden />
+              </a>
+            </Tooltip>
+            <Tooltip label={m.home_email()}>
+              <a aria-label={m.home_email()} className={styles.link} href="mailto:ryu@rhseung.me">
+                <MailIcon aria-hidden />
+              </a>
+            </Tooltip>
+            <Tooltip label={m.resume()}>
+              <Link aria-label={m.resume()} className={styles.link} to="/career/resume">
+                <FileTextIcon aria-hidden />
+              </Link>
+            </Tooltip>
           </nav>
         </div>
       </header>
@@ -173,17 +172,14 @@ export function HomePage({ sections }: { sections: Record<RecentKind, SectionDef
       <section className={styles.section}>
         <div className={styles.bar}>
           <h2 className={styles.heading}>{m.home_contributions()}</h2>
-          <a
-            className={styles.barLink}
-            href="https://github.com/rhseung"
-            rel="noreferrer"
-            target="_blank"
-          >
-            {m.home_contributions_profile()}
-          </a>
-          <span className={styles.onlyPhone}>{m.home_contributions_recent()}</span>
+          <span className={styles.onlyDesktop}>
+            {m.home_contributions_year({ count: grid.total.toLocaleString(locale) })}
+          </span>
+          <span className={styles.onlyPhone}>
+            {m.home_contributions_half({ count: grid.phoneTotal.toLocaleString(locale) })}
+          </span>
         </div>
-        <ContributionGraph days={contributions} />
+        <ContributionGraph grid={grid} />
       </section>
 
       <footer className={styles.footer}>

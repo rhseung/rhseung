@@ -64,8 +64,6 @@
   "home_recent": "Recent",
   "home_recent_all": "All",
   "home_contributions": "GitHub contributions",
-  "home_contributions_profile": "Profile",
-  "home_contributions_recent": "Last 6 months",
   "home_contributions_graph": "Contribution graph for the past year",
   "home_contributions_less": "Less",
   "home_contributions_more": "More",
@@ -92,5 +90,8 @@
   "career_empty": "Nothing here yet",
   "section_research": "Research",
   "research_empty": "No papers yet",
+  "home_contributions_year": "{count} in the last year",
+  "home_contributions_half": "{count} in the last 6 months",
+  "home_contributions_day": "{count} on {date}",
   "theme_current": "{current} theme"
 }

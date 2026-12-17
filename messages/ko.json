@@ -64,8 +64,6 @@
   "home_recent": "최근 활동",
   "home_recent_all": "전체",
   "home_contributions": "GitHub 기여",
-  "home_contributions_profile": "프로필",
-  "home_contributions_recent": "최근 6개월",
   "home_contributions_graph": "지난 1년의 기여 그래프",
   "home_contributions_less": "적음",
   "home_contributions_more": "많음",
@@ -92,5 +90,8 @@
   "career_empty": "아직 이력이 없어요",
   "section_research": "연구",
   "research_empty": "아직 공개한 논문이 없어요",
+  "home_contributions_year": "지난 1년 {count}회",
+  "home_contributions_half": "최근 6개월 {count}회",
+  "home_contributions_day": "{date}, {count}회",
   "theme_current": "{current} 테마"
 }

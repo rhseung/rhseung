@@ -1,7 +1,9 @@
 import { css, cva } from 'styled-system/css';
-import type { Contribution } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
-import { contributionGrid, monthsEnding, phoneWeeks, weeks } from '../model/contribution-grid';
+import { Temporal } from '@/shared/lib/temporal';
+import { createTooltipHandle, SharedTooltip, TooltipTrigger } from '@/shared/ui/tooltip';
+import type { contributionGrid } from '../model/contribution-grid';
+import { monthsEnding, phoneWeeks, weeks } from '../model/contribution-grid';
 
 const cell = cva({
   base: { aspectRatio: '1', borderRadius: 'activity' },
@@ -51,9 +53,16 @@ const styles = {
 
 const levels = [0, 1, 2, 3, 4] as const;
 
-export function ContributionGraph({ days }: { days: Contribution[] }) {
+interface DayTip {
+  count: number;
+  date: string;
+}
+
+const tips = createTooltipHandle<DayTip>();
+
+export function ContributionGraph({ grid }: { grid: ReturnType<typeof contributionGrid> }) {
   const locale = getLocale();
-  const { cells, end } = contributionGrid(days);
+  const { cells, end } = grid;
   const months = monthsEnding(end);
   const hiddenBefore = (weeks - phoneWeeks) * 7;
 
@@ -74,14 +83,29 @@ export function ContributionGraph({ days }: { days: Contribution[] }) {
           return day === 'future' ? (
             <span className={`${styles.future} ${phoneHidden}`} key={`future-${String(index)}`} />
           ) : (
-            <span
+            <TooltipTrigger
               className={`${cell({ level: day.level })} ${phoneHidden}`}
+              disabled={!day.date}
+              handle={tips}
               key={day.date || String(index)}
-              title={day.date ? `${day.date}: ${String(day.count)}` : undefined}
+              payload={{ count: day.count, date: day.date }}
+              render={<span />}
             />
           );
         })}
       </div>
+      <SharedTooltip handle={tips}>
+        {({ count, date }) =>
+          m.home_contributions_day({
+            count: count.toLocaleString(locale),
+            date: Temporal.PlainDate.from(date).toLocaleString(locale, {
+              day: 'numeric',
+              month: 'long',
+              weekday: 'short',
+            }),
+          })
+        }
+      </SharedTooltip>
       <span aria-hidden className={styles.legend}>
         <span className={styles.legendLess}>{m.home_contributions_less()}</span>
         {levels.map((level) => (
