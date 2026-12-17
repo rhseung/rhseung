@@ -230,5 +230,19 @@
   "editor_taxonomy_slug": "Slug",
   "editor_taxonomy_icon": "Icon",
   "editor_move_up": "Move up",
-  "editor_move_down": "Move down"
+  "editor_move_down": "Move down",
+  "editor_image_clear": "Remove picture",
+  "editor_logo": "Logo",
+  "editor_cover": "Cover",
+  "editor_org": "Organization",
+  "editor_role": "Role",
+  "editor_issuer": "Issuer",
+  "editor_record_summary": "Description",
+  "editor_achievements": "Achievements",
+  "editor_achievements_hint": "One per line",
+  "editor_experience": "Experience",
+  "editor_education": "Education",
+  "editor_award": "Award",
+  "admin_new_position": "Experience or education",
+  "admin_new_award": "Award"
 }

@@ -121,3 +121,24 @@ export async function getLatestRevision(
     .limit(1);
   return row;
 }
+
+export async function getRecord(
+  db: Database,
+  table: 'awards' | 'positions' | 'research',
+  slug: string,
+) {
+  switch (table) {
+    case 'awards': {
+      const [row] = await db.select().from(awards).where(eq(awards.slug, slug));
+      return row ? { row, table } : undefined;
+    }
+    case 'positions': {
+      const [row] = await db.select().from(positions).where(eq(positions.slug, slug));
+      return row ? { row, table } : undefined;
+    }
+    case 'research': {
+      const [row] = await db.select().from(research).where(eq(research.slug, slug));
+      return row ? { row, table } : undefined;
+    }
+  }
+}

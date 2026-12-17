@@ -4,7 +4,6 @@ import SquarePenIcon from '~icons/keyline-icons/square-pen';
 import { m } from '@/shared/i18n';
 import { dayLabel } from '@/shared/lib/period';
 import { Temporal } from '@/shared/lib/temporal';
-import { isEditableKind } from '../model/entry';
 import { adminKindIds, adminKinds } from '../model/kinds';
 import type { AdminOverview } from '../model/rows';
 
@@ -140,23 +139,14 @@ export function AdminHomePage({ overview }: { overview: AdminOverview }) {
                   </span>
                 </>
               );
-              return isEditableKind(row.kind) ? (
+              return (
                 <Link
                   className={styles.row}
                   data-scheme={hue}
-                  key={`${row.kind}/${row.slug}`}
+                  key={`${row.kind}/${row.award ? 'award/' : ''}${row.slug}`}
                   params={{ kind: row.kind, slug: row.slug }}
+                  search={row.award ? { type: 'award' } : {}}
                   to="/admin/$kind/$slug"
-                >
-                  {content}
-                </Link>
-              ) : (
-                <Link
-                  className={styles.row}
-                  data-scheme={hue}
-                  key={`${row.kind}/${row.slug}`}
-                  params={{ kind: row.kind }}
-                  to="/admin/$kind"
                 >
                   {content}
                 </Link>

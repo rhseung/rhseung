@@ -230,5 +230,19 @@
   "editor_taxonomy_slug": "주소 이름",
   "editor_taxonomy_icon": "아이콘",
   "editor_move_up": "위로",
-  "editor_move_down": "아래로"
+  "editor_move_down": "아래로",
+  "editor_image_clear": "그림 빼기",
+  "editor_logo": "로고",
+  "editor_cover": "표지",
+  "editor_org": "기관",
+  "editor_role": "역할",
+  "editor_issuer": "주최",
+  "editor_record_summary": "설명",
+  "editor_achievements": "한 일",
+  "editor_achievements_hint": "한 줄에 하나씩 써요",
+  "editor_experience": "경력",
+  "editor_education": "학력",
+  "editor_award": "수상",
+  "admin_new_position": "경력과 학력",
+  "admin_new_award": "수상"
 }

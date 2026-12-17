@@ -6,6 +6,7 @@ import type { AdminKindId } from './kinds';
 import { adminKindIds } from './kinds';
 
 export interface AdminRow {
+  award?: boolean;
   cover?: string;
   date: string;
   draft: boolean;
@@ -43,6 +44,7 @@ function career(content: AdminContent): AdminRow[] {
     year: item.start.year,
   }));
   const awards = content.awards.map((item) => ({
+    award: true,
     date: periodLabel(item.date, item.date, { ongoing: false, present: '' }),
     draft: item.wip,
     meta: item.text.ko.issuer,

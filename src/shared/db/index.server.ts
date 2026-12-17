@@ -7,6 +7,7 @@ export {
   getLatestRevision,
   getProject,
   getProjectEntry,
+  getRecord,
   listAdminContent,
   listAwards,
   listLinkKinds,
@@ -26,14 +27,19 @@ export type {
   TaxonomyInput,
 } from './mutations';
 export {
+  awardUpdate,
   categoryWrites,
   createDocument,
   createProject,
+  createRecord,
   documentWrites,
   freeSlug,
   linkKindWrites,
+  positionUpdate,
   projectWrites,
+  removeRecordWrites,
   removeWrites,
+  researchUpdate,
 } from './mutations';
 
 export function openD1(binding: D1Database) {

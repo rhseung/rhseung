@@ -5,12 +5,15 @@ import type { Localized, YearMonth } from './columns';
 import type { Database } from './database';
 import type { ContentLink, projectProgress } from './schema';
 import {
+  awards,
   linkKinds,
   notes,
+  positions,
   posts,
   projectCategories,
   projects,
   relations,
+  research,
   revisions,
 } from './schema';
 
@@ -198,4 +201,74 @@ export function linkKindWrites(db: Database, items: TaxonomyInput[], removed: st
     ),
     ...removed.map((slug) => db.delete(linkKinds).where(eq(linkKinds.slug, slug))),
   ];
+}
+
+export type ResearchValues = typeof research.$inferInsert;
+export type PositionValues = typeof positions.$inferInsert;
+export type AwardValues = typeof awards.$inferInsert;
+
+export function researchUpdate(db: Database, original: string, values: ResearchValues) {
+  return db.update(research).set(values).where(eq(research.slug, original));
+}
+
+export function positionUpdate(db: Database, original: string, values: PositionValues) {
+  return db.update(positions).set(values).where(eq(positions.slug, original));
+}
+
+export function awardUpdate(db: Database, original: string, values: AwardValues) {
+  return db.update(awards).set(values).where(eq(awards.slug, original));
+}
+
+const emptyResearch = { org: '', role: '', summary: '', title: '' };
+const emptyPosition = { achievements: [], org: '', role: '' };
+const emptyAward = { issuer: '', title: '' };
+
+export function createRecord(
+  db: Database,
+  table: 'awards' | 'positions' | 'research',
+  slug: string,
+  month: YearMonth,
+) {
+  switch (table) {
+    case 'awards': {
+      return db
+        .insert(awards)
+        .values({ date: month, slug, text: { en: emptyAward, ko: emptyAward }, wip: true });
+    }
+    case 'positions': {
+      return db.insert(positions).values({
+        kind: 'experience',
+        slug,
+        start: month,
+        text: { en: emptyPosition, ko: emptyPosition },
+        wip: true,
+      });
+    }
+    case 'research': {
+      return db
+        .insert(research)
+        .values({ slug, start: month, text: { en: emptyResearch, ko: emptyResearch }, wip: true });
+    }
+  }
+}
+
+const recordTargets = { awards, positions, research };
+
+export function removeRecordWrites(
+  db: Database,
+  table: 'awards' | 'positions' | 'research',
+  slug: string,
+) {
+  const target = recordTargets[table];
+  return [
+    db.delete(target).where(eq(target.slug, slug)),
+    db
+      .delete(relations)
+      .where(
+        or(
+          and(eq(relations.fromTable, table), eq(relations.fromSlug, slug)),
+          and(eq(relations.toTable, table), eq(relations.toSlug, slug)),
+        ),
+      ),
+  ] as const;
 }

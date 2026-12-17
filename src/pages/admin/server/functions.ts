@@ -4,19 +4,25 @@ import type { JSONContent } from '@tiptap/core';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod/mini';
 import {
+  awardUpdate,
   categoryWrites,
   createDocument,
   createProject,
+  createRecord,
   documentWrites,
   freeSlug,
   getDocumentEntry,
   getLatestRevision,
   getProjectEntry,
+  getRecord,
   linkKindWrites,
   listAdminContent,
   openD1,
+  positionUpdate,
   projectWrites,
+  removeRecordWrites,
   removeWrites,
+  researchUpdate,
 } from '@/shared/db/index.server';
 import { documentExtensions } from '@/shared/lib/document/schema';
 import { notFoundError } from '@/shared/lib/route';
@@ -24,6 +30,8 @@ import { Temporal } from '@/shared/lib/temporal';
 import type { AdminEntry, EditorContext } from '../model/entry';
 import { editableKinds, saveInput } from '../model/entry';
 import { adminKindIds } from '../model/kinds';
+import type { AdminRecord } from '../model/record';
+import { recordSave, recordTables } from '../model/record';
 import { adminOverview, adminRows } from '../model/rows';
 import { removedSlugs, taxonomySave } from '../model/taxonomy';
 import { adminOnly } from './access';
@@ -220,4 +228,106 @@ export const saveTaxonomy = createServerFn({ method: 'POST' })
       await db.batch([first, ...rest]);
     }
     return { kind: data.kind };
+  });
+
+export interface RecordContext {
+  linkKinds: EditorContext['linkKinds'];
+  slugs: string[];
+  taxonomy: EditorContext['taxonomy']['linkKinds'];
+}
+
+function recordOf(found: NonNullable<Awaited<ReturnType<typeof getRecord>>>): AdminRecord {
+  switch (found.table) {
+    case 'awards': {
+      const { date, slug, text, wip } = found.row;
+      return { date, slug, table: 'awards', text, wip };
+    }
+    case 'positions': {
+      const { end, kind, links, logo, slug, start, text, wip } = found.row;
+      return { end, kind, links, logo, slug, start, table: 'positions', text, wip };
+    }
+    case 'research': {
+      const { end, links, slug, start, text, wip } = found.row;
+      return { end, links, slug, start, table: 'research', text, wip };
+    }
+  }
+}
+
+function withoutBlank<T extends { summary?: string | undefined }>(text: T) {
+  const { summary, ...rest } = text;
+  return summary === undefined ? rest : { ...rest, summary };
+}
+
+export const getAdminRecord = createServerFn({ method: 'GET' })
+  .middleware([adminOnly])
+  .validator(z.object({ slug: z.string(), table: z.enum(recordTables) }))
+  .handler(async ({ data }): Promise<{ context: RecordContext; record: AdminRecord }> => {
+    const db = openD1(env.DB);
+    const content = await listAdminContent(db);
+    const found = await getRecord(db, data.table, data.slug);
+    if (!found) {
+      throw notFoundError();
+    }
+    return {
+      context: {
+        linkKinds: content.linkKinds.map((item) => ({ label: item.label.ko, slug: item.slug })),
+        slugs: content[data.table].map((item) => item.slug),
+        taxonomy: taxonomyOf(content).linkKinds,
+      },
+      record: recordOf(found),
+    };
+  });
+
+export const saveAdminRecord = createServerFn({ method: 'POST' })
+  .middleware([adminOnly])
+  .validator(recordSave)
+  .handler(async ({ data }) => {
+    const db = openD1(env.DB);
+    if (data.input.slug !== data.original && (await getRecord(db, data.table, data.input.slug))) {
+      throw new Error('slug taken');
+    }
+    switch (data.table) {
+      case 'awards': {
+        const { en, ko } = data.input.text;
+        await awardUpdate(db, data.original, {
+          ...data.input,
+          text: { en: withoutBlank(en), ko: withoutBlank(ko) },
+        });
+        break;
+      }
+      case 'positions': {
+        const { en, ko } = data.input.text;
+        await positionUpdate(db, data.original, {
+          ...data.input,
+          text: { en: withoutBlank(en), ko: withoutBlank(ko) },
+        });
+        break;
+      }
+      case 'research': {
+        await researchUpdate(db, data.original, data.input);
+        break;
+      }
+    }
+    return { table: data.table };
+  });
+
+export const createAdminRecord = createServerFn({ method: 'POST' })
+  .middleware([adminOnly])
+  .validator(z.object({ table: z.enum(recordTables) }))
+  .handler(async ({ data }) => {
+    const db = openD1(env.DB);
+    const content = await listAdminContent(db);
+    const slug = freeSlug(content[data.table].map((item) => item.slug));
+    const today = Temporal.Now.plainDateISO('Asia/Seoul');
+    await createRecord(db, data.table, slug, { month: today.month, year: today.year });
+    return { slug, table: data.table };
+  });
+
+export const deleteAdminRecord = createServerFn({ method: 'POST' })
+  .middleware([adminOnly])
+  .validator(z.object({ slug: z.string(), table: z.enum(recordTables) }))
+  .handler(async ({ data }) => {
+    const db = openD1(env.DB);
+    await db.batch(removeRecordWrites(db, data.table, data.slug));
+    return { table: data.table };
   });

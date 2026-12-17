@@ -1,20 +1,22 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { css, cx } from 'styled-system/css';
+import AwardIcon from '~icons/keyline-icons/award';
+import BriefcaseIcon from '~icons/keyline-icons/briefcase';
 import PlusIcon from '~icons/keyline-icons/plus';
 import SearchIcon from '~icons/keyline-icons/search';
 import SearchXIcon from '~icons/keyline-icons/search-x';
 import { m } from '@/shared/i18n';
 import { mediaUrl } from '@/shared/lib/media';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { Menu } from '@/shared/ui/menu';
 import { Spinner } from '@/shared/ui/pending';
 import { Segmented } from '@/shared/ui/segmented';
 import { TextField } from '@/shared/ui/text-field';
-import { isEditableKind } from '../model/entry';
 import type { AdminKindId } from '../model/kinds';
 import { adminKinds } from '../model/kinds';
 import type { AdminRow } from '../model/rows';
-import { createAdminEntry } from '../server/functions';
+import { createAdminEntry, createAdminRecord } from '../server/functions';
 
 const styles = {
   count: css({ color: 'text.neutral.subtle' }),
@@ -169,12 +171,76 @@ function Row({ kind, row }: { kind: AdminKindId; row: AdminRow }) {
       ) : null}
     </>
   );
-  return isEditableKind(kind) ? (
-    <Link className={className} params={{ kind, slug: row.slug }} to="/admin/$kind/$slug">
+  return (
+    <Link
+      className={className}
+      params={{ kind, slug: row.slug }}
+      search={row.award ? { type: 'award' } : {}}
+      to="/admin/$kind/$slug"
+    >
       {content}
     </Link>
-  ) : (
-    <div className={className}>{content}</div>
+  );
+}
+
+function NewButton({ kind }: { kind: AdminKindId }) {
+  const [creating, setCreating] = useState(false);
+  const navigate = useNavigate();
+  const run = (create: () => Promise<{ search?: { type: string }; slug: string }>) => {
+    setCreating(true);
+    void create()
+      .then(({ search = {}, slug }) =>
+        navigate({ params: { kind, slug }, search, to: '/admin/$kind/$slug' }),
+      )
+      .finally(() => setCreating(false));
+  };
+  const face = (
+    <>
+      {creating ? <Spinner /> : <PlusIcon aria-hidden />}
+      {m.admin_new()}
+    </>
+  );
+  if (kind === 'career') {
+    return (
+      <Menu.Root>
+        <Menu.Trigger className={styles.new} disabled={creating}>
+          {face}
+        </Menu.Trigger>
+        <Menu.Popup align="end">
+          <Menu.Item onClick={() => run(() => createAdminRecord({ data: { table: 'positions' } }))}>
+            <BriefcaseIcon aria-hidden />
+            {m.admin_new_position()}
+          </Menu.Item>
+          <Menu.Item
+            onClick={() =>
+              run(async () => ({
+                ...(await createAdminRecord({ data: { table: 'awards' } })),
+                search: { type: 'award' },
+              }))
+            }
+          >
+            <AwardIcon aria-hidden />
+            {m.admin_new_award()}
+          </Menu.Item>
+        </Menu.Popup>
+      </Menu.Root>
+    );
+  }
+  return (
+    <button
+      className={styles.new}
+      disabled={creating}
+      onClick={() =>
+        run(() =>
+          kind === 'research'
+            ? createAdminRecord({ data: { table: 'research' } })
+            : createAdminEntry({ data: { kind } }),
+        )
+      }
+      type="button"
+    >
+      {face}
+    </button>
   );
 }
 
@@ -195,8 +261,6 @@ export function AdminListPage({ kind, rows }: { kind: AdminKindId; rows: AdminRo
   const { icon: Icon, label } = adminKinds[kind];
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<Status>('all');
-  const [creating, setCreating] = useState(false);
-  const navigate = useNavigate();
   const drafts = rows.filter((row) => row.draft).length;
   const words = query.trim().toLowerCase();
   const shown = rows
@@ -219,22 +283,7 @@ export function AdminListPage({ kind, rows }: { kind: AdminKindId; rows: AdminRo
           {label()}
           <span className={styles.count}>{rows.length}</span>
         </h1>
-        {isEditableKind(kind) ? (
-          <button
-            className={styles.new}
-            disabled={creating}
-            onClick={() => {
-              setCreating(true);
-              void createAdminEntry({ data: { kind } })
-                .then((created) => navigate({ params: created, to: '/admin/$kind/$slug' }))
-                .finally(() => setCreating(false));
-            }}
-            type="button"
-          >
-            {creating ? <Spinner /> : <PlusIcon aria-hidden />}
-            {m.admin_new()}
-          </button>
-        ) : null}
+        <NewButton kind={kind} />
       </div>
       <div className={styles.tools}>
         <Segmented<Status>
@@ -268,7 +317,7 @@ export function AdminListPage({ kind, rows }: { kind: AdminKindId; rows: AdminRo
             <section className={styles.yearGroup} key={group.year ?? 'none'}>
               {group.year ? <h2 className={styles.year}>{group.year}</h2> : null}
               {group.rows.map((row) => (
-                <Row key={row.slug} kind={kind} row={row} />
+                <Row key={`${row.award ? 'award' : ''}/${row.slug}`} kind={kind} row={row} />
               ))}
             </section>
           ))}
