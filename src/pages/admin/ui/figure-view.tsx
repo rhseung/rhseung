@@ -15,6 +15,7 @@ const styles = {
   figure: css({
     '&[data-align=left]': { float: 'left', marginInlineEnd: 'lg', maxWidth: '1/2' },
     '&[data-align=right]': { float: 'right', marginInlineStart: 'lg', maxWidth: '1/2' },
+    '&[data-align=wide] img': { width: 'full' },
     '& p': { marginBlock: 'none' },
     '& p > .ProseMirror-trailingBreak': { display: 'none' },
     '& p > [data-resize-container]': { verticalAlign: 'top' },
