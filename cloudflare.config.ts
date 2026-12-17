@@ -10,7 +10,11 @@ export default defineConfig(({ mode }) => ({
     compatibilityDate: '2026-12-01',
     compatibilityFlags: ['nodejs_compat'],
     entrypoint: './src/server.ts',
-    env: { DB: bindings.d1(mode === 'staging' ? databases.staging : databases.production) },
+    env: {
+      ACCESS_AUD: bindings.text(''),
+      ACCESS_TEAM: bindings.text('green-sea-6b10.cloudflareaccess.com'),
+      DB: bindings.d1(mode === 'staging' ? databases.staging : databases.production),
+    },
     name: mode === 'staging' ? 'rhseung-staging' : 'rhseung',
     previewUrls: false,
     workersDev: false,

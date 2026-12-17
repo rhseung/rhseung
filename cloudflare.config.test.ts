@@ -6,7 +6,10 @@ const allowed = ['ai', 'assets', 'browser', 'cron', 'd1', 'kv', 'vectorize'];
 function bindingTypes(mode: string) {
   const resolved = typeof config === 'function' ? config({ isPreview: false, mode }) : config;
   return Object.values(resolved.worker.env ?? {}).map((binding) =>
-    typeof binding === 'object' && binding !== null && 'type' in binding
+    typeof binding === 'object' &&
+    binding !== null &&
+    'type' in binding &&
+    String(binding.type) !== 'text'
       ? String(binding.type)
       : 'var',
   );
