@@ -4,6 +4,7 @@ import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import type { ComponentProps } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { css } from 'styled-system/css';
+import { faviconHost, faviconPath } from '@/shared/lib/favicon';
 import { Kbd } from '@/shared/ui/kbd';
 import { Callout } from './callout';
 import { CodeBlock } from './code-block';
@@ -231,12 +232,35 @@ export const prose = css({
   textStyle: 'prose.body',
 });
 
-function ProseLink({ href, ...props }: ComponentProps<'a'>) {
-  const external = href !== undefined && /^https?:\/\//.test(href);
-  return external ? (
-    <a href={href} rel="noreferrer" target="_blank" {...props} />
+const favicon = css({
+  borderRadius: 'full',
+  cornerShape: 'round',
+  display: 'inline-block',
+  height: '[1em]',
+  marginInlineStart: 'xs',
+  pointerEvents: 'none',
+  verticalAlign: '[-0.15em]',
+  width: '[1em]',
+});
+
+function ProseLink({ children, href, ...props }: ComponentProps<'a'>) {
+  const host = faviconHost(href);
+  return host ? (
+    <a href={href} rel="noreferrer" target="_blank" {...props}>
+      {children}
+      <object
+        aria-hidden
+        aria-label={host}
+        className={favicon}
+        data={faviconPath(host)}
+        tabIndex={-1}
+        type="image/png"
+      />
+    </a>
   ) : (
-    <a href={href} {...props} />
+    <a href={href} {...props}>
+      {children}
+    </a>
   );
 }
 
