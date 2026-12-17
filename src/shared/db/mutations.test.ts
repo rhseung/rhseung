@@ -3,9 +3,9 @@ import { Temporal } from '../lib/temporal';
 import type { Database } from './database';
 import { openMemory } from './local.server';
 import type { DocumentInput } from './mutations';
-import { documentWrites, freeSlug, removeWrites } from './mutations';
+import { documentWrites, freeSlug, movedWrites, removeWrites } from './mutations';
 import { getDocumentEntry, getLatestRevision } from './queries';
-import { posts, relations, revisions } from './schema';
+import { posts, redirects, relations, revisions } from './schema';
 
 let db: Database;
 
@@ -93,4 +93,34 @@ test('removing an entry also drops its revisions and links', async () => {
   expect(await db.select().from(posts)).toEqual([]);
   expect(await revisionBodies()).toEqual([]);
   expect((await db.select().from(relations)).map((row) => row.toSlug)).toEqual(['other']);
+});
+
+async function move(from: string, to: string) {
+  for (const write of movedWrites(db, 'posts', from, to)) {
+    await write;
+  }
+}
+
+async function redirectPairs() {
+  return (await db.select().from(redirects)).map((row) => `${row.from}>${row.to}`).toSorted();
+}
+
+test('renaming twice sends both old addresses straight to the newest one', async () => {
+  await move('hello', 'hi');
+  await move('hi', 'hey');
+  expect(await redirectPairs()).toEqual(['hello>hey', 'hi>hey']);
+});
+
+test('taking an old address back drops its redirect so the live page wins', async () => {
+  await move('hello', 'hi');
+  await move('hi', 'hello');
+  expect(await redirectPairs()).toEqual(['hi>hello']);
+});
+
+test('removing an entry drops the redirects that pointed at it', async () => {
+  await move('old', 'hello');
+  for (const write of removeWrites(db, 'posts', 'hello')) {
+    await write;
+  }
+  expect(await redirectPairs()).toEqual([]);
 });

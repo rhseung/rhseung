@@ -147,3 +147,13 @@ export const revisions = snakeCase.table(
   },
   (table) => [index('revisions_entry').on(table.table, table.slug)],
 );
+
+export const redirects = snakeCase.table(
+  'redirects',
+  {
+    from: text().notNull(),
+    table: text({ enum: ['notes', 'posts', 'projects'] }).notNull(),
+    to: text().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.table, table.from] })],
+);

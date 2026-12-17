@@ -12,6 +12,7 @@ import {
   posts,
   projectCategories,
   projects,
+  redirects,
   relations,
   research,
   revisions,
@@ -153,10 +154,30 @@ export function createProject(db: Database, slug: string, category: string, star
 
 const entryTables = { notes, posts, projects };
 
+export function movedWrites(
+  db: Database,
+  table: 'notes' | 'posts' | 'projects',
+  from: string,
+  to: string,
+) {
+  return [
+    db.delete(redirects).where(and(eq(redirects.table, table), eq(redirects.from, to))),
+    db
+      .update(redirects)
+      .set({ to })
+      .where(and(eq(redirects.table, table), eq(redirects.to, from))),
+    db
+      .insert(redirects)
+      .values({ from, table, to })
+      .onConflictDoUpdate({ set: { to }, target: [redirects.table, redirects.from] }),
+  ] as const;
+}
+
 export function removeWrites(db: Database, table: 'notes' | 'posts' | 'projects', slug: string) {
   const target = entryTables[table];
   return [
     db.delete(target).where(eq(target.slug, slug)),
+    db.delete(redirects).where(and(eq(redirects.table, table), eq(redirects.to, slug))),
     db.delete(revisions).where(and(eq(revisions.table, table), eq(revisions.slug, slug))),
     db
       .delete(relations)

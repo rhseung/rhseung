@@ -8,6 +8,7 @@ import {
   posts,
   projectCategories,
   projects,
+  redirects,
   relations,
   research,
   revisions,
@@ -19,6 +20,10 @@ export function listLinkKinds(db: Database) {
 
 export function listResearch(db: Database) {
   return db.select().from(research).where(eq(research.wip, false)).orderBy(desc(research.start));
+}
+
+export function listRedirects(db: Database) {
+  return db.select().from(redirects);
 }
 
 export function listRelations(db: Database) {

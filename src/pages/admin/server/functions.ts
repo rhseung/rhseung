@@ -21,6 +21,7 @@ import {
   linkKindWrites,
   listAdminContent,
   listRevisions,
+  movedWrites,
   openD1,
   positionUpdate,
   projectWrites,
@@ -193,10 +194,17 @@ export const saveAdminEntry = createServerFn({ method: 'POST' })
       checkDocument(ko);
       checkDocument(en);
       const body = { ...(ko ? { ko } : null), ...(en ? { en } : null) };
+      const existing = await getProjectEntry(db, original);
+      if (!existing) {
+        throw notFoundError();
+      }
       const latest = await getLatestRevision(db, 'projects', original);
-      await db.batch(
-        projectWrites(db, original, { ...data.input, body }, latest, Temporal.Now.instant()),
-      );
+      await db.batch([
+        ...projectWrites(db, original, { ...data.input, body }, latest, Temporal.Now.instant()),
+        ...(input.slug !== original && !existing.wip
+          ? movedWrites(db, 'projects', original, input.slug)
+          : []),
+      ]);
       return { publishedAt: null };
     }
     checkDocument(data.input.body);
@@ -207,7 +215,12 @@ export const saveAdminEntry = createServerFn({ method: 'POST' })
     const now = Temporal.Now.instant();
     const publishedAt = existing.publishedAt ?? (data.input.wip ? null : now);
     const latest = await getLatestRevision(db, data.kind, original);
-    await db.batch(documentWrites(db, data.kind, original, data.input, publishedAt, latest, now));
+    await db.batch([
+      ...documentWrites(db, data.kind, original, data.input, publishedAt, latest, now),
+      ...(input.slug !== original && existing.publishedAt !== null
+        ? movedWrites(db, data.kind, original, input.slug)
+        : []),
+    ]);
     return { publishedAt: publishedAt?.epochMilliseconds ?? null };
   });
 
