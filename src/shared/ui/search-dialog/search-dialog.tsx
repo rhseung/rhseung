@@ -1,17 +1,18 @@
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Dialog } from '@base-ui/react/dialog';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import type { ComponentType, SVGProps } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import SearchIcon from '~icons/keyline-icons/search';
+import type { FileRouteTypes } from '@/routeTree.gen';
 import { m } from '@/shared/i18n';
 import { IconButton } from '@/shared/ui/button';
 import { Kbd } from '@/shared/ui/kbd';
 import { Tooltip } from '@/shared/ui/tooltip';
 
 export interface SearchEntry {
-  href: string;
+  href: FileRouteTypes['to'];
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   meta?: string;
   terms: string;
@@ -176,13 +177,13 @@ const styles = {
   tile: css({
     alignItems: 'center',
     bg: 'bg.neutral.soft',
-    borderRadius: 'tile.sm',
+    borderRadius: 'tile.md',
     color: 'text.neutral',
     display: 'grid',
     flex: 'none',
     height: 'tile.sm',
     placeItems: 'center',
-    smDown: { borderRadius: 'tile.md', height: 'tile.md', width: 'tile.md' },
+    smDown: { borderRadius: 'standard', height: 'tile.md', width: 'tile.md' },
     width: 'tile.sm',
   }),
   title: css({
@@ -214,6 +215,7 @@ function matches(groups: SearchGroup[], query: string) {
 
 export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -231,9 +233,18 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
     return () => window.removeEventListener('keydown', toggle);
   }, []);
 
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    for (const entry of groups.flatMap((group) => group.items)) {
+      void router.preloadRoute({ to: entry.href });
+    }
+  }, [groups, open, router]);
+
   const go = (entry: SearchEntry) => {
     setOpen(false);
-    void navigate({ href: entry.href });
+    void navigate({ to: entry.href });
   };
 
   return (
