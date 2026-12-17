@@ -10,6 +10,7 @@
     "build-storybook": "storybook build",
     "check": "vp check",
     "db:generate": "drizzle-kit generate",
+    "db:local": "bun build/local-d1.ts",
     "db:migrate": "cf d1 migrations apply --dir drizzle --pattern 'drizzle/*/migration.sql'",
     "db:snapshot": "bun build/content-db.ts",
     "deploy": "cf deploy",
