@@ -42,6 +42,11 @@ export const buttonStyle = cva({
       variant: 'ghost',
     },
     {
+      css: { color: 'text.danger' },
+      tone: 'danger',
+      variant: 'ghost',
+    },
+    {
       css: { bg: 'bg.danger.soft', color: 'text.on.danger.soft' },
       tone: 'danger',
       variant: 'soft',
