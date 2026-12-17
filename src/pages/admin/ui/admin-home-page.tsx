@@ -4,6 +4,7 @@ import SquarePenIcon from '~icons/keyline-icons/square-pen';
 import { m } from '@/shared/i18n';
 import { dayLabel } from '@/shared/lib/period';
 import { Temporal } from '@/shared/lib/temporal';
+import { isEditableKind } from '../model/entry';
 import { adminKindIds, adminKinds } from '../model/kinds';
 import type { AdminOverview } from '../model/rows';
 
@@ -136,7 +137,26 @@ export function AdminHomePage({ overview }: { overview: AdminOverview }) {
           <div className={styles.list}>
             {overview.recent.map((row) => {
               const { hue, icon: Icon } = adminKinds[row.kind];
-              return (
+              const content = (
+                <>
+                  <Icon aria-hidden className={styles.recentIcon} />
+                  <span className={styles.recentTitle}>{row.title}</span>
+                  <span className={styles.recentDate}>
+                    {dayLabel(Temporal.Instant.fromEpochMilliseconds(row.updated))}
+                  </span>
+                </>
+              );
+              return isEditableKind(row.kind) ? (
+                <Link
+                  className={styles.row}
+                  data-scheme={hue}
+                  key={`${row.kind}/${row.slug}`}
+                  params={{ kind: row.kind, slug: row.slug }}
+                  to="/admin/$kind/$slug"
+                >
+                  {content}
+                </Link>
+              ) : (
                 <Link
                   className={styles.row}
                   data-scheme={hue}
@@ -144,11 +164,7 @@ export function AdminHomePage({ overview }: { overview: AdminOverview }) {
                   params={{ kind: row.kind }}
                   to="/admin/$kind"
                 >
-                  <Icon aria-hidden className={styles.recentIcon} />
-                  <span className={styles.recentTitle}>{row.title}</span>
-                  <span className={styles.recentDate}>
-                    {dayLabel(Temporal.Instant.fromEpochMilliseconds(row.updated))}
-                  </span>
+                  {content}
                 </Link>
               );
             })}

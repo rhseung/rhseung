@@ -1,0 +1,389 @@
+import type { ComponentType, SVGProps } from 'react';
+import { css, cva } from 'styled-system/css';
+import CalendarIcon from '~icons/keyline-icons/calendar';
+import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
+import EyeIcon from '~icons/keyline-icons/eye';
+import EyeOffIcon from '~icons/keyline-icons/eye-off';
+import FolderIcon from '~icons/keyline-icons/folder';
+import LinkIcon from '~icons/keyline-icons/link';
+import PinIcon from '~icons/keyline-icons/pin';
+import TagIcon from '~icons/keyline-icons/tag';
+import type { YearMonth } from '@/shared/db';
+import { m } from '@/shared/i18n';
+import { Temporal } from '@/shared/lib/temporal';
+import type { Hue } from '@/shared/styles/palette';
+import { Menu } from '@/shared/ui/menu';
+import { Tooltip } from '@/shared/ui/tooltip';
+import type {
+  AdminEntry,
+  DocumentEntry,
+  EditableKind,
+  EditorContext,
+  ProjectEntry,
+} from '../model/entry';
+import { adminKinds } from '../model/kinds';
+import { MonthPicker, pickerFootButton, PickerTrigger, TagPicker } from './pickers';
+
+type Icon = ComponentType<SVGProps<SVGSVGElement>>;
+
+const styles = {
+  dot: css({
+    bg: 'bg.scheme.solid',
+    borderRadius: 'full',
+    cornerShape: 'round',
+    display: 'inline-block',
+    flex: 'none',
+    height: 'dot',
+    width: 'dot',
+  }),
+  group: css({
+    '&[data-invalid]': { color: 'text.danger' },
+    alignItems: 'center',
+    display: 'inline-flex',
+    gap: 'control.gap',
+  }),
+  groupIcon: css({ flex: 'none', height: 'icon.tiny', width: 'icon.tiny' }),
+  input: css({
+    _placeholder: { color: 'text.neutral.subtle' },
+    bg: 'transparent',
+    color: 'inherit',
+    fieldSizing: 'content',
+    font: 'inherit',
+    minWidth: '[2ch]',
+    outline: 'none',
+  }),
+  muted: css({ color: 'text.neutral.subtle' }),
+  prefix: css({ color: 'text.neutral.subtle', userSelect: 'none' }),
+  row: css({
+    color: 'text.neutral',
+    columnGap: 'detail.card',
+    display: 'flex',
+    flexWrap: 'wrap',
+    rowGap: 'control.gap',
+    textStyle: 'detail.meta',
+  }),
+  slug: css({ alignItems: 'center', display: 'inline-flex' }),
+  strong: css({ color: 'text.scheme' }),
+};
+
+const item = cva({
+  base: {
+    '& > svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
+    alignItems: 'center',
+    borderRadius: 'xs',
+    color: 'inherit',
+    display: 'inline-flex',
+    gap: 'control.gap',
+    paddingBlock: 'segment.gap',
+    paddingInline: 'xs',
+    stateLayer: 'base',
+  },
+  variants: {
+    as: {
+      control: { cursor: 'pointer' },
+      field: { _focusWithin: { bg: 'text.neutral.strong/7' }, cursor: 'text' },
+    },
+    edge: { false: {}, true: { marginInline: '-xs' } },
+    invalid: {
+      false: {},
+      true: {
+        _focusWithin: { bg: 'bg.danger.soft' },
+        bg: 'bg.danger.soft',
+        color: 'text.on.danger.soft',
+      },
+    },
+    tight: { false: {}, true: { paddingInlineStart: 'none' } },
+  },
+});
+
+function Toggle({
+  icon,
+  off,
+  offIcon,
+  on,
+  onChange,
+  value,
+}: {
+  icon: Icon;
+  off: string;
+  offIcon?: Icon;
+  on: string;
+  onChange: (value: boolean) => void;
+  value: boolean;
+}) {
+  const Glyph = value ? icon : (offIcon ?? icon);
+  return (
+    <button
+      aria-pressed={value}
+      className={item({ as: 'control', edge: true })}
+      onClick={() => onChange(!value)}
+      type="button"
+    >
+      <Glyph aria-hidden />
+      <span className={value ? undefined : styles.muted}>{value ? on : off}</span>
+    </button>
+  );
+}
+
+function dotted(value: { toString: () => string }) {
+  return value.toString().replaceAll('-', '.');
+}
+
+function Category({
+  categories,
+  onChange,
+  value,
+}: {
+  categories: EditorContext['categories'];
+  onChange: (value: string) => void;
+  value: string;
+}) {
+  return (
+    <Menu.Root>
+      <Menu.Trigger className={item({ as: 'control', edge: true })}>
+        <FolderIcon aria-hidden />
+        {categories.find((category) => category.slug === value)?.label ?? value}
+        <ChevronDownIcon aria-hidden />
+      </Menu.Trigger>
+      <Menu.Popup>
+        {categories.map((category) => (
+          <Menu.Item key={category.slug} onClick={() => onChange(category.slug)}>
+            {category.label}
+          </Menu.Item>
+        ))}
+      </Menu.Popup>
+    </Menu.Root>
+  );
+}
+
+function toMonth(value: null | YearMonth) {
+  return value
+    ? Temporal.PlainYearMonth.from({ month: value.month ?? 1, year: value.year })
+    : undefined;
+}
+
+function fromMonth(value: Temporal.PlainYearMonth): YearMonth {
+  return { month: value.month, year: value.year };
+}
+
+function Period({
+  entry,
+  hue,
+  onChange,
+}: {
+  entry: ProjectEntry;
+  hue: Hue | undefined;
+  onChange: (patch: Partial<ProjectEntry>) => void;
+}) {
+  const running = entry.progress === 'in-progress';
+  const start = toMonth(entry.start);
+  const end = toMonth(entry.end);
+  return (
+    <span className={styles.group}>
+      <CalendarIcon aria-hidden className={styles.groupIcon} />
+      <MonthPicker
+        hue={hue}
+        onChange={(next) => onChange({ start: fromMonth(next) })}
+        trigger={
+          <PickerTrigger className={item({ as: 'control' })}>
+            <span className={start ? undefined : styles.muted}>
+              {start ? dotted(start) : m.editor_started()}
+            </span>
+          </PickerTrigger>
+        }
+        value={start}
+      />
+      <span aria-hidden>-</span>
+      <MonthPicker
+        extra={(close) => (
+          <button
+            aria-pressed={running}
+            className={pickerFootButton}
+            onClick={() => {
+              onChange({ end: null, progress: 'in-progress' });
+              close();
+            }}
+            type="button"
+          >
+            <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
+          </button>
+        )}
+        hue={hue}
+        onChange={(next) => onChange({ end: fromMonth(next), progress: 'done' })}
+        trigger={
+          <PickerTrigger className={item({ as: 'control' })}>
+            {running ? (
+              <span className={styles.strong}>
+                <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
+              </span>
+            ) : (
+              <span className={end ? undefined : styles.muted}>
+                {end ? dotted(end) : m.editor_ended()}
+              </span>
+            )}
+          </PickerTrigger>
+        }
+        value={running ? undefined : end}
+      />
+    </span>
+  );
+}
+
+function Tags({
+  all,
+  hue,
+  onChange,
+  value,
+}: {
+  all: string[];
+  hue: Hue | undefined;
+  onChange: (tags: string[]) => void;
+  value: string[];
+}) {
+  return (
+    <TagPicker
+      all={all}
+      className={item({ as: 'control', edge: true })}
+      hue={hue}
+      onChange={onChange}
+      value={value}
+    >
+      <TagIcon aria-hidden />
+      <span className={value.length > 0 ? undefined : styles.muted}>
+        {value.length > 0 ? value.join(', ') : m.editor_tags()}
+      </span>
+    </TagPicker>
+  );
+}
+
+export function normalizeSlug(value: string) {
+  return value
+    .toLowerCase()
+    .replaceAll(/\s+/g, '-')
+    .replaceAll(/[^a-z0-9-]/g, '')
+    .replaceAll(/-{2,}/g, '-');
+}
+
+export type SlugProblem = 'empty' | 'taken' | undefined;
+
+function Slug({
+  kind,
+  moved,
+  onChange,
+  original,
+  problem,
+  value,
+}: {
+  kind: EditableKind;
+  moved: boolean;
+  onChange: (slug: string) => void;
+  original: string;
+  problem: SlugProblem;
+  value: string;
+}) {
+  const invalid = problem !== undefined;
+  const hint =
+    problem === 'taken'
+      ? m.editor_slug_taken()
+      : problem === 'empty'
+        ? m.editor_slug_empty()
+        : moved
+          ? m.editor_slug_moved({ from: `/${kind}/${original}` })
+          : undefined;
+  const field = (
+    <span className={styles.group} data-invalid={invalid ? '' : undefined}>
+      <LinkIcon aria-hidden className={styles.groupIcon} />
+      <span className={styles.slug}>
+        <span className={styles.prefix}>/{kind}/</span>
+        <label className={item({ as: 'field', invalid, tight: true })}>
+          <input
+            aria-invalid={invalid}
+            aria-label={m.editor_slug()}
+            autoComplete="off"
+            className={styles.input}
+            onBlur={() => onChange(value.replaceAll(/^-|-$/g, ''))}
+            onChange={(event) => onChange(normalizeSlug(event.target.value))}
+            spellCheck={false}
+            value={value}
+          />
+        </label>
+      </span>
+    </span>
+  );
+  return hint ? <Tooltip label={hint}>{field}</Tooltip> : field;
+}
+
+export function MetaFields({
+  context,
+  entry,
+  onChange,
+  original,
+  slugProblem,
+}: {
+  context: EditorContext;
+  entry: AdminEntry;
+  onChange: (patch: Partial<DocumentEntry> | Partial<ProjectEntry>) => void;
+  original: string;
+  slugProblem: SlugProblem;
+}) {
+  const { hue } = adminKinds[entry.kind];
+  const publishedAt =
+    entry.kind === 'projects' || entry.publishedAt === null
+      ? undefined
+      : Temporal.Instant.fromEpochMilliseconds(entry.publishedAt)
+          .toZonedDateTimeISO('Asia/Seoul')
+          .toPlainDate();
+  const published = entry.kind !== 'projects' && entry.publishedAt !== null;
+  return (
+    <div className={styles.row}>
+      <Toggle
+        icon={EyeIcon}
+        off={m.editor_draft()}
+        offIcon={EyeOffIcon}
+        on={m.editor_public()}
+        onChange={(visible) => onChange({ wip: !visible })}
+        value={!entry.wip}
+      />
+      {entry.kind === 'projects' ? (
+        <>
+          <Category
+            categories={context.categories}
+            onChange={(category) => onChange({ category })}
+            value={entry.category}
+          />
+          <Period entry={entry} hue={hue} onChange={onChange} />
+          <Toggle
+            icon={PinIcon}
+            off={m.editor_unpinned()}
+            on={m.editor_pinned()}
+            onChange={(pinned) => onChange({ pinned })}
+            value={entry.pinned}
+          />
+        </>
+      ) : (
+        <>
+          <span className={styles.group}>
+            <CalendarIcon aria-hidden className={styles.groupIcon} />
+            <span className={publishedAt ? undefined : styles.muted}>
+              {publishedAt ? dotted(publishedAt) : m.editor_unpublished()}
+            </span>
+          </span>
+          <Tags
+            all={context.tags}
+            hue={hue}
+            onChange={(tags) => onChange({ tags })}
+            value={entry.tags}
+          />
+        </>
+      )}
+      <Slug
+        kind={entry.kind}
+        moved={(published || (entry.kind === 'projects' && !entry.wip)) && entry.slug !== original}
+        onChange={(slug) => onChange({ slug })}
+        original={original}
+        problem={slugProblem}
+        value={entry.slug}
+      />
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { css, cx } from 'styled-system/css';
 import SearchIcon from '~icons/keyline-icons/search';
@@ -6,6 +7,7 @@ import { m } from '@/shared/i18n';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Segmented } from '@/shared/ui/segmented';
 import { TextField } from '@/shared/ui/text-field';
+import { isEditableKind } from '../model/entry';
 import type { AdminKindId } from '../model/kinds';
 import { adminKinds } from '../model/kinds';
 import type { AdminRow } from '../model/rows';
@@ -120,8 +122,9 @@ const styles = {
 type Status = 'all' | 'draft' | 'published';
 
 function Row({ kind, row }: { kind: AdminKindId; row: AdminRow }) {
-  return (
-    <div className={cx(styles.row, row.cover && styles.rowWithCover)} data-kind={kind}>
+  const className = cx(styles.row, row.cover && styles.rowWithCover);
+  const content = (
+    <>
       <div className={styles.rowText}>
         <div className={styles.rowTop}>
           <span className={styles.title}>
@@ -142,7 +145,14 @@ function Row({ kind, row }: { kind: AdminKindId; row: AdminRow }) {
           <img alt="" className={styles.coverImage} loading="lazy" src={`/media/${row.cover}`} />
         </div>
       ) : null}
-    </div>
+    </>
+  );
+  return isEditableKind(kind) ? (
+    <Link className={className} params={{ kind, slug: row.slug }} to="/admin/$kind/$slug">
+      {content}
+    </Link>
+  ) : (
+    <div className={className}>{content}</div>
   );
 }
 
