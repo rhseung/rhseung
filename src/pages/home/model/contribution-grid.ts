@@ -4,24 +4,21 @@ import { Temporal } from '@/shared/lib/temporal';
 export const weeks = 53;
 export const phoneWeeks = 26;
 
-export type Cell = Contribution | 'future';
-
-function quantile(sorted: number[], fraction: number) {
-  return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * fraction))] ?? 0;
+export interface Day {
+  count: number;
+  date: string;
+  heat: number | undefined;
 }
 
-export function rankLevels(days: Contribution[]): Contribution[] {
-  const active = days
-    .flatMap((day) => (day.count > 0 ? [day.count] : []))
-    .toSorted((a, b) => a - b);
-  const cuts = [quantile(active, 0.25), quantile(active, 0.5), quantile(active, 0.75)];
-  return days.map((day) => {
-    if (day.count <= 0) {
-      return { ...day, level: 0 };
-    }
-    const above = cuts.filter((cut) => day.count > cut).length;
-    return { ...day, level: above === 0 ? 1 : above === 1 ? 2 : above === 2 ? 3 : 4 };
-  });
+export type Cell = Day | 'future';
+
+export function heatOf(days: Contribution[]): Day[] {
+  const max = Math.max(0, ...days.map((day) => day.count));
+  return days.map(({ count, date }) => ({
+    count,
+    date,
+    heat: count <= 0 ? undefined : max > 1 ? Math.log(count) / Math.log(max) : 1,
+  }));
 }
 
 function sum(cells: Cell[]) {
@@ -32,7 +29,11 @@ export function contributionGrid(days: Contribution[]) {
   const last = days.at(-1);
   if (!last) {
     return {
-      cells: Array.from({ length: weeks * 7 }, (): Cell => ({ count: 0, date: '', level: 0 })),
+      cells: Array.from({ length: weeks * 7 }, (): Cell => ({
+        count: 0,
+        date: '',
+        heat: undefined,
+      })),
       end: undefined,
       phoneTotal: 0,
       total: 0,
@@ -41,14 +42,14 @@ export function contributionGrid(days: Contribution[]) {
   const end = Temporal.PlainDate.from(last.date);
   const endRow = end.dayOfWeek % 7;
   const start = end.subtract({ days: (weeks - 1) * 7 + endRow });
-  const byDate = new Map(rankLevels(days).map((day) => [day.date, day]));
+  const byDate = new Map(heatOf(days).map((day) => [day.date, day]));
   const cells = Array.from({ length: weeks * 7 }, (_, index): Cell => {
     const date = start.add({ days: index });
     if (Temporal.PlainDate.compare(date, end) > 0) {
       return 'future';
     }
     const key = date.toString();
-    return byDate.get(key) ?? { count: 0, date: key, level: 0 };
+    return byDate.get(key) ?? { count: 0, date: key, heat: undefined };
   });
   return {
     cells,

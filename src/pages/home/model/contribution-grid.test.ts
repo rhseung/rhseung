@@ -1,7 +1,7 @@
 import { expect, test } from 'vite-plus/test';
 import type { Contribution } from '@/shared/db';
 import { Temporal } from '@/shared/lib/temporal';
-import { contributionGrid, monthsEnding, rankLevels, weeks } from './contribution-grid';
+import { contributionGrid, monthsEnding, heatOf, weeks } from './contribution-grid';
 
 function year(end: string): Contribution[] {
   const last = Temporal.PlainDate.from(end);
@@ -32,7 +32,7 @@ test('without data the graph keeps its shape with empty days and no month labels
   const { cells, end } = contributionGrid([]);
   expect(monthsEnding(end)).toEqual([]);
   expect(cells).toHaveLength(weeks * 7);
-  expect(cells.every((cell) => cell !== 'future' && cell.level === 0)).toBe(true);
+  expect(cells.every((cell) => cell !== 'future' && cell.heat === undefined)).toBe(true);
 });
 
 test('month labels run from eleven months back to the last month', () => {
@@ -41,17 +41,21 @@ test('month labels run from eleven months back to the last month', () => {
   expect(months.at(-1)).toBe('2026-12');
 });
 
-test('a few very busy days do not push every other active day into the lowest level', () => {
-  const days = [1, 2, 3, 4, 5, 6, 7, 8, 200, 300].map((count, index) => ({
+test('heat grows with the log of the count, so busy days stay darkest without washing out the rest', () => {
+  const days = [1, 4, 16, 64, 256].map((count, index) => ({
     count,
-    date: `2026-12-${String(index + 1).padStart(2, '0')}`,
+    date: `2026-12-0${String(index + 1)}`,
     level: 1 as const,
   }));
-  expect(rankLevels(days).map((day) => day.level)).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 4, 4]);
+  expect(heatOf(days).map((day) => day.heat)).toEqual([0, 0.25, 0.5, 0.75, 1]);
 });
 
-test('days without contributions stay at level zero', () => {
-  expect(rankLevels([{ count: 0, date: '2026-12-01', level: 2 }])[0]?.level).toBe(0);
+test('days without contributions have no heat, and a single active count is the hottest', () => {
+  const heats = heatOf([
+    { count: 0, date: '2026-12-01', level: 0 },
+    { count: 5, date: '2026-12-02', level: 1 },
+  ]).map((day) => day.heat);
+  expect(heats).toEqual([undefined, 1]);
 });
 
 test('totals cover the whole year and the six months a phone shows', () => {

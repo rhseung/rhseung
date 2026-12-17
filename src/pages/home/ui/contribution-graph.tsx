@@ -1,21 +1,17 @@
-import { css, cva } from 'styled-system/css';
+import { css } from 'styled-system/css';
 import { getLocale, m } from '@/shared/i18n';
 import { Temporal } from '@/shared/lib/temporal';
 import { createTooltipHandle, SharedTooltip, TooltipTrigger } from '@/shared/ui/tooltip';
 import type { contributionGrid } from '../model/contribution-grid';
 import { monthsEnding, phoneWeeks, weeks } from '../model/contribution-grid';
 
-const cell = cva({
-  base: { aspectRatio: '1', borderRadius: 'activity' },
-  variants: {
-    level: {
-      0: { bg: 'bg.activity.0' },
-      1: { bg: 'bg.activity.1' },
-      2: { bg: 'bg.activity.2' },
-      3: { bg: 'bg.activity.3' },
-      4: { bg: 'bg.activity.4' },
-    },
+const cell = css({
+  '&[data-heat]': {
+    bg: '[color-mix(in oklab, token(colors.bg.activity.4) calc(var(--heat) * 100%), token(colors.bg.activity.1))]',
   },
+  aspectRatio: '1',
+  bg: 'bg.activity.0',
+  borderRadius: 'activity',
 });
 
 const styles = {
@@ -29,18 +25,6 @@ const styles = {
     smDown: { gap: 'activity.compact' },
   }),
   hiddenOnPhone: css({ smDown: { display: 'none' } }),
-  legend: css({
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    color: 'text.neutral',
-    display: 'inline-flex',
-    gap: 'activity.legend',
-    smDown: { display: 'none' },
-    textStyle: 'meta.c1',
-  }),
-  legendCell: css({ width: 'activity.legend' }),
-  legendLess: css({ marginInlineEnd: 'xs' }),
-  legendMore: css({ marginInlineStart: 'xs' }),
   months: css({
     color: 'text.neutral',
     display: 'flex',
@@ -51,11 +35,15 @@ const styles = {
   root: css({ display: 'flex', flexDirection: 'column', gap: 'sm' }),
 };
 
-const levels = [0, 1, 2, 3, 4] as const;
-
 interface DayTip {
   count: number;
   date: string;
+}
+
+declare module 'react' {
+  interface CSSProperties {
+    '--heat'?: number;
+  }
 }
 
 const tips = createTooltipHandle<DayTip>();
@@ -84,14 +72,15 @@ export function ContributionGraph({ grid }: { grid: ReturnType<typeof contributi
             <span className={`${styles.future} ${phoneHidden}`} key={`future-${String(index)}`} />
           ) : (
             <TooltipTrigger
-              className={`${cell({ level: day.level })} ${phoneHidden}`}
+              className={`${cell} ${phoneHidden}`}
               closeDelay={0}
+              data-heat={day.heat === undefined ? undefined : ''}
               delay={0}
               disabled={!day.date}
               handle={tips}
               key={day.date || String(index)}
               payload={{ count: day.count, date: day.date }}
-              render={<span />}
+              render={<span style={day.heat === undefined ? undefined : { '--heat': day.heat }} />}
             />
           );
         })}
@@ -108,13 +97,6 @@ export function ContributionGraph({ grid }: { grid: ReturnType<typeof contributi
           })
         }
       </SharedTooltip>
-      <span aria-hidden className={styles.legend}>
-        <span className={styles.legendLess}>{m.home_contributions_less()}</span>
-        {levels.map((level) => (
-          <span className={`${cell({ level })} ${styles.legendCell}`} key={level} />
-        ))}
-        <span className={styles.legendMore}>{m.home_contributions_more()}</span>
-      </span>
     </div>
   );
 }

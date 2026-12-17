@@ -44,7 +44,7 @@ const neutral = {
 };
 
 const activity = {
-  dark: ['#1c1c20', '#2e2e34', '#4a4a52', '#7a7a84', '#b4b4bc'],
+  dark: ['#1c1c20', '#2e2e34', '#4a4a52', '#7a7a84', '#d8d8de'],
   light: ['#ececef', '#d4d4d9', '#a8a8b0', '#71717a', '#3f3f46'],
 };
 
