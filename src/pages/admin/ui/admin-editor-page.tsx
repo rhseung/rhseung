@@ -1,18 +1,21 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { JSONContent } from '@tiptap/core';
 import type { RefObject } from 'react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import CheckIcon from '~icons/keyline-icons/check';
 import CircleAlertIcon from '~icons/keyline-icons/circle-alert';
 import PlusIcon from '~icons/keyline-icons/plus';
 import { m } from '@/shared/i18n';
+import type { Heading } from '@/shared/lib/markdown';
 import { DetailLayout } from '@/shared/ui/detail-layout';
 import { PendingText, Spinner } from '@/shared/ui/pending';
 import { Segmented } from '@/shared/ui/segmented';
+import type { TocPick } from '@/shared/ui/toc';
+import { SideToc, TocSheet, useActiveHeading } from '@/shared/ui/toc';
 import type { AdminEntry, DocumentEntry, EditorContext, ProjectEntry } from '../model/entry';
 import { saveAdminEntry } from '../server/functions';
-import type { EditorHeading } from './document-editor';
+import type { EditorHeading, EditorNav } from './document-editor';
 import { DocumentEditor } from './document-editor';
 import type { SlugProblem } from './meta-fields';
 import { MetaFields } from './meta-fields';
@@ -29,6 +32,7 @@ const styles = {
     smDown: { gap: 'stack' },
   }),
   locale: css({ alignSelf: 'flex-start' }),
+  sheet: css({ xl: { display: 'none' } }),
   side: css({
     display: 'flex',
     flexDirection: 'column',
@@ -220,51 +224,44 @@ function Status({ status }: { status: SaveStatus }) {
 }
 
 function Side({
+  active,
+  entries,
   entry,
-  headings,
-  jump,
   linkKinds,
+  onPick,
 }: {
+  active: string;
+  entries: Heading[];
   entry: AdminEntry;
-  headings: EditorHeading[];
-  jump: (pos: number) => void;
   linkKinds: EditorContext['linkKinds'];
+  onPick: TocPick;
 }) {
+  const toc =
+    entries.length > 0 ? <SideToc active={active} entries={entries} onPick={onPick} /> : null;
+  if (entry.kind !== 'projects') {
+    return toc;
+  }
   return (
     <div className={styles.side}>
-      {headings.length > 0 ? (
-        <nav aria-label={m.editor_outline()} className={styles.sideSection}>
-          {headings.map((heading) => (
-            <button
-              className={styles.sideItem}
-              data-depth={heading.depth}
-              key={heading.pos}
-              onClick={() => jump(heading.pos)}
-              type="button"
-            >
-              {heading.text || m.editor_title_empty()}
-            </button>
-          ))}
-        </nav>
-      ) : null}
-      {entry.kind === 'projects' ? (
-        <section className={styles.sideSection}>
-          <span className={styles.sideLabel}>{m.editor_links()}</span>
-          {entry.links.map((link) => (
-            <span className={styles.sideItem} key={link.url}>
-              {linkKinds.find((kind) => kind.slug === link.kind)?.label ?? link.kind}{' '}
-              {link.url.replace(/^https?:\/\//, '')}
-            </span>
-          ))}
-          <button className={styles.sideAdd} type="button">
-            <PlusIcon aria-hidden />
-            {m.editor_link_add()}
-          </button>
-        </section>
-      ) : null}
+      {toc}
+      <section className={styles.sideSection}>
+        <span className={styles.sideLabel}>{m.editor_links()}</span>
+        {entry.links.map((link) => (
+          <span className={styles.sideItem} key={link.url}>
+            {linkKinds.find((kind) => kind.slug === link.kind)?.label ?? link.kind}{' '}
+            {link.url.replace(/^https?:\/\//, '')}
+          </span>
+        ))}
+        <button className={styles.sideAdd} type="button">
+          <PlusIcon aria-hidden />
+          {m.editor_link_add()}
+        </button>
+      </section>
     </div>
   );
 }
+
+const noElement = () => null;
 
 export function AdminEditorPage({
   context,
@@ -279,8 +276,21 @@ export function AdminEditorPage({
   const [original, setOriginal] = useState(initial.slug);
   const [locale, setLocale] = useState<Locale>('ko');
   const [status, setStatus] = useState<SaveStatus>('saved');
-  const [headings, setHeadings] = useState<EditorHeading[]>([]);
-  const [jump, setJump] = useState<(pos: number) => void>(() => () => undefined);
+  const [outline, setOutline] = useState<{ headings: EditorHeading[]; nav?: EditorNav }>({
+    headings: [],
+  });
+  const entries: Heading[] = outline.headings.map((heading) => ({
+    depth: heading.depth,
+    id: String(heading.pos),
+    text: heading.text || m.editor_title_empty(),
+  }));
+  const { nav } = outline;
+  const locate = useMemo(() => (nav ? (id: string) => nav.locate(Number(id)) : noElement), [nav]);
+  const active = useActiveHeading(
+    entries.map((heading) => heading.id),
+    locate,
+  );
+  const pick: TocPick = (heading) => nav?.jump(Number(heading.id));
   const latest = useRef(initial);
   const saved = useRef(initial.slug);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -371,16 +381,26 @@ export function AdminEditorPage({
         </header>
       }
       key={locale}
-      side={<Side entry={entry} headings={headings} jump={jump} linkKinds={context.linkKinds} />}
+      side={
+        <Side
+          active={active}
+          entries={entries}
+          entry={entry}
+          linkKinds={context.linkKinds}
+          onPick={pick}
+        />
+      }
     >
+      {entries.length > 0 ? (
+        <div className={styles.sheet}>
+          <TocSheet active={active} entries={entries} onPick={pick} />
+        </div>
+      ) : null}
       <DocumentEditor
         content={bodyOf(entry, locale)}
         notes={new Map(context.notes.map((note) => [note.slug, note.title]))}
         onChange={(body) => change(withBody(latest.current, locale, body))}
-        onHeadings={(next, go) => {
-          setHeadings(next);
-          setJump(() => go);
-        }}
+        onHeadings={(headings, next) => setOutline({ headings, nav: next })}
         status={<Status status={shown} />}
       />
     </DetailLayout>

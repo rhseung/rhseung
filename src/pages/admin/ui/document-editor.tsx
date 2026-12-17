@@ -338,18 +338,43 @@ function EditorToolbar({ editor, status }: { editor: Editor; status: ReactNode }
 }
 
 export interface EditorHeading {
-  depth: number;
+  depth: 2 | 3;
   pos: number;
   text: string;
 }
 
-function jump(editor: Editor, pos: number) {
-  editor
-    .chain()
-    .focus()
-    .setTextSelection(pos + 1)
-    .scrollIntoView()
-    .run();
+export interface EditorNav {
+  jump: (pos: number) => void;
+  locate: (pos: number) => Element | null;
+}
+
+function isElement(node: Node | null): node is Element {
+  return node?.nodeType === Node.ELEMENT_NODE;
+}
+
+const navs = new WeakMap<Editor, EditorNav>();
+
+function navOf(editor: Editor) {
+  const known = navs.get(editor);
+  if (known) {
+    return known;
+  }
+  const nav: EditorNav = {
+    jump: (pos) => {
+      editor
+        .chain()
+        .focus()
+        .setTextSelection(pos + 1)
+        .scrollIntoView()
+        .run();
+    },
+    locate: (pos) => {
+      const dom = pos < editor.state.doc.content.size ? editor.view.nodeDOM(pos) : null;
+      return isElement(dom) ? dom : null;
+    },
+  };
+  navs.set(editor, nav);
+  return nav;
 }
 
 function headingsOf(editor: Editor): EditorHeading[] {
@@ -419,7 +444,7 @@ export function DocumentEditor({
   content: JSONContent | undefined;
   notes: ReadonlyMap<string, string>;
   onChange: (content: JSONContent) => void;
-  onHeadings?: (headings: EditorHeading[], jump: (pos: number) => void) => void;
+  onHeadings?: (headings: EditorHeading[], nav: EditorNav) => void;
   status: ReactNode;
 }) {
   const editor = useEditor({
@@ -437,11 +462,10 @@ export function DocumentEditor({
     ],
     immediatelyRender: false,
     injectCSS: false,
-    onCreate: ({ editor: created }) =>
-      onHeadings?.(headingsOf(created), (pos) => jump(created, pos)),
+    onCreate: ({ editor: created }) => onHeadings?.(headingsOf(created), navOf(created)),
     onUpdate: ({ editor: updated }) => {
       onChange(updated.getJSON());
-      onHeadings?.(headingsOf(updated), (pos) => jump(updated, pos));
+      onHeadings?.(headingsOf(updated), navOf(updated));
     },
   });
   useHistoryShortcuts(editor);
