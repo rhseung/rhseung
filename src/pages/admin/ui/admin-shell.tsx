@@ -135,9 +135,6 @@ function crumbOf(data: unknown) {
 function KindMenu({ active }: { active: AdminKindId | undefined }) {
   const current = active ? adminKinds[active] : undefined;
   const ActiveIcon = current?.icon ?? SquarePenIcon;
-  const groups = (['content', 'settings'] as const).map((group) =>
-    adminKindIds.filter((kind) => adminKinds[kind].group === group),
-  );
   return (
     <Menu.Root>
       <Menu.Trigger className={trigger({ tinted: current?.hue !== undefined })}>
@@ -157,26 +154,22 @@ function KindMenu({ active }: { active: AdminKindId | undefined }) {
               <SquarePenIcon aria-hidden />
               {m.admin_overview()}
             </Menu.LinkItem>
-            {groups.map((kinds) => (
-              <Menu.Group key={kinds[0]}>
-                <Menu.Separator className={styles.separator} />
-                {kinds.map((kind) => {
-                  const { icon: Icon, label } = adminKinds[kind];
-                  return (
-                    <Menu.LinkItem
-                      aria-current={kind === active ? 'page' : undefined}
-                      className={styles.item}
-                      closeOnClick
-                      key={kind}
-                      render={<Link params={{ kind }} to="/admin/$kind" />}
-                    >
-                      <Icon aria-hidden />
-                      {label()}
-                    </Menu.LinkItem>
-                  );
-                })}
-              </Menu.Group>
-            ))}
+            <Menu.Separator className={styles.separator} />
+            {adminKindIds.map((kind) => {
+              const { icon: Icon, label } = adminKinds[kind];
+              return (
+                <Menu.LinkItem
+                  aria-current={kind === active ? 'page' : undefined}
+                  className={styles.item}
+                  closeOnClick
+                  key={kind}
+                  render={<Link params={{ kind }} to="/admin/$kind" />}
+                >
+                  <Icon aria-hidden />
+                  {label()}
+                </Menu.LinkItem>
+              );
+            })}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

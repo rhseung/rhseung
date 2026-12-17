@@ -60,28 +60,6 @@ export function adminRows(kind: AdminKindId, content: AdminContent): AdminRow[] 
     case 'career': {
       return career(content);
     }
-    case 'categories': {
-      return content.categories.map((item) => ({
-        date: '',
-        draft: false,
-        meta: String(content.projects.filter((project) => project.category === item.slug).length),
-        slug: item.slug,
-        summary: item.label.en,
-        title: item.label.ko,
-        updated: epoch(item.updatedAt),
-      }));
-    }
-    case 'link-kinds': {
-      return content.linkKinds.map((item) => ({
-        date: '',
-        draft: false,
-        meta: '',
-        slug: item.slug,
-        summary: item.label.en,
-        title: item.label.ko,
-        updated: epoch(item.updatedAt),
-      }));
-    }
     case 'notes':
     case 'posts': {
       return content[kind].map((item) => ({
@@ -140,7 +118,6 @@ export function adminOverview(content: AdminContent, recent = 5): AdminOverview 
   return {
     counts: Object.fromEntries(rows.map(([kind, list]) => [kind, list.length])),
     recent: rows
-      .filter(([kind]) => kind !== 'categories' && kind !== 'link-kinds')
       .flatMap(([kind, list]) => list.map((row) => ({ ...row, kind })))
       .toSorted((a, b) => b.updated - a.updated)
       .slice(0, recent),

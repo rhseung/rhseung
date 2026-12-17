@@ -80,12 +80,8 @@ const styles = {
     paddingInline: 'md',
     stateLayer: 'base',
   }),
-  rowCount: css({ color: 'text.neutral', marginInlineStart: 'auto', textStyle: 'meta.c1' }),
   section: css({ display: 'flex', flexDirection: 'column', gap: 'md' }),
   sectionTitle: css({ color: 'text.neutral.strong', textStyle: 'headline.h6' }),
-  settingIcon: css({ color: 'text.neutral', flex: 'none', height: 'icon', width: 'icon' }),
-  settingLabel: css({ color: 'text.neutral.strong', textStyle: 'body.b2' }),
-  settings: css({ display: 'grid', gap: 'sm', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }),
   watermark: css({
     '& > svg': { display: 'block', height: 'mosaic.mark', width: 'mosaic.mark' },
     insetBlockStart: 'mosaic.pad',
@@ -97,8 +93,6 @@ const styles = {
 };
 
 export function AdminHomePage({ overview }: { overview: AdminOverview }) {
-  const content = adminKindIds.filter((kind) => adminKinds[kind].group === 'content');
-  const settings = adminKindIds.filter((kind) => adminKinds[kind].group === 'settings');
   return (
     <div className={styles.page}>
       <h1 className={styles.heading}>
@@ -108,7 +102,7 @@ export function AdminHomePage({ overview }: { overview: AdminOverview }) {
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>{m.admin_content()}</h2>
         <div className={styles.grid}>
-          {content.map((kind) => {
+          {adminKindIds.map((kind) => {
             const { hue, icon: Icon, label } = adminKinds[kind];
             return (
               <Link
@@ -171,21 +165,6 @@ export function AdminHomePage({ overview }: { overview: AdminOverview }) {
           </div>
         </section>
       ) : null}
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>{m.admin_settings()}</h2>
-        <div className={styles.settings}>
-          {settings.map((kind) => {
-            const { icon: Icon, label } = adminKinds[kind];
-            return (
-              <Link className={styles.row} key={kind} params={{ kind }} to="/admin/$kind">
-                <Icon aria-hidden className={styles.settingIcon} />
-                <span className={styles.settingLabel}>{label()}</span>
-                <span className={styles.rowCount}>{overview.counts[kind] ?? 0}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
     </div>
   );
 }
