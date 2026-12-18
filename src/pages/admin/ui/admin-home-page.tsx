@@ -68,6 +68,7 @@ const styles = {
   }),
   recentIcon: css({ color: 'text.scheme', flex: 'none', height: 'icon', width: 'icon' }),
   recentTitle: css({
+    '&[data-empty]': { color: 'text.placeholder' },
     color: 'text.neutral.strong',
     flex: '1',
     minWidth: 'zero',
@@ -143,7 +144,9 @@ export function AdminHomePage({ overview }: { overview: AdminOverview & { deploy
               const content = (
                 <>
                   <Icon aria-hidden className={styles.recentIcon} />
-                  <span className={styles.recentTitle}>{row.title}</span>
+                  <span className={styles.recentTitle} data-empty={row.title ? undefined : ''}>
+                    {row.title || m.editor_title_empty()}
+                  </span>
                   <span className={styles.recentDate}>
                     {dayLabel(Temporal.Instant.fromEpochMilliseconds(row.updated))}
                   </span>

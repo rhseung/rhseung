@@ -96,6 +96,7 @@ const styles = {
       textDecorationLine: 'underline',
       textUnderlineOffset: '3px',
     },
+    '& [data-empty]': { color: 'text.placeholder' },
     bg: 'bg.card',
     borderRadius: '3xl',
     color: 'inherit',
@@ -152,7 +153,9 @@ function Row({ kind, row }: { kind: AdminKindId; row: AdminRow }) {
       <div className={styles.rowText}>
         <div className={styles.rowTop}>
           <span className={styles.title}>
-            <span data-title="">{row.title}</span>
+            <span data-empty={row.title ? undefined : ''} data-title="">
+              {row.title || m.editor_title_empty()}
+            </span>
             {row.draft ? <span className={styles.draft}>{m.admin_draft()}</span> : null}
           </span>
           {row.date ? (
