@@ -13,6 +13,7 @@ const kbd = css({
   minWidth: 'kbd',
   paddingInline: 'xs',
   textStyle: 'kbd',
+  verticalAlign: 'text-bottom',
 });
 
 export function Kbd(props: Omit<ComponentProps<'kbd'>, 'className'>) {
