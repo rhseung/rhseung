@@ -12,7 +12,7 @@ import { useDraftField } from './draft-field';
 const styles = {
   block: css({
     '&[data-open]': { bg: 'bg.neutral.soft', borderRadius: 'lg' },
-    '&[data-open] > [data-equation]': { bg: 'transparent', borderRadius: 'none' },
+    '&[data-open] > [data-equation]': { paddingBlock: 'row', paddingInline: 'md' },
     display: 'flex',
     flexDirection: 'column',
   }),

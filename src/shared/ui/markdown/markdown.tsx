@@ -116,11 +116,8 @@ export const prose = css({
   },
   '& [data-equation]': {
     '&::-webkit-scrollbar': { display: 'none' },
-    bg: 'bg.neutral.soft',
-    borderRadius: 'lg',
     overflowX: 'auto',
-    paddingBlock: 'row',
-    paddingInline: 'md',
+    paddingBlock: 'xs',
     scrollbarWidth: 'none',
     textAlign: 'center',
   },
