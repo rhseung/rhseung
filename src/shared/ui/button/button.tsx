@@ -37,6 +37,11 @@ export const buttonStyle = cva({
       size: 'tiny',
     },
     {
+      css: { paddingInline: 'none', width: 'field' },
+      shape: 'icon',
+      size: 'field',
+    },
+    {
       css: { _hover: { color: 'text.neutral.strong' }, color: 'text.neutral' },
       shape: 'icon',
       variant: 'ghost',
@@ -65,6 +70,13 @@ export const buttonStyle = cva({
     },
     size: {
       base: {},
+      field: {
+        borderRadius: 'field',
+        cornerShape: 'squircle',
+        height: 'field',
+        paddingInline: 'field.inline',
+        textStyle: 'label.base',
+      },
       tiny: {
         '& svg': { height: 'icon.tiny', width: 'icon.tiny' },
         height: 'control.tiny',

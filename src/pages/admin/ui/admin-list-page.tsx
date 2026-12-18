@@ -9,10 +9,10 @@ import SearchXIcon from '~icons/keyline-icons/search-x';
 import { m } from '@/shared/i18n';
 import { mediaUrl } from '@/shared/lib/media';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { TextField } from '@/shared/ui/form';
 import { Menu } from '@/shared/ui/menu';
 import { Spinner } from '@/shared/ui/pending';
 import { Segmented } from '@/shared/ui/segmented';
-import { TextField } from '@/shared/ui/text-field';
 import type { AdminKindId } from '../model/kinds';
 import { adminKinds } from '../model/kinds';
 import type { AdminRow } from '../model/rows';
@@ -302,6 +302,8 @@ export function AdminListPage({ kind, rows }: { kind: AdminKindId; rows: AdminRo
             icon={SearchIcon}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={m.admin_find_placeholder()}
+            shape="round"
+            size="tiny"
             type="search"
             value={query}
           />

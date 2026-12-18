@@ -2,7 +2,7 @@ import { Combobox } from '@base-ui/react/combobox';
 import { Popover } from '@base-ui/react/popover';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { css, cva } from 'styled-system/css';
+import { css, cva, cx } from 'styled-system/css';
 import CheckIcon from '~icons/keyline-icons/check';
 import ChevronLeftIcon from '~icons/keyline-icons/chevron-left';
 import ChevronRightIcon from '~icons/keyline-icons/chevron-right';
@@ -11,6 +11,7 @@ import { getLocale, m } from '@/shared/i18n';
 import { Temporal } from '@/shared/lib/temporal';
 import type { Hue } from '@/shared/styles/palette';
 import { IconButton } from '@/shared/ui/button';
+import { option, panel } from '@/shared/ui/panel';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 
 const styles = {
@@ -35,39 +36,32 @@ const styles = {
     alignItems: 'center',
     display: 'flex',
     justifyContent: 'space-between',
-    paddingBlockEnd: 'xs',
+    paddingBlockEnd: 'picker.gap',
   }),
-  headLabel: css({ color: 'text.neutral.strong', fontWeight: 'semibold', textStyle: 'body.b2' }),
+  headLabel: css({
+    color: 'text.neutral.strong',
+    fontVariantNumeric: 'tabular-nums',
+    textStyle: 'label.base',
+  }),
+  month: css({ width: 'picker.month' }),
   months: css({
     display: 'grid',
-    gap: 'segment.gap',
+    gap: 'picker.gap',
     gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
   }),
-  popup: css({
-    _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
-    _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
-    bg: 'bg.surface',
-    borderRadius: 'lg',
-    boxShadow: 'popup',
-    outline: 'none',
-    padding: 'xs',
-    transformOrigin: 'var(--transform-origin)',
-    transitionDuration: 'fast',
-    transitionProperty: 'opacity, transform',
-    transitionTimingFunction: 'out',
-    width: 'picker',
-  }),
+  tags: css({ width: 'picker' }),
 };
 
 const cell = cva({
   base: {
     alignItems: 'center',
-    borderRadius: 'md',
+    borderRadius: 'full',
     color: 'text.neutral.strong',
+    cornerShape: 'round',
     cursor: 'pointer',
     display: 'flex',
     fontVariantNumeric: 'tabular-nums',
-    height: 'picker.cell',
+    height: 'field.tiny',
     justifyContent: 'center',
     stateLayer: 'base',
     textStyle: 'body.b3',
@@ -83,12 +77,14 @@ const cell = cva({
 
 function Shell({
   children,
+  className,
   hue,
   onOpenChange,
   open,
   trigger,
 }: {
   children: ReactNode;
+  className: string;
   hue: Hue | undefined;
   onOpenChange: (open: boolean) => void;
   open: boolean;
@@ -99,7 +95,7 @@ function Shell({
       {trigger}
       <Popover.Portal>
         <Popover.Positioner align="start" className={css({ zIndex: 'popup' })} sideOffset={6}>
-          <Popover.Popup className={styles.popup} data-scheme={hue ?? 'neutral'}>
+          <Popover.Popup className={cx(panel, className)} data-scheme={hue ?? 'neutral'}>
             {children}
           </Popover.Popup>
         </Popover.Positioner>
@@ -150,6 +146,7 @@ export function MonthPicker({
   const [year, setYear] = useState((value ?? now).year);
   return (
     <Shell
+      className={styles.month}
       hue={hue}
       onOpenChange={(next) => {
         setOpen(next);
@@ -196,13 +193,6 @@ export const PickerTrigger = Popover.Trigger;
 export const pickerFootButton = styles.footButton;
 
 const tagStyles = {
-  check: css({
-    color: 'text.scheme',
-    flex: 'none',
-    height: 'icon',
-    marginInlineStart: 'auto',
-    width: 'icon',
-  }),
   empty: css({
     _empty: { display: 'none' },
     color: 'text.neutral',
@@ -223,21 +213,6 @@ const tagStyles = {
     width: 'full',
   }),
   list: css({ display: 'flex', flexDirection: 'column' }),
-  option: css({
-    '&[data-highlighted]': { bg: 'text.neutral.strong/7' },
-    alignItems: 'center',
-    borderRadius: 'md',
-    color: 'text.neutral.strong',
-    cursor: 'pointer',
-    display: 'flex',
-    gap: 'sm',
-    minHeight: 'option',
-    outline: 'none',
-    paddingInline: 'control.inline.tiny',
-    textStyle: 'body.b3',
-    userSelect: 'none',
-  }),
-  plus: css({ color: 'text.neutral', flex: 'none', height: 'icon', width: 'icon' }),
   scroll: css({ maxHeight: 'picker.list' }),
 };
 
@@ -289,7 +264,7 @@ export function TagPicker({
       <Combobox.Trigger className={className}>{children}</Combobox.Trigger>
       <Combobox.Portal>
         <Combobox.Positioner align="start" className={css({ zIndex: 'popup' })} sideOffset={6}>
-          <Combobox.Popup className={styles.popup} data-scheme={hue ?? 'neutral'}>
+          <Combobox.Popup className={cx(panel, styles.tags)} data-scheme={hue ?? 'neutral'}>
             <Combobox.Input
               aria-label={m.editor_tag_find()}
               className={tagStyles.filter}
@@ -301,15 +276,15 @@ export function TagPicker({
               <Combobox.List className={tagStyles.list}>
                 {(tag: string) =>
                   tag.startsWith(createPrefix) ? (
-                    <Combobox.Item className={tagStyles.option} key={tag} value={tag}>
-                      <PlusIcon aria-hidden className={tagStyles.plus} />
+                    <Combobox.Item className={option()} key={tag} value={tag}>
+                      <PlusIcon aria-hidden />
                       {m.editor_tag_create({ tag: tag.slice(createPrefix.length) })}
                     </Combobox.Item>
                   ) : (
-                    <Combobox.Item className={tagStyles.option} key={tag} value={tag}>
+                    <Combobox.Item className={option()} key={tag} value={tag}>
                       {tag}
                       <Combobox.ItemIndicator className={css({ display: 'contents' })}>
-                        <CheckIcon aria-hidden className={tagStyles.check} />
+                        <CheckIcon aria-hidden data-check="" />
                       </Combobox.ItemIndicator>
                     </Combobox.Item>
                   )

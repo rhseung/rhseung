@@ -10,9 +10,9 @@ import { mediaUrl } from '@/shared/lib/media';
 import { periodLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { TextField } from '@/shared/ui/form';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { Segmented } from '@/shared/ui/segmented';
-import { TextField } from '@/shared/ui/text-field';
 import { groupProjects, matchesQuery } from '../model/project-list';
 import { section } from '../section';
 
@@ -184,6 +184,8 @@ export function ProjectListPage({
               icon={SearchIcon}
               onChange={(event) => onQueryChange(event.target.value)}
               placeholder={m.project_search_placeholder()}
+              shape="round"
+              size="tiny"
               type="search"
               value={query}
             />

@@ -292,6 +292,21 @@ export default defineConfig({
           bottom: { value: 'inset 0 -1px 0 {colors.border.neutral}' },
           top: { value: 'inset 0 1px 0 {colors.border.neutral}' },
         },
+        drop: {
+          after: { value: '0 6px 0 -4px {colors.bg.scheme.solid}' },
+          before: { value: '0 -6px 0 -4px {colors.bg.scheme.solid}' },
+        },
+        field: {
+          focus: {
+            value:
+              'inset 0 0 0 1px {colors.bg.scheme.solid}, 0 0 0 3px color-mix(in oklab, {colors.bg.scheme.solid} 28%, transparent)',
+          },
+          invalid: { value: 'inset 0 0 0 1px {colors.border.danger}' },
+          invalidFocus: {
+            value:
+              'inset 0 0 0 1px {colors.border.danger}, 0 0 0 3px color-mix(in oklab, {colors.border.danger} 28%, transparent)',
+          },
+        },
         hairline: themed(
           'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 9%, transparent)',
           'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 11%, transparent)',
@@ -453,7 +468,7 @@ export default defineConfig({
         summary: { value: { color: 'text.neutral', fontSize: 'b1', lineHeight: 'loose' } },
       },
       field: {
-        value: { fontFamily: 'sans', fontSize: 'b3', fontWeight: 'regular', lineHeight: 'field' },
+        value: { fontFamily: 'sans', fontSize: 'b2', fontWeight: 'regular', lineHeight: 'field' },
       },
       headline: {
         compact: {
@@ -501,6 +516,14 @@ export default defineConfig({
             letterSpacing: 'none',
             lineHeight: 'none',
           },
+        },
+      },
+      label: {
+        base: {
+          value: { fontFamily: 'sans', fontSize: 'b2', fontWeight: 'medium', lineHeight: 'field' },
+        },
+        tiny: {
+          value: { fontFamily: 'sans', fontSize: 'b3', fontWeight: 'medium', lineHeight: 'field' },
         },
       },
       list: {
@@ -758,6 +781,7 @@ export default defineConfig({
         none: { value: '0' },
         quote: { value: '2px' },
         stroke: { value: '1.8' },
+        tick: { value: '3' },
       },
       colors: {
         glass: { dark: { value: '#1b1b1fa8' }, light: { value: '#ffffffb8' } },
@@ -872,6 +896,7 @@ export default defineConfig({
       },
       opacity: {
         disabled: { value: '0.45' },
+        dragging: { value: '0.4' },
         hidden: { value: '0' },
         hover: { value: '0.06' },
         muted: { value: '0.85' },
@@ -886,12 +911,14 @@ export default defineConfig({
         '3xl': { value: '32px' },
         activity: { value: '45%' },
         code: { value: '0.36em' },
+        field: { DEFAULT: { value: '16px' }, tiny: { value: '12px' } },
         full: { value: '999px' },
         grab: { value: '2px' },
         lg: { value: '16px' },
         md: { value: '12px' },
         menu: { value: 'calc({sizes.menu.tile.height} / 2 + {spacing.xs})' },
         none: { value: '0' },
+        panel: { value: '20px' },
         sm: { value: '8px' },
         xl: { value: '20px' },
         xs: { value: '6px' },
@@ -903,14 +930,22 @@ export default defineConfig({
         avatar: { value: '28px' },
         block: { fold: { value: '296px' }, step: { value: '24px' }, tableHead: { value: '40px' } },
         callout: { icon: { value: '28px' } },
+        chip: { DEFAULT: { value: '26px' }, input: { value: '80px' }, remove: { value: '20px' } },
         control: {
           DEFAULT: { value: '32px' },
           tiny: { value: '26px' },
           touch: { value: '44px' },
         },
-        dialog: { value: '400px' },
+        dialog: { DEFAULT: { value: '400px' }, form: { value: '560px' } },
         dot: { value: '7px' },
         drawer: { DEFAULT: { value: '272px' }, max: { value: 'calc(100vw - 48px)' } },
+        field: {
+          area: { value: '104px' },
+          DEFAULT: { value: '40px' },
+          drop: { value: '120px' },
+          tiny: { value: '32px' },
+        },
+        file: { preview: { value: '48px' } },
         fit: { value: 'fit-content' },
         full: { value: '100%' },
         grab: { height: { value: '4px' }, width: { value: '36px' } },
@@ -921,7 +956,13 @@ export default defineConfig({
           link: { value: '18px' },
           signature: { value: '48px' },
         },
-        icon: { DEFAULT: { value: '16px' }, heading: { value: '0.8em' }, tiny: { value: '14px' } },
+        icon: {
+          chip: { value: '12px' },
+          DEFAULT: { value: '16px' },
+          drop: { value: '24px' },
+          heading: { value: '0.8em' },
+          tiny: { value: '14px' },
+        },
         input: { value: '240px' },
         kbd: { compact: { value: '18px' }, DEFAULT: { value: '20px' } },
         max: { value: 'max-content' },
@@ -942,9 +983,9 @@ export default defineConfig({
           wide: { value: 'calc({sizes.page} + {spacing.toc.gap} + {sizes.toc})' },
         },
         picker: {
-          cell: { value: '40px' },
           DEFAULT: { value: '260px' },
           list: { value: '280px' },
+          month: { value: '232px' },
           wide: { value: '360px' },
         },
         post: { date: { value: '110px' } },
@@ -956,6 +997,11 @@ export default defineConfig({
           DEFAULT: { value: '620px' },
           list: { value: 'min(56dvh, 480px)' },
           option: { compact: { value: '56px' }, DEFAULT: { value: '40px' } },
+        },
+        switch: {
+          height: { value: '20px' },
+          thumb: { value: '16px' },
+          width: { value: '36px' },
         },
         thumb: { value: '120px' },
         tile: { md: { value: '28px' }, sm: { value: '22px' } },
@@ -979,14 +1025,20 @@ export default defineConfig({
           y: { value: '14px' },
         },
         career: { job: { value: '28px' }, rail: { value: '14px' } },
+        chip: { inset: { value: '6px' } },
         code: { bottom: { value: '0.1em' }, inline: { value: '0.3em' }, top: { value: '0.18em' } },
         control: {
           gap: { value: '6px' },
           inline: { DEFAULT: { value: '14px' }, tiny: { value: '10px' } },
         },
         detail: { back: { value: '40px' }, block: { value: '48px' }, card: { value: '18px' } },
-        dialog: { actions: { value: '12px' }, inset: { value: '22px' } },
+        dialog: { actions: { value: '16px' }, inset: { value: '24px' } },
         dot: { value: '7px' },
+        field: {
+          gap: { value: '8px' },
+          inline: { DEFAULT: { value: '14px' }, tiny: { value: '10px' } },
+          stack: { value: '20px' },
+        },
         focus: { value: '2px' },
         heading: { value: '12px' },
         home: {
@@ -1010,6 +1062,7 @@ export default defineConfig({
           side: { value: '24px' },
           top: { value: '40px' },
         },
+        picker: { gap: { value: '2px' } },
         post: {
           head: { value: '14px' },
           list: { value: '28px' },
@@ -1042,6 +1095,7 @@ export default defineConfig({
         sheet: { end: { value: '20px' }, grab: { value: '10px' } },
         sm: { value: '8px' },
         stack: { value: '12px' },
+        switch: { inset: { value: '2px' } },
         toc: {
           gap: { value: '56px' },
           indent: { DEFAULT: { value: '14px' }, sheet: { value: '28px' } },

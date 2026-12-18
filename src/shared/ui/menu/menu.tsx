@@ -2,51 +2,11 @@ import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ComponentProps } from 'react';
 import type { RecipeVariantProps } from 'styled-system/css';
-import { css, cva } from 'styled-system/css';
+import { css, cx } from 'styled-system/css';
 import ChevronRightIcon from '~icons/keyline-icons/chevron-right';
+import { option, panel } from '../panel';
 
-const popup = css({
-  _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
-  _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
-  bg: 'bg.surface',
-  borderRadius: 'lg',
-  boxShadow: 'popup',
-  display: 'flex',
-  flexDirection: 'column',
-  minWidth: 'var(--anchor-width)',
-  outline: 'none',
-  padding: 'xs',
-  transformOrigin: 'var(--transform-origin)',
-  transitionDuration: 'fast',
-  transitionProperty: 'opacity, transform',
-  transitionTimingFunction: 'out',
-});
-
-const item = cva({
-  base: {
-    '& svg': { color: 'text.neutral', flex: 'none', height: 'icon', width: 'icon' },
-    '& svg[data-scheme]': { color: 'text.scheme' },
-    alignItems: 'center',
-    borderRadius: 'md',
-    color: 'text.neutral.strong',
-    cursor: 'pointer',
-    display: 'flex',
-    gap: 'option.gap',
-    minHeight: 'option',
-    outline: 'none',
-    paddingInline: 'control.inline.tiny',
-    stateLayer: 'base',
-    textStyle: 'body.b3',
-    userSelect: 'none',
-  },
-  defaultVariants: { tone: 'neutral' },
-  variants: {
-    tone: {
-      danger: { '& svg': { color: 'text.danger' }, color: 'text.danger' },
-      neutral: {},
-    },
-  },
-});
+const popup = cx(panel, css({ minWidth: 'var(--anchor-width)' }));
 
 const separator = css({
   borderBlockStartStyle: 'solid',
@@ -75,10 +35,10 @@ function MenuPopup({ align = 'start', side, sideOffset = 6, ...props }: PopupPro
 }
 
 type ItemProps = Omit<ComponentProps<typeof BaseMenu.Item>, 'className'> &
-  RecipeVariantProps<typeof item>;
+  RecipeVariantProps<typeof option>;
 
 function MenuItem({ tone, ...props }: ItemProps) {
-  return <BaseMenu.Item {...props} className={item({ tone })} />;
+  return <BaseMenu.Item {...props} className={option({ tone })} />;
 }
 
 function MenuSeparator() {
@@ -92,7 +52,7 @@ function SubmenuTrigger({
   ...props
 }: Omit<ComponentProps<typeof BaseMenu.SubmenuTrigger>, 'className'>) {
   return (
-    <BaseMenu.SubmenuTrigger {...props} className={item()}>
+    <BaseMenu.SubmenuTrigger {...props} className={option()}>
       {children}
       <ChevronRightIcon aria-hidden className={chevron} />
     </BaseMenu.SubmenuTrigger>
