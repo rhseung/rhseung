@@ -1,9 +1,12 @@
+import { PreviewCard } from '@base-ui/react/preview-card';
 import type { Root } from 'hast';
 import type { Components } from 'hast-util-to-jsx-runtime';
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import type { ComponentProps } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { css } from 'styled-system/css';
+import { footnoteNotes, isFootnoteHref } from '@/shared/lib/document';
 import { faviconHost, faviconPath } from '@/shared/lib/favicon';
 import { Kbd } from '@/shared/ui/kbd';
 import { Callout } from './callout';
@@ -150,7 +153,7 @@ export const prose = css({
   },
   '& > :not(h1, h2, h3, h4, h5, h6) + :not(h1, h2, h3, h4, h5, h6)': { marginBlockStart: 'row' },
   '& > hr': { bg: 'border.neutral', borderWidth: 'none', height: 'hairline' },
-  '& a:not([class])': {
+  '& a:not([class], [data-footnote-ref])': {
     _hover: { textDecorationColor: 'currentColor' },
     fontWeight: 'medium',
     textDecorationColor: 'text.neutral.strong/40',
@@ -231,7 +234,64 @@ export const favicon = css({
 
 const together = css({ whiteSpace: 'nowrap' });
 
+const notePopup = css({
+  _ending: { opacity: 'hidden', transform: 'scale(.97)' },
+  _starting: { opacity: 'hidden', transform: 'scale(.97)' },
+  bg: 'bg.surface',
+  borderRadius: 'lg',
+  boxShadow: 'popup',
+  color: 'text.neutral.strong',
+  maxWidth: 'picker.wide',
+  outline: 'none',
+  paddingBlock: 'stack',
+  paddingInline: 'md',
+  transformOrigin: 'var(--transform-origin)',
+  transitionDuration: 'fast',
+  transitionProperty: 'opacity, transform',
+  transitionTimingFunction: 'out',
+});
+
+const noteBody = css({
+  '& > * + *': { marginBlockStart: 'sm' },
+  textStyle: 'block.note',
+});
+
+const FootnoteNotes = createContext<ReadonlyMap<string, Root>>(new Map());
+
+function FootnoteLink({ children, href, ...props }: ComponentProps<'a'>) {
+  const note = useContext(FootnoteNotes).get(href ?? '');
+  const link = (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  );
+  if (!note) {
+    return link;
+  }
+  return (
+    <PreviewCard.Root>
+      <PreviewCard.Trigger delay={150} render={link} />
+      <PreviewCard.Portal>
+        <PreviewCard.Positioner className={css({ zIndex: 'popup' })} sideOffset={6}>
+          <PreviewCard.Popup className={notePopup}>
+            <div className={noteBody}>
+              {toJsxRuntime(note, { components, Fragment, jsx, jsxs })}
+            </div>
+          </PreviewCard.Popup>
+        </PreviewCard.Positioner>
+      </PreviewCard.Portal>
+    </PreviewCard.Root>
+  );
+}
+
 function ProseLink({ children, href, ...props }: ComponentProps<'a'>) {
+  if (isFootnoteHref(href)) {
+    return (
+      <FootnoteLink href={href} {...props}>
+        {children}
+      </FootnoteLink>
+    );
+  }
   const host = faviconHost(href);
   if (!host) {
     return (
@@ -293,5 +353,10 @@ const components: Partial<Components> = {
 };
 
 export function Markdown({ tree }: { tree: Root }) {
-  return <div className={prose}>{toJsxRuntime(tree, { components, Fragment, jsx, jsxs })}</div>;
+  const notes = useMemo(() => footnoteNotes(tree), [tree]);
+  return (
+    <FootnoteNotes.Provider value={notes}>
+      <div className={prose}>{toJsxRuntime(tree, { components, Fragment, jsx, jsxs })}</div>
+    </FootnoteNotes.Provider>
+  );
 }
