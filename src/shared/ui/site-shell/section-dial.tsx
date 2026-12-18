@@ -141,6 +141,7 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
   const button = useRef<HTMLButtonElement>(null);
   const track = useRef<HTMLSpanElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const held = useRef(false);
   const state = useRef({ current, direction: 1, pos });
   useLayoutEffect(() => {
     state.current.pos = pos;
@@ -173,6 +174,18 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
     timer.current = setTimeout(() => commit(wrap(next, count)), settle);
   };
   const step = (by: number) => land(state.current.pos + by, by);
+  const release = (tapped: boolean) => {
+    if (!drag || !held.current) {
+      return;
+    }
+    held.current = false;
+    setDrag(undefined);
+    if (Math.abs(drag.dy) >= tap) {
+      land(near, Math.sign(drag.dy));
+    } else if (tapped) {
+      step(1);
+    }
+  };
 
   useLayoutEffect(() => {
     const items = track.current?.children;
@@ -202,13 +215,15 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
             }
           }
         }}
-        onPointerCancel={() => setDrag(undefined)}
+        onLostPointerCapture={() => release(false)}
+        onPointerCancel={() => release(false)}
         onPointerDown={(event) => {
           if (event.button !== 0) {
             return;
           }
           clearTimeout(timer.current);
           event.currentTarget.setPointerCapture(event.pointerId);
+          held.current = true;
           setDrag({
             dy: 0,
             height: event.currentTarget.getBoundingClientRect().height,
@@ -217,21 +232,16 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
           });
         }}
         onPointerMove={(event) => {
-          if (drag) {
-            setDrag({ ...drag, dy: drag.y - event.clientY });
-          }
-        }}
-        onPointerUp={() => {
           if (!drag) {
             return;
           }
-          setDrag(undefined);
-          if (Math.abs(drag.dy) < tap) {
-            step(1);
+          if (event.buttons === 0) {
+            release(false);
           } else {
-            land(near, Math.sign(drag.dy));
+            setDrag({ ...drag, dy: drag.y - event.clientY });
           }
         }}
+        onPointerUp={() => release(true)}
         ref={button}
         type="button"
       >
