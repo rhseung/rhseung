@@ -50,7 +50,7 @@ const popup = css({
   backdropBlur: 'glass',
   backdropFilter: 'auto',
   bg: 'bg.glass',
-  borderRadius: '2xl',
+  borderRadius: '3xl',
   boxShadow: 'popup',
   display: 'grid',
   gap: 'xs',
@@ -67,7 +67,8 @@ const tile = cva({
   base: {
     '& svg': { flex: 'none', height: 'icon', width: 'icon' },
     alignItems: 'center',
-    borderRadius: 'xl',
+    borderRadius: 'full',
+    cornerShape: 'round',
     cursor: 'pointer',
     display: 'flex',
     fontWeight: 'semibold',
