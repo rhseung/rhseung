@@ -1,7 +1,7 @@
 import { Popover } from '@base-ui/react/popover';
 import type { ReactNodeViewProps } from '@tiptap/react';
 import { NodeViewWrapper } from '@tiptap/react';
-import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { css, cx } from 'styled-system/css';
 import temml from 'temml';
@@ -11,23 +11,14 @@ import { useDraftField } from './draft-field';
 
 const styles = {
   block: css({
-    '&[data-open]': { bg: 'bg.neutral.soft', borderRadius: 'lg' },
-    '&[data-open] > [data-equation]': { paddingBlock: 'row', paddingInline: 'md' },
-    display: 'flex',
-    flexDirection: 'column',
+    '&.ProseMirror-selectednode': {
+      outline: '2px solid {colors.bg.scheme.solid}',
+      outlineOffset: 'focus',
+    },
+    borderRadius: 'md',
+    cursor: 'pointer',
   }),
-  blockField: css({ paddingBlockEnd: 'block.y', paddingBlockStart: 'xs', paddingInline: 'md' }),
-  blockHead: css({
-    alignItems: 'center',
-    boxShadow: 'divider.top',
-    display: 'flex',
-    gap: 'sm',
-    justifyContent: 'space-between',
-    paddingBlockStart: 'sm',
-    paddingInline: 'md',
-    userSelect: 'none',
-  }),
-  blockLabel: css({ color: 'text.neutral', textStyle: 'block.caption' }),
+  blockField: css({ marginBlockStart: 'sm' }),
   empty: css({ color: 'text.neutral.subtle', fontStyle: 'italic' }),
   field: css({ minHeight: 'control', paddingBlock: 'sm', paddingInline: 'control.inline.tiny' }),
   fieldBox: css({
@@ -140,38 +131,19 @@ function useMathEditing(props: ReactNodeViewProps, field: RefObject<HTMLTextArea
   return { fieldProps, open: selected || editing, setEditing, tex };
 }
 
-function BlockMath(props: ReactNodeViewProps) {
-  const field = useRef<HTMLTextAreaElement>(null);
-  const { fieldProps, open, tex } = useMathEditing(props, field);
-  return (
-    <NodeViewWrapper className={styles.block} data-open={open ? '' : undefined}>
-      {tex === '' ? (
-        <div className={cx(styles.node, styles.empty)} data-equation="">
-          {m.editor_math_empty()}
-        </div>
-      ) : (
-        <div
-          className={styles.node}
-          dangerouslySetInnerHTML={rendered(tex, true)}
-          data-equation=""
-        />
-      )}
-      {open ? (
-        <div contentEditable={false}>
-          <div className={styles.blockHead}>
-            <span className={styles.blockLabel}>TeX</span>
-          </div>
-          <CodeField {...fieldProps} className={styles.blockField} language="latex" />
-        </div>
-      ) : null}
-    </NodeViewWrapper>
-  );
-}
-
-function InlineMath(props: ReactNodeViewProps) {
-  const anchor = useRef<HTMLElement>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
-  const { fieldProps, open, setEditing, tex } = useMathEditing(props, field);
+function SourcePopup({
+  anchor,
+  children,
+  fieldProps,
+  open,
+  setEditing,
+}: {
+  anchor: RefObject<HTMLElement | null>;
+  children: ReactNode;
+  fieldProps: ReturnType<typeof useMathEditing>['fieldProps'];
+  open: boolean;
+  setEditing: (editing: boolean) => void;
+}) {
   return (
     <Popover.Root
       onOpenChange={(next) => {
@@ -181,18 +153,7 @@ function InlineMath(props: ReactNodeViewProps) {
       }}
       open={open}
     >
-      {tex === '' ? (
-        <NodeViewWrapper as="span" className={cx(styles.node, styles.empty)} ref={anchor}>
-          {m.editor_math_empty()}
-        </NodeViewWrapper>
-      ) : (
-        <NodeViewWrapper
-          as="span"
-          className={styles.node}
-          dangerouslySetInnerHTML={rendered(tex, false)}
-          ref={anchor}
-        />
-      )}
+      {children}
       <Popover.Portal>
         <Popover.Positioner
           align="start"
@@ -208,6 +169,49 @@ function InlineMath(props: ReactNodeViewProps) {
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+function BlockMath(props: ReactNodeViewProps) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  const { fieldProps, open, tex } = useMathEditing(props, field);
+  return (
+    <NodeViewWrapper className={styles.block}>
+      {tex === '' ? (
+        <div className={styles.empty} data-equation="">
+          {m.editor_math_empty()}
+        </div>
+      ) : (
+        <div dangerouslySetInnerHTML={rendered(tex, true)} data-equation="" />
+      )}
+      {open ? (
+        <div className={cx(styles.fieldBox, styles.blockField)} contentEditable={false}>
+          <CodeField {...fieldProps} className={styles.field} language="latex" />
+        </div>
+      ) : null}
+    </NodeViewWrapper>
+  );
+}
+
+function InlineMath(props: ReactNodeViewProps) {
+  const anchor = useRef<HTMLElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const { fieldProps, open, setEditing, tex } = useMathEditing(props, field);
+  return (
+    <SourcePopup anchor={anchor} fieldProps={fieldProps} open={open} setEditing={setEditing}>
+      {tex === '' ? (
+        <NodeViewWrapper as="span" className={cx(styles.node, styles.empty)} ref={anchor}>
+          {m.editor_math_empty()}
+        </NodeViewWrapper>
+      ) : (
+        <NodeViewWrapper
+          as="span"
+          className={styles.node}
+          dangerouslySetInnerHTML={rendered(tex, false)}
+          ref={anchor}
+        />
+      )}
+    </SourcePopup>
   );
 }
 
