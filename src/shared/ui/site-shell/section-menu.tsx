@@ -48,7 +48,7 @@ const popup = css({
   _ending: { opacity: 'hidden', transform: 'scale(.97)' },
   _starting: { opacity: 'hidden', transform: 'scale(.97)' },
   bg: 'bg.surface',
-  borderRadius: 'menu',
+  borderRadius: 'xl',
   boxShadow: 'popup',
   display: 'grid',
   gap: 'xs',
@@ -65,7 +65,7 @@ const tile = cva({
   base: {
     '& svg': { flex: 'none', height: 'icon', width: 'icon' },
     alignItems: 'center',
-    borderRadius: 'menu.tile',
+    borderRadius: 'lg',
     cursor: 'pointer',
     display: 'flex',
     fontWeight: 'semibold',

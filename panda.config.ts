@@ -888,7 +888,6 @@ export default defineConfig({
         grab: { value: '2px' },
         lg: { value: '16px' },
         md: { value: '12px' },
-        menu: { DEFAULT: { value: '18px' }, tile: { value: '14px' } },
         none: { value: '0' },
         sm: { value: '8px' },
         xl: { value: '20px' },
