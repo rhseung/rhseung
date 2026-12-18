@@ -16,20 +16,15 @@ import { ScrollArea } from '@/shared/ui/scroll-area';
 
 const styles = {
   foot: css({
+    alignItems: 'center',
     boxShadow: 'divider.top',
-    display: 'flex',
-    gap: 'xs',
-    justifyContent: 'space-between',
-    marginBlockStart: 'xs',
-    paddingBlockStart: 'xs',
-  }),
-  footButton: css({
-    borderRadius: 'md',
     color: 'text.neutral.strong',
     cursor: 'pointer',
-    height: 'control',
-    paddingInline: 'control.inline.tiny',
-    stateLayer: 'base',
+    display: 'flex',
+    justifyContent: 'space-between',
+    marginBlockStart: 'xs',
+    minHeight: 'field',
+    paddingInline: 'sm',
     textStyle: 'body.b3',
   }),
   head: css({
@@ -184,13 +179,13 @@ export function MonthPicker({
           );
         })}
       </div>
-      {extra ? <div className={styles.foot}>{extra(() => setOpen(false))}</div> : null}
+      {extra ? extra(() => setOpen(false)) : null}
     </Shell>
   );
 }
 
 export const PickerTrigger = Popover.Trigger;
-export const pickerFootButton = styles.footButton;
+export const pickerFoot = styles.foot;
 
 const tagStyles = {
   empty: css({

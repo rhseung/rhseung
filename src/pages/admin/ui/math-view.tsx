@@ -28,7 +28,7 @@ const styles = {
   }),
   fieldBox: css({
     bg: 'bg.neutral.soft',
-    borderRadius: 'md',
+    borderRadius: 'field',
     maxHeight: 'picker.list',
     overflowY: 'auto',
     scrollbarWidth: 'none',
@@ -45,7 +45,7 @@ const styles = {
     _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
     _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
     bg: 'bg.surface',
-    borderRadius: 'lg',
+    borderRadius: 'panel',
     boxShadow: 'popup',
     maxWidth: 'picker.wide',
     outline: 'none',

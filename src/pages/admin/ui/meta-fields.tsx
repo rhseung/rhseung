@@ -17,11 +17,12 @@ import { Temporal } from '@/shared/lib/temporal';
 import type { Hue } from '@/shared/styles/palette';
 import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
+import { Switch } from '@/shared/ui/form';
 import { Menu } from '@/shared/ui/menu';
 import { Tooltip } from '@/shared/ui/tooltip';
 import type { AdminEntry, DocumentEntry, EditorContext, ProjectEntry } from '../model/entry';
 import { adminKinds } from '../model/kinds';
-import { MonthPicker, pickerFootButton, PickerTrigger, TagPicker } from './pickers';
+import { MonthPicker, pickerFoot, PickerTrigger, TagPicker } from './pickers';
 import { TaxonomyDialog } from './taxonomy-dialog';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -63,10 +64,10 @@ const styles = {
   remove: css({ _hover: { color: 'text.danger' }, marginInlineStart: 'auto' }),
   row: css({
     color: 'text.neutral',
-    columnGap: 'detail.card',
+    columnGap: 'xs',
     display: 'flex',
     flexWrap: 'wrap',
-    rowGap: 'control.gap',
+    rowGap: 'xs',
     textStyle: 'detail.meta',
   }),
   slug: css({ alignItems: 'center', display: 'inline-flex' }),
@@ -75,22 +76,25 @@ const styles = {
 
 export const metaItem = cva({
   base: {
+    _focusVisible: { boxShadow: 'field.focus' },
+    '&[data-popup-open]': { bg: 'bg.neutral.soft' },
     '& > svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
     alignItems: 'center',
-    borderRadius: 'sm',
+    borderRadius: 'field.tiny',
     color: 'inherit',
     display: 'inline-flex',
     gap: 'control.gap',
-    paddingBlock: 'segment.gap',
-    paddingInline: 'xs',
+    height: 'field.tiny',
+    outline: 'none',
+    paddingInline: 'sm',
     stateLayer: 'base',
   },
   variants: {
     as: {
       control: { cursor: 'pointer' },
-      field: { _focusWithin: { bg: 'text.neutral.strong/7' }, cursor: 'text' },
+      field: { _focusWithin: { boxShadow: 'field.focus' }, cursor: 'text' },
     },
-    edge: { false: {}, true: { marginInline: '-xs' } },
+    edge: { false: {}, true: { marginInline: '-sm' } },
     invalid: {
       false: {},
       true: {
@@ -249,17 +253,18 @@ export function PeriodField({
       <span aria-hidden>-</span>
       <MonthPicker
         extra={(close) => (
-          <button
-            aria-pressed={ongoing}
-            className={pickerFootButton}
-            onClick={() => {
-              onChange({ end: null, ongoing: true });
-              close();
-            }}
-            type="button"
-          >
-            <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
-          </button>
+          <label className={pickerFoot}>
+            {m.editor_ongoing()}
+            <Switch
+              checked={ongoing}
+              onCheckedChange={(next) => {
+                onChange({ end: null, ongoing: next });
+                if (next) {
+                  close();
+                }
+              }}
+            />
+          </label>
         )}
         hue={hue}
         onChange={(next) => onChange({ end: fromMonth(next), ongoing: false })}

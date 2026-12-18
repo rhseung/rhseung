@@ -39,7 +39,7 @@ const styles = {
   filter: css({
     _placeholder: { color: 'text.placeholder' },
     bg: 'bg.neutral.soft',
-    borderRadius: 'md',
+    borderRadius: 'field',
     color: 'text.neutral.strong',
     height: 'control',
     marginBlockEnd: 'xs',
@@ -65,7 +65,7 @@ const styles = {
   item: css({
     '&[data-highlighted]': { bg: 'text.neutral.strong/7' },
     alignItems: 'center',
-    borderRadius: 'md',
+    borderRadius: 'field',
     color: 'text.neutral.strong',
     cursor: 'pointer',
     display: 'flex',
@@ -78,7 +78,7 @@ const styles = {
   itemId: css({ color: 'text.neutral.subtle', textStyle: 'meta.c1' }),
   popup: css({
     bg: 'bg.surface',
-    borderRadius: 'lg',
+    borderRadius: 'panel',
     boxShadow: 'popup',
     outline: 'none',
     padding: 'xs',

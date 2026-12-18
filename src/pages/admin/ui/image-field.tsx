@@ -1,34 +1,11 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { css } from 'styled-system/css';
-import UploadIcon from '~icons/keyline-icons/upload';
-import XIcon from '~icons/keyline-icons/x';
 import { m } from '@/shared/i18n';
 import { mediaUrl } from '@/shared/lib/media';
-import { Button, IconButton } from '@/shared/ui/button';
-import { imageFiles, uploadImage } from './upload-image';
+import { Fieldset, FileCard, FileDrop } from '@/shared/ui/form';
+import { uploadImage } from './upload-image';
 
-const styles = {
-  actions: css({ alignItems: 'center', display: 'flex', gap: 'xs' }),
-  frame: css({
-    alignItems: 'center',
-    aspectRatio: '1',
-    bg: 'bg.neutral.soft',
-    borderRadius: 'lg',
-    display: 'flex',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    width: 'thumb',
-  }),
-  hidden: css({ display: 'none' }),
-  image: css({ height: 'full', objectFit: 'contain', width: 'full' }),
-  label: css({
-    color: 'text.neutral.strong',
-    fontWeight: 'semibold',
-    marginBlockEnd: 'xs',
-    textStyle: 'block.toc',
-  }),
-  root: css({ display: 'flex', flexDirection: 'column', gap: 'xs' }),
-};
+const image = css({ height: 'full', objectFit: 'contain', width: 'full' });
 
 export function ImageField({
   label,
@@ -41,23 +18,22 @@ export function ImageField({
   onError: () => void;
   value: null | string;
 }) {
-  const picker = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
   return (
-    <section className={styles.root}>
-      <span className={styles.label}>{label}</span>
+    <Fieldset legend={label}>
       {value ? (
-        <div className={styles.frame}>
-          <img alt="" className={styles.image} src={mediaUrl(value)} />
-        </div>
-      ) : null}
-      <div className={styles.actions}>
-        <input
+        <FileCard
+          name={value.split('/').at(-1) ?? value}
+          onRemove={() => onChange(null)}
+          preview={<img alt="" className={image} src={mediaUrl(value)} />}
+          removeLabel={m.editor_image_clear()}
+        />
+      ) : (
+        <FileDrop
           accept="image/*"
-          className={styles.hidden}
-          onChange={(event) => {
-            const [file] = imageFiles(event.target.files);
-            event.target.value = '';
+          hint={m.editor_image_hint()}
+          onFiles={(files) => {
+            const file = files.find((each) => each.type.startsWith('image/'));
             if (file) {
               setPending(true);
               uploadImage(file)
@@ -66,29 +42,10 @@ export function ImageField({
                 .finally(() => setPending(false));
             }
           }}
-          ref={picker}
-          tabIndex={-1}
-          type="file"
-        />
-        <Button
-          onClick={() => picker.current?.click()}
           pending={pending}
-          size="tiny"
-          variant="soft"
-        >
-          <UploadIcon aria-hidden />
-          {m.editor_image_upload()}
-        </Button>
-        {value ? (
-          <IconButton
-            aria-label={m.editor_image_clear()}
-            onClick={() => onChange(null)}
-            size="tiny"
-          >
-            <XIcon aria-hidden />
-          </IconButton>
-        ) : null}
-      </div>
-    </section>
+          title={m.editor_image_drop()}
+        />
+      )}
+    </Fieldset>
   );
 }

@@ -1003,6 +1003,7 @@ export default defineConfig({
           thumb: { value: '16px' },
           width: { value: '36px' },
         },
+        taxonomy: { list: { value: 'min(52dvh, 440px)' }, slug: { value: '96px' } },
         thumb: { value: '120px' },
         tile: { md: { value: '28px' }, sm: { value: '22px' } },
         toc: { value: '168px' },
@@ -1096,6 +1097,7 @@ export default defineConfig({
         sm: { value: '8px' },
         stack: { value: '12px' },
         switch: { inset: { value: '2px' } },
+        taxonomy: { handle: { value: 'calc({sizes.control} + {spacing.sm})' } },
         toc: {
           gap: { value: '56px' },
           indent: { DEFAULT: { value: '14px' }, sheet: { value: '28px' } },

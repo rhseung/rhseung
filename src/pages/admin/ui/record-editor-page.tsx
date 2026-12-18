@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import BriefcaseIcon from '~icons/keyline-icons/briefcase';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
@@ -9,6 +9,7 @@ import EyeOffIcon from '~icons/keyline-icons/eye-off';
 import GraduationCapIcon from '~icons/keyline-icons/graduation-cap';
 import { m } from '@/shared/i18n';
 import { DetailLayout } from '@/shared/ui/detail-layout';
+import { Field, TextArea, TextField } from '@/shared/ui/form';
 import { Menu } from '@/shared/ui/menu';
 import { Segmented } from '@/shared/ui/segmented';
 import { adminKinds } from '../model/kinds';
@@ -21,29 +22,14 @@ import { ImageField } from './image-field';
 import { fieldStyles, LineField } from './line-field';
 import { LinksField } from './links-field';
 import type { SlugProblem } from './meta-fields';
-import { metaRow, MonthField, PeriodField, Remove, Slug, Toggle } from './meta-fields';
+import { metaItem, metaRow, MonthField, PeriodField, Remove, Slug, Toggle } from './meta-fields';
 import type { SaveStatus } from './save-status';
 import { Status } from './save-status';
 
 type Locale = 'en' | 'ko';
 
 const styles = {
-  area: css({
-    _placeholder: { color: 'text.placeholder' },
-    bg: 'bg.neutral.soft',
-    borderRadius: 'md',
-    color: 'text.neutral.strong',
-    minHeight: '[96px]',
-    outline: 'none',
-    overflow: 'hidden',
-    paddingBlock: 'sm',
-    paddingInline: 'md',
-    resize: 'none',
-    textStyle: 'body.b1',
-    width: 'full',
-  }),
   body: css({ display: 'flex', flexDirection: 'column', gap: 'xl' }),
-  field: css({ display: 'flex', flexDirection: 'column', gap: 'xs' }),
   header: css({
     display: 'flex',
     flexDirection: 'column',
@@ -51,32 +37,6 @@ const styles = {
     marginBlockEnd: 'detail.block',
     smDown: { gap: 'stack' },
   }),
-  hint: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
-  input: css({
-    _placeholder: { color: 'text.placeholder' },
-    bg: 'bg.neutral.soft',
-    borderRadius: 'md',
-    color: 'text.neutral.strong',
-    height: 'control.touch',
-    outline: 'none',
-    paddingInline: 'md',
-    textStyle: 'body.b1',
-    width: 'full',
-  }),
-  kind: css({
-    '& svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
-    alignItems: 'center',
-    borderRadius: 'sm',
-    color: 'inherit',
-    cursor: 'pointer',
-    display: 'inline-flex',
-    gap: 'control.gap',
-    marginInline: '-xs',
-    paddingBlock: 'segment.gap',
-    paddingInline: 'xs',
-    stateLayer: 'base',
-  }),
-  label: css({ color: 'text.neutral.strong', fontWeight: 'semibold', textStyle: 'body.b2' }),
   locale: css({ alignSelf: 'flex-start' }),
   pair: css({
     display: 'grid',
@@ -86,34 +46,13 @@ const styles = {
   }),
 };
 
-function Field({ children, hint, label }: { children: ReactNode; hint?: string; label: string }) {
+function Labeled({ children, hint, label }: { children: ReactNode; hint?: string; label: string }) {
   return (
-    <label className={styles.field}>
-      <span className={styles.label}>{label}</span>
+    <Field.Root>
+      <Field.Label>{label}</Field.Label>
       {children}
-      {hint ? <span className={styles.hint}>{hint}</span> : null}
-    </label>
-  );
-}
-
-function Area({ onChange, value }: { onChange: (value: string) => void; value: string }) {
-  const field = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => {
-    const element = field.current;
-    if (element) {
-      element.style.height = 'auto';
-      element.style.height = `${String(element.scrollHeight)}px`;
-    }
-  }, [value]);
-  return (
-    <textarea
-      className={styles.area}
-      onChange={(event) => onChange(event.target.value)}
-      ref={field}
-      rows={3}
-      spellCheck={false}
-      value={value}
-    />
+      {hint ? <Field.Hint>{hint}</Field.Hint> : null}
+    </Field.Root>
   );
 }
 
@@ -196,22 +135,20 @@ function ResearchBody({
   const text = record.text[locale];
   return (
     <div className={styles.pair}>
-      <Field label={m.editor_org()}>
-        <input
-          className={styles.input}
+      <Labeled label={m.editor_org()}>
+        <TextField
           onChange={(event) => onChange(withText(record, locale, { org: event.target.value }))}
           placeholder={m.editor_org()}
           value={text.org}
         />
-      </Field>
-      <Field label={m.editor_role()}>
-        <input
-          className={styles.input}
+      </Labeled>
+      <Labeled label={m.editor_role()}>
+        <TextField
           onChange={(event) => onChange(withText(record, locale, { role: event.target.value }))}
           placeholder={m.editor_role()}
           value={text.role}
         />
-      </Field>
+      </Labeled>
     </div>
   );
 }
@@ -228,20 +165,22 @@ function PositionBody({
   const text = record.text[locale];
   return (
     <div className={styles.body}>
-      <Field label={m.editor_record_summary()}>
-        <Area
-          onChange={(summary) => onChange(withText(record, locale, { summary }))}
+      <Labeled label={m.editor_record_summary()}>
+        <TextArea
+          onChange={(event) => onChange(withText(record, locale, { summary: event.target.value }))}
+          spellCheck={false}
           value={text.summary ?? ''}
         />
-      </Field>
-      <Field hint={m.editor_achievements_hint()} label={m.editor_achievements()}>
-        <Area
-          onChange={(value) =>
-            onChange(withText(record, locale, { achievements: value.split('\n') }))
+      </Labeled>
+      <Labeled hint={m.editor_achievements_hint()} label={m.editor_achievements()}>
+        <TextArea
+          onChange={(event) =>
+            onChange(withText(record, locale, { achievements: event.target.value.split('\n') }))
           }
+          spellCheck={false}
           value={text.achievements.join('\n')}
         />
-      </Field>
+      </Labeled>
     </div>
   );
 }
@@ -256,12 +195,13 @@ function AwardBody({
   record: AwardRecord;
 }) {
   return (
-    <Field label={m.editor_record_summary()}>
-      <Area
-        onChange={(summary) => onChange(withText(record, locale, { summary }))}
+    <Labeled label={m.editor_record_summary()}>
+      <TextArea
+        onChange={(event) => onChange(withText(record, locale, { summary: event.target.value }))}
+        spellCheck={false}
         value={record.text[locale].summary ?? ''}
       />
-    </Field>
+    </Labeled>
   );
 }
 
@@ -275,7 +215,7 @@ function PositionKind({
   const Icon = value === 'education' ? GraduationCapIcon : BriefcaseIcon;
   return (
     <Menu.Root>
-      <Menu.Trigger className={styles.kind}>
+      <Menu.Trigger className={metaItem({ as: 'control', edge: true })}>
         <Icon aria-hidden />
         {value === 'education' ? m.editor_education() : m.editor_experience()}
         <ChevronDownIcon aria-hidden />
