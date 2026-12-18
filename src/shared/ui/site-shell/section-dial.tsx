@@ -25,7 +25,7 @@ const pill = cva({
     stateLayer: 'base',
     textStyle: 'nav.section',
     touchAction: 'none',
-    transitionDuration: 'slow',
+    transitionDuration: 'roll',
     transitionProperty: 'background-color, color',
     transitionTimingFunction: 'settle',
     userSelect: 'none',
@@ -36,49 +36,6 @@ const pill = cva({
     tinted: {
       false: { bg: 'bg.neutral.soft', color: 'text.neutral.strong' },
       true: { bg: 'bg.scheme.deep', color: 'text.on.scheme.deep', stateLayer: 'solid' },
-    },
-  },
-});
-
-const ghost = cva({
-  base: {
-    _motionReduce: { transitionDuration: 'instant' },
-    '[data-dial]:is(:hover, :focus-within, [data-turning]) > &': {
-      opacity: 'ghost',
-      transform: 'none',
-    },
-    '& svg': { height: 'icon.tiny', width: 'icon.tiny' },
-    alignItems: 'center',
-    bg: 'bg.scheme.soft',
-    borderRadius: 'full',
-    color: 'text.on.scheme.soft',
-    cornerShape: 'round',
-    display: 'inline-flex',
-    gap: 'xs',
-    height: 'control.tiny',
-    insetInlineStart: 'none',
-    opacity: 'hidden',
-    paddingInline: 'control.inline.tiny',
-    pointerEvents: 'none',
-    position: 'absolute',
-    textStyle: 'body.b3',
-    transitionDuration: 'normal',
-    transitionProperty: 'opacity, transform',
-    transitionTimingFunction: 'settle',
-    whiteSpace: 'nowrap',
-  },
-  variants: {
-    side: {
-      after: {
-        insetBlockStart: 'dial.peek',
-        transform: 'translateY(-6px) scale(.92)',
-        transformOrigin: 'left top',
-      },
-      before: {
-        insetBlockEnd: 'dial.peek',
-        transform: 'translateY(6px) scale(.92)',
-        transformOrigin: 'left bottom',
-      },
     },
   },
 });
@@ -101,7 +58,17 @@ const styles = {
   }),
   dial: css({ display: 'inline-flex', position: 'relative' }),
   icon: css({ flex: 'none', height: 'icon', width: 'icon' }),
-  item: css({ alignItems: 'center', display: 'flex', gap: 'sm', height: 'control' }),
+  item: css({
+    _motionReduce: { transitionDuration: 'instant' },
+    '&:not([data-current])': { opacity: 'hidden' },
+    alignItems: 'center',
+    display: 'flex',
+    gap: 'sm',
+    height: 'control',
+    transitionDuration: 'normal',
+    transitionProperty: 'opacity',
+    transitionTimingFunction: 'out',
+  }),
   sizer: css({ alignItems: 'center', display: 'flex', gap: 'sm', visibility: 'hidden' }),
   track: css({
     _motionReduce: { transitionDuration: 'instant' },
@@ -111,14 +78,14 @@ const styles = {
     insetBlockStart: 'none',
     insetInlineStart: 'none',
     position: 'absolute',
-    transitionDuration: 'slow',
+    transitionDuration: 'roll',
     transitionProperty: 'transform',
-    transitionTimingFunction: 'spring',
+    transitionTimingFunction: 'settle',
   }),
   window: css({
     _motionReduce: { transitionDuration: 'instant' },
     '&[data-measured]': {
-      transitionDuration: 'slow',
+      transitionDuration: 'roll',
       transitionProperty: 'width',
       transitionTimingFunction: 'settle',
     },
@@ -222,23 +189,12 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const before = sections[(at - 1 + count) % count];
-  const after = sections[(at + 1) % count];
   return (
     <span
       className={styles.dial}
       data-dial=""
       data-turning={pending === undefined ? undefined : ''}
     >
-      {before ? (
-        <span
-          aria-hidden
-          className={ghost({ side: 'before' })}
-          data-scheme={before.hue ?? 'neutral'}
-        >
-          <Face section={before} />
-        </span>
-      ) : null}
       <button
         aria-label={m.nav_section_dial({ label: shown.label() })}
         className={pill({ tinted: shown.hue !== undefined })}
@@ -293,8 +249,12 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
             ref={track}
             style={{ transform: `translateY(calc(var(--sizes-control) * ${String(-at)}))` }}
           >
-            {sections.map((section) => (
-              <span className={styles.item} key={section.id}>
+            {sections.map((section, index) => (
+              <span
+                className={styles.item}
+                data-current={index === at ? '' : undefined}
+                key={section.id}
+              >
                 <Face section={section} />
               </span>
             ))}
@@ -302,11 +262,6 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
         </span>
         <ChevronsUpDownIcon aria-hidden className={styles.chevron} />
       </button>
-      {after ? (
-        <span aria-hidden className={ghost({ side: 'after' })} data-scheme={after.hue ?? 'neutral'}>
-          <Face section={after} />
-        </span>
-      ) : null}
     </span>
   );
 }
