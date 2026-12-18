@@ -36,13 +36,13 @@ export const prose = css({
     width: 'icon',
   },
   '& :is(.task-list-item, li[data-checked]) input:checked::after': {
-    borderBlockEndWidth: 'tick',
-    borderColor: 'text.on.neutral.solid',
-    borderInlineStartWidth: 'tick',
+    bg: 'text.on.neutral.solid',
     content: '""',
-    height: 'tick.height',
-    transform: 'translateY(-1px) rotate(-45deg)',
-    width: 'tick.width',
+    height: 'icon.tiny',
+    maskImage:
+      "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12L9.67 17L19 7'/%3E%3C/svg%3E\")",
+    maskSize: 'contain',
+    width: 'icon.tiny',
   },
   '& :is(.task-list-item:has(input:checked) > p, li[data-checked=true] > div > p)': {
     color: 'text.neutral',

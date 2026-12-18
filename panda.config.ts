@@ -758,7 +758,6 @@ export default defineConfig({
         none: { value: '0' },
         quote: { value: '2px' },
         stroke: { value: '1.8' },
-        tick: { value: '1.8px' },
       },
       colors: {
         glass: { dark: { value: '#1b1b1fa8' }, light: { value: '#ffffffb8' } },
@@ -959,7 +958,6 @@ export default defineConfig({
           option: { compact: { value: '56px' }, DEFAULT: { value: '40px' } },
         },
         thumb: { value: '120px' },
-        tick: { height: { value: '4px' }, width: { value: '8px' } },
         tile: { md: { value: '28px' }, sm: { value: '22px' } },
         toc: { value: '168px' },
         zero: { value: '0' },
