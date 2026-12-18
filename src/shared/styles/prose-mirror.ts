@@ -36,10 +36,10 @@ export const proseMirrorCss: GlobalStyleObject = {
   '.ProseMirror [contenteditable="false"] [contenteditable="true"]': { whiteSpace: 'pre-wrap' },
   '.ProseMirror pre': { whiteSpace: 'pre-wrap' },
   'img.ProseMirror-separator': {
-    borderWidth: 'none',
-    display: 'inline',
-    height: 'zero',
-    margin: 'none',
-    width: 'zero',
+    borderWidth: 'none !important',
+    display: 'inline !important',
+    height: 'zero !important',
+    margin: 'none !important',
+    width: 'zero !important',
   },
 };
