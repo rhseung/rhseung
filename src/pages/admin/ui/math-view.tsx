@@ -20,7 +20,12 @@ const styles = {
   }),
   blockField: css({ marginBlockStart: 'sm' }),
   empty: css({ color: 'text.neutral.subtle', fontStyle: 'italic' }),
-  field: css({ minHeight: 'control', paddingBlock: 'sm', paddingInline: 'control.inline.tiny' }),
+  field: css({
+    minHeight: 'control',
+    minWidth: '[4ch]',
+    paddingBlock: 'sm',
+    paddingInline: 'control.inline.tiny',
+  }),
   fieldBox: css({
     bg: 'bg.neutral.soft',
     borderRadius: 'md',
@@ -42,13 +47,14 @@ const styles = {
     bg: 'bg.surface',
     borderRadius: 'lg',
     boxShadow: 'popup',
+    maxWidth: 'picker.wide',
     outline: 'none',
     padding: 'xs',
     transformOrigin: 'var(--transform-origin)',
     transitionDuration: 'fast',
     transitionProperty: 'opacity, transform',
     transitionTimingFunction: 'out',
-    width: 'picker.wide',
+    width: 'max',
   }),
 };
 
