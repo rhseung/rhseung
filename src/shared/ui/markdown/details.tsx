@@ -21,8 +21,9 @@ const styles = {
   summary: css({
     '&::-webkit-details-marker': { display: 'none' },
     alignItems: 'center',
-    borderRadius: 'md',
+    borderRadius: 'full',
     color: 'text.neutral.strong',
+    cornerShape: 'round',
     cursor: 'pointer',
     display: 'flex',
     fontWeight: 'medium',
@@ -32,6 +33,7 @@ const styles = {
     paddingBlock: 'xs',
     paddingInline: 'sm',
     stateLayer: 'base',
+    width: 'fit',
   }),
 };
 
