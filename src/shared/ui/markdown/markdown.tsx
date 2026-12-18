@@ -268,7 +268,7 @@ export function FootnotePreview({ note, onOpenChange, trigger }: FootnotePreview
       {note ? (
         <PreviewCard.Portal>
           <PreviewCard.Positioner className={css({ zIndex: 'popup' })} sideOffset={6}>
-            <PreviewCard.Popup className={notePopup}>
+            <PreviewCard.Popup className={`${prose} ${notePopup}`}>
               <div className={noteBody}>
                 {toJsxRuntime(note, { components, Fragment, jsx, jsxs })}
               </div>
