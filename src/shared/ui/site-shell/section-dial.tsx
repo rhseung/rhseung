@@ -61,9 +61,8 @@ const item = cva({
   base: {
     _motionReduce: { transitionDuration: 'instant' },
     alignItems: 'center',
-    borderRadius: 'full',
+    borderRadius: 'field',
     color: 'text.neutral',
-    cornerShape: 'round',
     display: 'flex',
     gap: 'sm',
     height: 'control',
@@ -127,7 +126,7 @@ const styles = {
   icon: css({ flex: 'none', height: 'icon', width: 'icon' }),
   list: css({
     ...motion,
-    alignItems: 'flex-start',
+    alignItems: 'stretch',
     display: 'flex',
     flexDirection: 'column',
     insetBlockStart: 'none',
