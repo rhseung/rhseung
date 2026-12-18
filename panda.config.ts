@@ -306,6 +306,7 @@ export default defineConfig({
             value:
               'inset 0 0 0 1px {colors.border.danger}, 0 0 0 3px color-mix(in oklab, {colors.border.danger} 28%, transparent)',
           },
+          selected: { value: 'inset 0 0 0 1.5px {colors.bg.scheme.solid}' },
         },
         hairline: themed(
           'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 9%, transparent)',
@@ -936,6 +937,7 @@ export default defineConfig({
           tiny: { value: '26px' },
           touch: { value: '44px' },
         },
+        cover: { field: { value: '220px' } },
         dialog: { DEFAULT: { value: '400px' }, form: { value: '560px' } },
         dot: { value: '7px' },
         drawer: { DEFAULT: { value: '272px' }, max: { value: 'calc(100vw - 48px)' } },

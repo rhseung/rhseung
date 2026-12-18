@@ -61,6 +61,7 @@ const styles = {
 
 const cell = cva({
   base: {
+    _focusVisible: { boxShadow: 'field.selected' },
     alignItems: 'center',
     borderRadius: 'field.tiny',
     color: 'text.neutral.strong',
@@ -72,7 +73,7 @@ const cell = cva({
     stateLayer: 'base',
   },
   variants: {
-    selected: { false: {}, true: { bg: 'bg.neutral.soft', boxShadow: 'field.focus' } },
+    selected: { false: {}, true: { bg: 'bg.neutral.soft', boxShadow: 'field.selected' } },
   },
 });
 

@@ -1,7 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { JSONContent } from '@tiptap/core';
 import type { Root } from 'hast';
-import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import { m } from '@/shared/i18n';
@@ -34,19 +33,20 @@ import { Status } from './save-status';
 type Locale = 'en' | 'ko';
 
 const styles = {
+  fields: css({
+    alignItems: 'start',
+    display: 'grid',
+    gap: 'lg',
+    gridTemplateColumns: 'token(sizes.cover.field) minmax(0, 1fr)',
+    marginBlockEnd: 'detail.block',
+    smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
+  }),
   header: css({
     display: 'flex',
     flexDirection: 'column',
     gap: 'post.head',
     marginBlockEnd: 'detail.block',
     smDown: { gap: 'stack' },
-  }),
-  inline: css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'xl',
-    marginBlockEnd: 'detail.block',
-    xl: { display: 'none' },
   }),
   locale: css({ alignSelf: 'flex-start' }),
   preview: css({
@@ -69,13 +69,6 @@ const styles = {
   previewActions: css({ display: 'flex', flexWrap: 'wrap', gap: 'sm' }),
   previewNote: css({ color: 'text.neutral' }),
   sheet: css({ xl: { display: 'none' } }),
-  side: css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'xl',
-    insetBlockStart: 'page.top',
-    position: 'sticky',
-  }),
 };
 
 function merge(entry: AdminEntry, patch: Partial<DocumentEntry> | Partial<ProjectEntry>) {
@@ -151,30 +144,6 @@ function ProjectFields({
         taxonomy={taxonomy}
       />
     </>
-  );
-}
-
-function Side({
-  active,
-  entries,
-  fields,
-  onPick,
-}: {
-  active: string;
-  entries: Heading[];
-  fields: ReactNode;
-  onPick: TocPick;
-}) {
-  const toc =
-    entries.length > 0 ? <SideToc active={active} entries={entries} onPick={onPick} /> : null;
-  if (!fields) {
-    return toc;
-  }
-  return (
-    <div className={styles.side}>
-      {toc}
-      {fields}
-    </div>
   );
 }
 
@@ -367,9 +336,9 @@ export function AdminEditorPage({
         </header>
       }
       key={locale}
-      side={<Side active={active} entries={entries} fields={fields} onPick={pick} />}
+      side={entries.length > 0 ? <SideToc active={active} entries={entries} onPick={pick} /> : null}
     >
-      {fields ? <div className={styles.inline}>{fields}</div> : null}
+      {fields ? <div className={styles.fields}>{fields}</div> : null}
       {entries.length > 0 ? (
         <div className={styles.sheet}>
           <TocSheet active={active} entries={entries} onPick={pick} />
