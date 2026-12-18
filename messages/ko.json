@@ -263,5 +263,8 @@
   "editor_reorder": "{label} 옮기기",
   "editor_image_drop": "끌어 놓거나 눌러서 고르기",
   "editor_image_hint": "SVG, PNG, JPG. 정사각형이 잘 맞아요",
-  "editor_image_upload": "파일 올리기"
+  "editor_image_upload": "파일 올리기",
+  "editor_icon_find": "아이콘 찾기",
+  "editor_icon_none": "맞는 아이콘이 없어요",
+  "editor_icon_pick": "{label} 아이콘"
 }

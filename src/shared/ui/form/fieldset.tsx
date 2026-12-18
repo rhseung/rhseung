@@ -11,7 +11,13 @@ const styles = {
     minHeight: 'control.tiny',
   }),
   legend: css({ color: 'text.neutral.strong', textStyle: 'label.base' }),
-  root: css({ display: 'flex', flexDirection: 'column', gap: 'field.gap', minWidth: 'zero' }),
+  root: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'field.gap',
+    minWidth: 'zero',
+    width: 'full',
+  }),
 };
 
 export function Fieldset({

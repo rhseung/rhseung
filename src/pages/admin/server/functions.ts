@@ -111,7 +111,11 @@ export const getAdminEntry = createServerFn({ method: 'GET' })
     const content = await listAdminContent(db);
     const context: EditorContext = {
       categories: content.categories.map((item) => ({ label: item.label.ko, slug: item.slug })),
-      linkKinds: content.linkKinds.map((item) => ({ label: item.label.ko, slug: item.slug })),
+      linkKinds: content.linkKinds.map(({ icon, label, slug }) => ({
+        icon,
+        label: label.ko,
+        slug,
+      })),
       notes: content.notes.map((item) => ({ slug: item.slug, title: item.title })),
       slugs: content[data.kind].map((item) => item.slug),
       tags: [...new Set([...content.posts, ...content.notes].flatMap((item) => item.tags))],
@@ -317,7 +321,11 @@ export const getAdminRecord = createServerFn({ method: 'GET' })
     }
     return {
       context: {
-        linkKinds: content.linkKinds.map((item) => ({ label: item.label.ko, slug: item.slug })),
+        linkKinds: content.linkKinds.map(({ icon, label, slug }) => ({
+          icon,
+          label: label.ko,
+          slug,
+        })),
         slugs: content[data.table].map((item) => item.slug),
         taxonomy: taxonomyOf(content).linkKinds,
       },

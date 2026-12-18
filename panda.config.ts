@@ -965,6 +965,7 @@ export default defineConfig({
         },
         input: { value: '240px' },
         kbd: { compact: { value: '18px' }, DEFAULT: { value: '20px' } },
+        link: { kind: { value: '132px' } },
         max: { value: 'max-content' },
         menu: {
           DEFAULT: { value: '148px' },

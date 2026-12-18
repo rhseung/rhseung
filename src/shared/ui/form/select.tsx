@@ -1,5 +1,5 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
-import type { ComponentType, ReactNode, SVGProps } from 'react';
+import type { ReactNode } from 'react';
 import { css, cx } from 'styled-system/css';
 import CheckIcon from '~icons/keyline-icons/check';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
@@ -21,7 +21,7 @@ const styles = {
 };
 
 export interface SelectItem<T extends string> {
-  icon?: ComponentType<SVGProps<SVGSVGElement>>;
+  icon?: ReactNode;
   label: string;
   value: T;
 }
@@ -61,8 +61,8 @@ export function Select<T extends string>({
         aria-label={label}
         className={cx(surface({ size, variant }), styles.trigger)}
       >
-        {current?.icon ? <current.icon aria-hidden /> : null}
-        <BaseSelect.Value className={styles.value} placeholder={placeholder} />
+        {current?.icon}
+        <BaseSelect.Value className={styles.value} data-value="" placeholder={placeholder} />
         {trailing}
         <ChevronDownIcon aria-hidden className={styles.chevron} />
       </BaseSelect.Trigger>
@@ -76,7 +76,7 @@ export function Select<T extends string>({
             <BaseSelect.List>
               {items.map((item) => (
                 <BaseSelect.Item className={option()} key={item.value} value={item.value}>
-                  {item.icon ? <item.icon aria-hidden /> : null}
+                  {item.icon}
                   <BaseSelect.ItemText>{item.label}</BaseSelect.ItemText>
                   <BaseSelect.ItemIndicator className={css({ display: 'contents' })}>
                     <CheckIcon aria-hidden data-check="" />

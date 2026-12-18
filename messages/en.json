@@ -263,5 +263,8 @@
   "editor_reorder": "Move {label}",
   "editor_image_drop": "Drop a file or click to choose",
   "editor_image_hint": "SVG, PNG, JPG. Square works best",
-  "editor_image_upload": "Upload file"
+  "editor_image_upload": "Upload file",
+  "editor_icon_find": "Find an icon",
+  "editor_icon_none": "No matching icons",
+  "editor_icon_pick": "Icon for {label}"
 }

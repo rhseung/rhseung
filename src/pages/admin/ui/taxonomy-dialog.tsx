@@ -9,6 +9,7 @@ import { AddRow, SortableList, TextField } from '@/shared/ui/form';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import type { TaxonomyItem, TaxonomyKind } from '../model/taxonomy';
 import { saveTaxonomy } from '../server/functions';
+import { IconPicker } from './icon-picker';
 
 const columns = cva({
   base: {
@@ -26,6 +27,13 @@ const columns = cva({
       false: {},
       true: { color: 'text.neutral', textStyle: 'meta.c1' },
     },
+    icons: {
+      false: {},
+      true: {
+        gridTemplateColumns:
+          'token(sizes.field) token(sizes.taxonomy.slug) minmax(0, 1fr) minmax(0, 1fr) token(sizes.control)',
+      },
+    },
     sortable: {
       false: {},
       true: { paddingInlineStart: 'taxonomy.handle' },
@@ -36,7 +44,6 @@ const columns = cva({
 const styles = {
   error: css({ color: 'text.danger', textStyle: 'body.b3' }),
   head: css({ display: 'flex', flexDirection: 'column', gap: 'xs' }),
-  icon: css({ gridColumn: '2 / 4' }),
   list: css({ flex: '1', marginInline: '-dialog.inset', maxHeight: 'taxonomy.list' }),
   rows: css({
     display: 'flex',
@@ -102,7 +109,14 @@ export function TaxonomyDialog({
       .finally(() => setPending(false));
   };
   const row = (item: Draft, index: number) => (
-    <div className={columns()}>
+    <div className={columns({ icons: !sortable })}>
+      {sortable ? null : (
+        <IconPicker
+          label={item.label.ko || item.slug}
+          onChange={(icon) => update(index, { icon })}
+          value={item.icon ?? ''}
+        />
+      )}
       {item.fresh ? (
         <TextField
           aria-label={m.editor_taxonomy_slug()}
@@ -139,20 +153,6 @@ export function TaxonomyDialog({
       >
         <BinIcon aria-hidden />
       </IconButton>
-      {sortable ? null : (
-        <div className={styles.icon}>
-          <TextField
-            aria-label={`${m.editor_taxonomy_icon()} ${item.slug}`}
-            autoComplete="off"
-            onChange={(event) => update(index, { icon: event.target.value.trim() })}
-            placeholder="keyline-icons:arrow-up-right"
-            prefix={m.editor_taxonomy_icon()}
-            size="tiny"
-            spellCheck={false}
-            value={item.icon ?? ''}
-          />
-        </div>
-      )}
     </div>
   );
   return (
@@ -177,7 +177,8 @@ export function TaxonomyDialog({
         </div>
         <ScrollArea className={styles.list}>
           <div className={styles.rows}>
-            <div aria-hidden className={columns({ head: true, sortable })}>
+            <div aria-hidden className={columns({ head: true, icons: !sortable, sortable })}>
+              {sortable ? null : <span>{m.editor_taxonomy_icon()}</span>}
               <span>{m.editor_taxonomy_slug()}</span>
               <span>{m.editor_korean()}</span>
               <span>{m.editor_english()}</span>
