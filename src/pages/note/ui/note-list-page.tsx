@@ -11,7 +11,6 @@ import { section } from '../section';
 const all = '';
 
 const styles = {
-  count: css({ color: 'text.neutral.subtle' }),
   date: css({ color: 'text.neutral', textAlign: 'end', textStyle: 'meta.c1' }),
   excerpt: css({
     lineHeight: 'loose',
@@ -60,8 +59,7 @@ export function NoteListPage({
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <SectionHeading section={section} />
-        <span className={styles.count}>{notes.length}</span>
+        <SectionHeading count={notes.length} section={section} />
       </header>
       {tags.length > 0 ? (
         <div aria-label={m.note_tags()} className={styles.tags} role="group">

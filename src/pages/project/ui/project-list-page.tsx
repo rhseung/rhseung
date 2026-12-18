@@ -19,7 +19,6 @@ import { section } from '../section';
 const all = 'all';
 
 const styles = {
-  count: css({ color: 'text.neutral.subtle' }),
   cover: css({
     aspectRatio: '4 / 3',
     bg: 'bg.neutral.soft',
@@ -160,8 +159,7 @@ export function ProjectListPage({
   return (
     <div className={styles.list}>
       <header className={styles.head}>
-        <SectionHeading section={section} />
-        <span className={styles.count}>{projects.length}</span>
+        <SectionHeading count={projects.length} section={section} />
       </header>
       {projects.length > 0 ? (
         <div className={styles.tools}>

@@ -10,6 +10,8 @@ const heading = css({
   width: 'fit',
 });
 
+const muted = css({ color: 'text.neutral.subtle', fontVariantNumeric: 'tabular-nums' });
+
 const icon = css({
   color: 'text.scheme',
   flex: 'none',
@@ -17,11 +19,12 @@ const icon = css({
   width: 'icon.heading',
 });
 
-export function SectionHeading({ section }: { section: SectionDefinition }) {
+export function SectionHeading({ count, section }: { count?: number; section: SectionDefinition }) {
   return (
     <h1 className={heading}>
       <section.icon aria-hidden className={icon} />
       {section.label()}
+      {count === undefined ? null : <span className={muted}>{count}</span>}
     </h1>
   );
 }

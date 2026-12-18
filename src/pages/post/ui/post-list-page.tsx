@@ -9,7 +9,6 @@ import { section } from '../section';
 
 const styles = {
   body: css({ display: 'flex', flexDirection: 'column', gap: 'sm', minWidth: 'zero' }),
-  count: css({ color: 'text.neutral.subtle' }),
   date: css({
     color: 'text.neutral',
     paddingBlockStart: 'xs',
@@ -42,8 +41,7 @@ export function PostListPage() {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <SectionHeading section={section} />
-        <span className={styles.count}>{posts.length}</span>
+        <SectionHeading count={posts.length} section={section} />
       </header>
       {posts.length === 0 ? (
         <EmptyState icon={section.icon}>{m.post_empty()}</EmptyState>
