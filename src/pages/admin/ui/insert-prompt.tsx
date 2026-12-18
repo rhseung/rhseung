@@ -34,7 +34,7 @@ const styles = {
   form: css({ display: 'flex', flexDirection: 'column', gap: 'sm' }),
   list: css({ display: 'flex', flexDirection: 'column', maxHeight: 'picker.list' }),
   option: css({
-    _hover: { bg: 'text.neutral.strong/7' },
+    '&:is(:hover, [data-active])': { bg: 'text.neutral.strong/7' },
     alignItems: 'center',
     borderRadius: 'md',
     color: 'text.neutral.strong',
@@ -46,6 +46,7 @@ const styles = {
     paddingInline: 'control.inline.tiny',
     textAlign: 'start',
     textStyle: 'body.b3',
+    width: 'full',
   }),
   optionSlug: css({ color: 'text.neutral.subtle', textStyle: 'meta.c1' }),
   popup: css({
@@ -62,9 +63,12 @@ const styles = {
 function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
   const field = useRef<HTMLInputElement>(null);
   const [keys, setKeys] = useState('');
+  const [active, setActive] = useState(0);
   const completions = keyCompletions(keys);
+  const settled = completions.length > 0 ? keys.replace(/\S*$/, '') : keys;
   const complete = (name: string) => {
     setKeys(keys.replace(/\S*$/, `${name} `));
+    setActive(0);
     field.current?.focus();
   };
   return (
@@ -87,12 +91,19 @@ function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
         autoComplete="off"
         autoFocus
         className={styles.field}
-        onChange={(event) => setKeys(event.target.value)}
+        onChange={(event) => {
+          setKeys(event.target.value);
+          setActive(0);
+        }}
         onKeyDown={(event) => {
-          const [first] = completions;
-          if (event.key === 'Tab' && first) {
+          const count = completions.length;
+          const chosen = completions[active];
+          if (count > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
             event.preventDefault();
-            complete(first);
+            setActive((active + (event.key === 'ArrowDown' ? 1 : count - 1)) % count);
+          } else if (chosen && (event.key === 'Tab' || event.key === 'Enter')) {
+            event.preventDefault();
+            complete(chosen);
           }
         }}
         placeholder="cmd shift p"
@@ -102,11 +113,12 @@ function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
       />
       {completions.length > 0 ? (
         <ScrollArea className={styles.list}>
-          {completions.map((name) => {
+          {completions.map((name, index) => {
             const { name: spoken, text } = keyLabel(name, undefined);
             return (
               <button
                 className={styles.option}
+                data-active={index === active ? '' : undefined}
                 key={name}
                 onClick={() => complete(name)}
                 type="button"
@@ -120,7 +132,7 @@ function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
         </ScrollArea>
       ) : null}
       <div className={styles.actions}>
-        <span className={styles.preview}>{keys.trim() ? <Keys keys={keys} /> : null}</span>
+        <span className={styles.preview}>{settled.trim() ? <Keys keys={settled} /> : null}</span>
         <Button disabled={!keys.trim()} type="submit" variant="solid">
           {m.editor_apply()}
         </Button>
