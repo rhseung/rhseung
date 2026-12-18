@@ -210,6 +210,7 @@ export default defineConfig({
             soft: { value: '{colors.bg.red.soft}' },
             solid: { value: '{colors.bg.red.deep}' },
           },
+          glass: themed('{colors.glass.light}', '{colors.glass.dark}'),
           neutral: {
             soft: { value: '{colors.neutral.4}' },
             solid: { value: '{colors.neutral.9}' },
@@ -751,6 +752,7 @@ export default defineConfig({
         shimmer: { value: 'shimmer 1.8s linear infinite' },
         spin: { value: 'spin 0.8s linear infinite' },
       },
+      blurs: { glass: { value: '24px' } },
       borderWidths: {
         hairline: { value: '1px' },
         none: { value: '0' },
@@ -759,6 +761,7 @@ export default defineConfig({
         tick: { value: '1.8px' },
       },
       colors: {
+        glass: { dark: { value: '#1b1b1fa8' }, light: { value: '#ffffffb8' } },
         mix: {
           onSolidMuted: {
             value: 'color-mix(in oklab, {colors.neutral.1} 55%, {colors.neutral.9})',
