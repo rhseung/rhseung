@@ -11,7 +11,13 @@ const styles = {
   chevron: css({ marginInlineStart: 'auto' }),
   popup: css({ minWidth: 'var(--anchor-width)' }),
   trigger: css({ cursor: 'pointer', textAlign: 'start' }),
-  value: css({ flex: '1', minWidth: 'zero', overflow: 'hidden', textOverflow: 'ellipsis' }),
+  value: css({
+    flex: '1',
+    minWidth: 'zero',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  }),
 };
 
 export interface SelectItem<T extends string> {

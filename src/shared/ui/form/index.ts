@@ -1,6 +1,7 @@
 export { Checkbox } from './checkbox';
 export { ChipField } from './chip-field';
 export { Field } from './field';
+export { Fieldset } from './fieldset';
 export { FileCard, FileDrop } from './file-field';
 export type { SelectItem } from './select';
 export { Select } from './select';

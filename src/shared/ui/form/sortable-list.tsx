@@ -64,10 +64,11 @@ export function SortableList<T>({
   const rows = useRef(new Map<string, HTMLDivElement>());
   const [dragging, setDragging] = useState<number>();
   const [over, setOver] = useState<{ after: boolean; index: number }>();
-  const refocus = useRef<string>(undefined);
+  const list = useRef<HTMLDivElement>(null);
+  const refocus = useRef<number>(undefined);
   useEffect(() => {
     if (refocus.current !== undefined) {
-      rows.current.get(refocus.current)?.querySelector<HTMLElement>('[data-handle]')?.focus();
+      list.current?.children[refocus.current]?.querySelector<HTMLElement>('[data-handle]')?.focus();
       refocus.current = undefined;
     }
   }, [items]);
@@ -83,7 +84,7 @@ export function SortableList<T>({
     setOver(undefined);
   };
   return (
-    <div className={styles.list}>
+    <div className={styles.list} ref={list}>
       {items.map((item, index) => {
         const key = itemKey(item, index);
         return (
@@ -140,7 +141,7 @@ export function SortableList<T>({
                 if (by !== 0 && to >= 0 && to < items.length) {
                   event.preventDefault();
                   onMove(index, to);
-                  refocus.current = key;
+                  refocus.current = to;
                 }
               }}
               type="button"

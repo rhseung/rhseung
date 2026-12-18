@@ -34,5 +34,6 @@ export const PicksAnOption = meta.story({
     await waitFor(() =>
       expect(canvas.getByRole('combobox', { name: '분류' })).toHaveTextContent('서비스'),
     );
+    await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   },
 });
