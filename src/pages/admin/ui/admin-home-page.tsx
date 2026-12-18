@@ -12,7 +12,7 @@ const styles = {
   card: css({
     _active: { transform: 'scale(0.98)' },
     bg: 'bg.scheme.deep',
-    borderRadius: '2xl',
+    borderRadius: '3xl',
     color: 'text.on.scheme.deep',
     display: 'flex',
     flexDirection: 'column',

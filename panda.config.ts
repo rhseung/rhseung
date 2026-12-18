@@ -882,7 +882,7 @@ export default defineConfig({
       radii: {
         '2xl': { value: '24px' },
         '3xl': { value: '32px' },
-        activity: { value: '35%' },
+        activity: { value: '45%' },
         code: { value: '0.36em' },
         full: { value: '999px' },
         grab: { value: '2px' },

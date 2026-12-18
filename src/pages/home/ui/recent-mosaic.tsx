@@ -31,7 +31,7 @@ const styles = {
   body: css({ display: 'flex', flexDirection: 'column', gap: 'control.gap', position: 'relative' }),
   card: css({
     _active: { transform: 'scale(0.98)' },
-    borderRadius: '2xl',
+    borderRadius: '3xl',
     color: 'text.on.scheme.deep',
     display: 'flex',
     flexDirection: 'column',
@@ -44,7 +44,7 @@ const styles = {
     transitionProperty: 'transform',
     transitionTimingFunction: 'out',
   }),
-  cell: css({ bg: 'bg.scheme.deep', borderRadius: '2xl', minWidth: 'zero' }),
+  cell: css({ bg: 'bg.scheme.deep', borderRadius: '3xl', minWidth: 'zero' }),
   desktop: css({
     display: 'grid',
     gap: 'sm',
