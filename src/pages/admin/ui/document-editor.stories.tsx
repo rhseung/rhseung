@@ -43,3 +43,21 @@ export const EndsInFootnotes = meta.story({
     );
   },
 });
+
+export const FootnoteNumberLeadsToNote = meta.story({
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await canvas.findByText('각주 내용');
+    const reference = canvasElement.querySelector<HTMLElement>('.ProseMirror sup');
+    if (!reference) {
+      throw new Error('no footnote reference');
+    }
+    await userEvent.click(reference);
+    await waitFor(() =>
+      expect(
+        globalThis
+          .getSelection()
+          ?.anchorNode?.parentElement?.closest('[data-type=footnoteDefinition]'),
+      ).not.toBeNull(),
+    );
+  },
+});

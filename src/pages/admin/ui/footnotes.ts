@@ -37,3 +37,24 @@ export function insertFootnote(editor: Editor) {
     .scrollIntoView()
     .run();
 }
+
+export function footnoteTextEnd(doc: ProseNode, label: string) {
+  let end: number | undefined;
+  doc.forEach((node, offset) => {
+    if (
+      end === undefined &&
+      node.type.name === 'footnoteDefinition' &&
+      node.attrs['label'] === label
+    ) {
+      end = offset + node.nodeSize - 2;
+    }
+  });
+  return end;
+}
+
+export function goToFootnote(editor: Editor, label: string) {
+  const end = footnoteTextEnd(editor.state.doc, label);
+  if (end !== undefined) {
+    editor.chain().focus().setTextSelection(end).scrollIntoView().run();
+  }
+}

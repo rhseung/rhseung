@@ -10,6 +10,7 @@ import { CalloutView } from './callout-view';
 import { CodeBlockView } from './code-block-view';
 import { CodeHighlight } from './code-highlight';
 import { FigureView } from './figure-view';
+import { goToFootnote } from './footnotes';
 import { LinkFavicons } from './link-favicons';
 import { MathView } from './math-view';
 
@@ -63,14 +64,20 @@ function NoteLinkView(props: ReactNodeViewProps) {
 
 const footnote = css({
   color: 'text.scheme',
+  cursor: 'pointer',
   paddingInline: 'segment.gap',
   textStyle: 'caption.c2',
 });
 
 function FootnoteView(props: ReactNodeViewProps) {
+  const label = attr(props, 'label');
   return (
-    <NodeViewWrapper as="sup" className={`${selected} ${footnote}`}>
-      {attr(props, 'label')}
+    <NodeViewWrapper
+      as="sup"
+      className={`${selected} ${footnote}`}
+      onClick={() => goToFootnote(props.editor, label)}
+    >
+      {label}
     </NodeViewWrapper>
   );
 }
