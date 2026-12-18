@@ -26,7 +26,7 @@ Obsidian 을 쓰지 않고, CMS 를 별도 앱이 아니라 같은 앱의 admin 
   `/_serverFn` 으로 가서 Access 경로 밖이므로 이 검증이 유일한 문이다. 앱별 AUD 는
   `cloudflare.config.ts` 의 `accessAudiences` 에 있다.
 - 쓰기 API 는 `/admin/api/*` 아래에만 둔다. 공개 server function 은 읽기만 한다.
-- 글은 revision 을 남긴다. 노트 사이 링크는 `[[slug]]` 로 쓴다.
+- 글은 revision 을 남긴다. 10분 안의 저장은 마지막 revision 을 덮어쓰고, 글마다 최근 100개만 둔다. 노트 사이 링크는 `[[slug]]` 로 쓴다.
 
 **발행**
 
