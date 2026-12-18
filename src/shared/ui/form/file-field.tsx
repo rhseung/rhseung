@@ -1,22 +1,13 @@
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
-import { css } from 'styled-system/css';
+import { css, cva } from 'styled-system/css';
 import UploadIcon from '~icons/keyline-icons/upload';
 import XIcon from '~icons/keyline-icons/x';
 import { IconButton } from '../button';
 import { Spinner } from '../pending';
 
-const styles = {
-  card: css({
-    alignItems: 'center',
-    bg: 'bg.neutral.soft',
-    borderRadius: 'panel',
-    display: 'flex',
-    gap: 'stack',
-    padding: 'sm',
-    paddingInlineEnd: 'stack',
-  }),
-  drop: css({
+const drop = cva({
+  base: {
     _focusVisible: { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: 'focus' },
     '&[data-dragging]': { bg: 'bg.scheme.soft', borderColor: 'bg.scheme.solid' },
     alignContent: 'center',
@@ -34,6 +25,35 @@ const styles = {
     stateLayer: 'base',
     textAlign: 'center',
     width: 'full',
+  },
+  variants: {
+    compact: {
+      false: {},
+      true: {
+        '& > svg': { height: 'icon', width: 'icon' },
+        alignItems: 'center',
+        borderRadius: 'field',
+        display: 'flex',
+        gap: 'sm',
+        justifyContent: 'flex-start',
+        minHeight: 'field',
+        paddingBlock: 'sm',
+        paddingInline: 'field.inline',
+        textAlign: 'start',
+      },
+    },
+  },
+});
+
+const styles = {
+  card: css({
+    alignItems: 'center',
+    bg: 'bg.neutral.soft',
+    borderRadius: 'panel',
+    display: 'flex',
+    gap: 'stack',
+    padding: 'sm',
+    paddingInlineEnd: 'stack',
   }),
   dropHint: css({ color: 'text.neutral', textStyle: 'body.b3' }),
   dropIcon: css({ color: 'text.neutral', height: 'icon.drop', width: 'icon.drop' }),
@@ -63,12 +83,14 @@ const styles = {
 
 export function FileDrop({
   accept,
+  compact = false,
   hint,
   onFiles,
   pending = false,
   title,
 }: {
   accept?: string;
+  compact?: boolean;
   hint?: ReactNode;
   onFiles: (files: File[]) => void;
   pending?: boolean;
@@ -79,7 +101,7 @@ export function FileDrop({
   return (
     <button
       aria-busy={pending || undefined}
-      className={styles.drop}
+      className={drop({ compact })}
       data-dragging={dragging ? '' : undefined}
       disabled={pending}
       onClick={() => input.current?.click()}

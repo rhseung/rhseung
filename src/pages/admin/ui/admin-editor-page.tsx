@@ -34,12 +34,10 @@ type Locale = 'en' | 'ko';
 
 const styles = {
   fields: css({
-    alignItems: 'start',
-    display: 'grid',
-    gap: 'lg',
-    gridTemplateColumns: 'token(sizes.cover.field) minmax(0, 1fr)',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'field.stack',
     marginBlockEnd: 'detail.block',
-    smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
   }),
   header: css({
     display: 'flex',
@@ -135,12 +133,14 @@ function ProjectFields({
         label={m.editor_cover()}
         onChange={(cover) => onChange({ cover })}
         onError={onUploadError}
+        orientation="horizontal"
         value={project.cover}
       />
       <LinksField
         kinds={linkKinds}
         links={project.links}
         onChange={(links) => onChange({ links })}
+        orientation="horizontal"
         taxonomy={taxonomy}
       />
     </>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { css } from 'styled-system/css';
+import { css, cva } from 'styled-system/css';
 import BinIcon from '~icons/keyline-icons/bin';
 import PenIcon from '~icons/keyline-icons/pen';
 import type { ContentLink } from '@/shared/db';
@@ -11,7 +11,13 @@ import { IconPreview } from './icon-picker';
 import { TaxonomyDialog } from './taxonomy-dialog';
 
 const styles = {
-  body: css({ display: 'flex', flexDirection: 'column', gap: 'sm' }),
+  body: cva({
+    base: { display: 'flex', flexDirection: 'column', gap: 'sm' },
+    variants: {
+      hang: { false: {}, true: { marginInlineStart: '-sortable.handle' } },
+    },
+  }),
+  foot: css({ display: 'flex', gap: 'sm', paddingInlineStart: 'sortable.handle' }),
   kind: css({
     '@container (min-width: 420px)': { minWidth: 'link.kind' },
     gridArea: 'kind',
@@ -41,11 +47,13 @@ export function LinksField({
   kinds,
   links,
   onChange,
+  orientation,
   taxonomy,
 }: {
   kinds: { icon: string; label: string; slug: string }[];
   links: ContentLink[];
   onChange: (links: ContentLink[]) => void;
+  orientation?: 'horizontal' | 'vertical';
   taxonomy: TaxonomyItem[];
 }) {
   const [editing, setEditing] = useState(false);
@@ -59,16 +67,8 @@ export function LinksField({
   const label = (link: ContentLink) =>
     kinds.find((kind) => kind.slug === link.kind)?.label ?? link.kind;
   return (
-    <Fieldset
-      action={
-        <Button onClick={() => setEditing(true)} size="tiny">
-          <PenIcon aria-hidden />
-          {m.editor_taxonomy_link_kinds()}
-        </Button>
-      }
-      legend={m.editor_links()}
-    >
-      <div className={styles.body}>
+    <Fieldset legend={m.editor_links()} orientation={orientation}>
+      <div className={styles.body({ hang: orientation === 'horizontal' })}>
         <SortableList
           handleLabel={(index) =>
             m.editor_reorder({ label: links[index] ? label(links[index]) : '' })
@@ -118,9 +118,15 @@ export function LinksField({
             </div>
           )}
         />
-        <AddRow onClick={() => onChange([...links, { kind: kinds[0]?.slug ?? 'site', url: '' }])}>
-          {m.editor_link_add()}
-        </AddRow>
+        <div className={styles.foot}>
+          <AddRow onClick={() => onChange([...links, { kind: kinds[0]?.slug ?? 'site', url: '' }])}>
+            {m.editor_link_add()}
+          </AddRow>
+          <Button onClick={() => setEditing(true)} size="field">
+            <PenIcon aria-hidden />
+            {m.editor_taxonomy_link_kinds()}
+          </Button>
+        </div>
       </div>
       <TaxonomyDialog items={taxonomy} kind="linkKinds" onOpenChange={setEditing} open={editing} />
     </Fieldset>

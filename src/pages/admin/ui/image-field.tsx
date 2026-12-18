@@ -11,16 +11,18 @@ export function ImageField({
   label,
   onChange,
   onError,
+  orientation,
   value,
 }: {
   label: string;
   onChange: (value: null | string) => void;
   onError: () => void;
+  orientation?: 'horizontal' | 'vertical';
   value: null | string;
 }) {
   const [pending, setPending] = useState(false);
   return (
-    <Fieldset legend={label}>
+    <Fieldset legend={label} orientation={orientation}>
       {value ? (
         <FileCard
           name={value.split('/').at(-1) ?? value}
@@ -31,6 +33,7 @@ export function ImageField({
       ) : (
         <FileDrop
           accept="image/*"
+          compact={orientation === 'horizontal'}
           hint={m.editor_image_hint()}
           onFiles={(files) => {
             const file = files.find((each) => each.type.startsWith('image/'));

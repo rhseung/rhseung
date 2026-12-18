@@ -36,7 +36,7 @@ const columns = cva({
     },
     sortable: {
       false: {},
-      true: { paddingInlineStart: 'taxonomy.handle' },
+      true: { paddingInlineStart: 'sortable.handle' },
     },
   },
 });
