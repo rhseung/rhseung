@@ -142,7 +142,7 @@
   "editor_table": "표",
   "editor_image": "그림",
   "editor_math": "수식",
-  "editor_details": "접기",
+  "editor_details": "토글",
   "editor_divider": "구분선",
   "editor_placeholder": "본문을 쓰세요",
   "editor_title": "제목",

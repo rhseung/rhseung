@@ -10,6 +10,7 @@ import { css, cx } from 'styled-system/css';
 import AsteriskIcon from '~icons/keyline-icons/asterisk';
 import BoldIcon from '~icons/keyline-icons/bold';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
+import ChevronRightIcon from '~icons/keyline-icons/chevron-right';
 import CodeIcon from '~icons/keyline-icons/code';
 import CodeXmlIcon from '~icons/keyline-icons/code-xml';
 import ImageIcon from '~icons/keyline-icons/image';
@@ -19,7 +20,6 @@ import KeyboardIcon from '~icons/keyline-icons/keyboard';
 import LinkIcon from '~icons/keyline-icons/link';
 import ListIcon from '~icons/keyline-icons/list';
 import ListChecksIcon from '~icons/keyline-icons/list-checks';
-import ListCollapseIcon from '~icons/keyline-icons/list-collapse';
 import ListOrderedIcon from '~icons/keyline-icons/list-ordered';
 import MinusIcon from '~icons/keyline-icons/minus';
 import NotebookPenIcon from '~icons/keyline-icons/notebook-pen';
@@ -380,7 +380,7 @@ function EditorToolbar({
           {m.editor_math_inline()}
         </Menu.Item>
         <Menu.Item onClick={() => chain().setDetails().run()}>
-          <ListCollapseIcon aria-hidden />
+          <ChevronRightIcon aria-hidden />
           {m.editor_details()}
         </Menu.Item>
         <Menu.Item onClick={() => chain().setHorizontalRule().run()}>
