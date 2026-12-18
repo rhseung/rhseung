@@ -785,7 +785,7 @@ export default defineConfig({
         tick: { value: '3' },
       },
       colors: {
-        glass: { dark: { value: '#1b1b1f94' }, light: { value: '#ffffffa3' } },
+        glass: { dark: { value: '#1b1b1f73' }, light: { value: '#ffffff80' } },
         mix: {
           onSolidMuted: {
             value: 'color-mix(in oklab, {colors.neutral.1} 55%, {colors.neutral.9})',
