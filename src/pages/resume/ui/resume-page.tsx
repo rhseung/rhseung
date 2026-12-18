@@ -40,7 +40,8 @@ const styles = {
     textStyle: 'resume.foot',
   }),
   label: css({
-    boxShadow: '[inset 0 -1px 0 {colors.border.paper}]',
+    borderBlockEndColor: 'border.paper',
+    borderBlockEndWidth: 'hairline',
     color: 'text.paper.muted',
     marginBlockEnd: 'resume.labelGap',
     paddingBlockEnd: 'resume.label',
