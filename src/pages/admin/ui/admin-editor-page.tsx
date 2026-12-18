@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import type { JSONContent } from '@tiptap/core';
 import type { Root } from 'hast';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -176,6 +176,7 @@ export function AdminEditorPage({
   entry: AdminEntry;
 }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const summaryField = useRef<HTMLTextAreaElement>(null);
   const [entry, setEntry] = useState(initial);
   const [original, setOriginal] = useState(initial.slug);
@@ -200,6 +201,7 @@ export function AdminEditorPage({
   const pick: TocPick = (heading) => nav?.jump(Number(heading.id));
   const latest = useRef(initial);
   const saved = useRef(initial.slug);
+  const blank = useRef(untitled(initial));
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const problemOf = (next: AdminEntry, from: string): SlugProblem =>
     next.slug.replaceAll('-', '') === ''
@@ -212,6 +214,7 @@ export function AdminEditorPage({
   const save = (next: AdminEntry) => {
     saveAdminEntry({ data: saveRequest(next, saved.current) })
       .then(({ publishedAt }) => {
+        blank.current = false;
         setStatus('saved');
         if (next.kind !== 'projects' && publishedAt !== next.publishedAt) {
           latest.current = merge(latest.current, { publishedAt });
@@ -242,7 +245,17 @@ export function AdminEditorPage({
     }
   };
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      if (blank.current) {
+        void deleteAdminEntry({ data: { kind: latest.current.kind, slug: saved.current } }).then(
+          async () => router.invalidate(),
+        );
+      }
+    },
+    [router],
+  );
 
   const pickRevision = (row: RevisionRow) => {
     setPreview({ revision: 'loading', row });
@@ -326,6 +339,7 @@ export function AdminEditorPage({
             onChange={(patch) => change(merge(entry, patch))}
             onRemove={async () => {
               clearTimeout(timer.current);
+              blank.current = false;
               await deleteAdminEntry({ data: { kind: entry.kind, slug: saved.current } });
               await navigate({ params: { kind: entry.kind }, to: '/admin/$kind' });
             }}

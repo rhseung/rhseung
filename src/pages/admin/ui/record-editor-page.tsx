@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
@@ -244,6 +244,7 @@ export function RecordEditorPage({
   record: AdminRecord;
 }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const subtitleField = useRef<HTMLTextAreaElement>(null);
   const [record, setRecord] = useState(initial);
   const [original, setOriginal] = useState(initial.slug);
@@ -251,6 +252,7 @@ export function RecordEditorPage({
   const [status, setStatus] = useState<SaveStatus>('saved');
   const latest = useRef(initial);
   const saved = useRef(initial.slug);
+  const blank = useRef(recordUntitled(initial));
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { hue } = adminKinds[kind];
   const problemOf = (next: AdminRecord, from: string): SlugProblem =>
@@ -264,6 +266,7 @@ export function RecordEditorPage({
   const save = (next: AdminRecord) => {
     saveAdminRecord({ data: saveRequest(next, saved.current) })
       .then(() => {
+        blank.current = false;
         setStatus('saved');
         if (next.slug !== saved.current) {
           saved.current = next.slug;
@@ -291,7 +294,17 @@ export function RecordEditorPage({
     }
   };
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      if (blank.current) {
+        void deleteAdminRecord({
+          data: { slug: saved.current, table: latest.current.table },
+        }).then(async () => router.invalidate());
+      }
+    },
+    [router],
+  );
 
   const title = recordTitle(record, locale);
   const subtitle = subtitleOf(record, locale);
@@ -425,6 +438,7 @@ export function RecordEditorPage({
             <Remove
               onRemove={async () => {
                 clearTimeout(timer.current);
+                blank.current = false;
                 await deleteAdminRecord({ data: { slug: saved.current, table: record.table } });
                 await navigate({ params: { kind }, to: '/admin/$kind' });
               }}
