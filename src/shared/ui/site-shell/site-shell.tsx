@@ -11,7 +11,7 @@ import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import { Tooltip, TooltipProvider } from '@/shared/ui/tooltip';
 import type { NavSection } from './nav-section';
 import { activeSection } from './nav-section';
-import { SectionMenu } from './section-menu';
+import { SectionDial } from './section-dial';
 
 const styles = {
   actions: css({ display: 'inline-flex', marginInlineEnd: '-sm' }),
@@ -116,7 +116,7 @@ export function SiteShell({
               {active ? (
                 <>
                   <ChevronRightIcon aria-hidden className={styles.slash} />
-                  <SectionMenu active={active} sections={sections} />
+                  <SectionDial active={active} sections={sections} />
                 </>
               ) : null}
               {crumb ? (

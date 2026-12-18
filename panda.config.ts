@@ -898,6 +898,7 @@ export default defineConfig({
       opacity: {
         disabled: { value: '0.45' },
         dragging: { value: '0.4' },
+        ghost: { value: '0.6' },
         hidden: { value: '0' },
         hover: { value: '0.06' },
         muted: { value: '0.85' },
@@ -1036,6 +1037,7 @@ export default defineConfig({
           inline: { DEFAULT: { value: '14px' }, tiny: { value: '10px' } },
         },
         detail: { back: { value: '40px' }, block: { value: '48px' }, card: { value: '18px' } },
+        dial: { peek: { value: 'calc(100% + 4px)' } },
         dialog: { actions: { value: '16px' }, inset: { value: '24px' } },
         dot: { value: '7px' },
         field: {

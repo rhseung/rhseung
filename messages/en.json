@@ -266,5 +266,6 @@
   "editor_image_upload": "Upload file",
   "editor_icon_find": "Find an icon",
   "editor_icon_none": "No matching icons",
-  "editor_icon_pick": "Icon for {label}"
+  "editor_icon_pick": "Icon for {label}",
+  "nav_section_dial": "Section: {label}. Scroll or use the arrow keys to change"
 }
