@@ -6,13 +6,13 @@ import { css } from 'styled-system/css';
 import { m } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
 import { Kbd } from '@/shared/ui/kbd';
-import { keyCompletions, keyLabel, Keys } from '@/shared/ui/markdown';
+import { keyCompletions, keyLabel } from '@/shared/ui/markdown';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 
 export type PromptKind = 'keys' | 'note';
 
 const styles = {
-  actions: css({ alignItems: 'center', display: 'flex', gap: 'sm' }),
+  actions: css({ display: 'flex', justifyContent: 'flex-end' }),
   empty: css({
     color: 'text.neutral',
     paddingBlock: 'sm',
@@ -58,17 +58,41 @@ const styles = {
     padding: 'sm',
     width: 'picker.wide',
   }),
-  preview: css({ flex: '1', minWidth: 'zero', paddingInlineStart: 'control.inline' }),
+  tokenInput: css({
+    _placeholder: { color: 'text.placeholder' },
+    bg: 'transparent',
+    color: 'text.neutral.strong',
+    flex: '1',
+    height: 'full',
+    minWidth: '[4ch]',
+    outline: 'none',
+    textStyle: 'body.b3',
+  }),
+  tokens: css({
+    alignItems: 'center',
+    bg: 'bg.neutral.soft',
+    borderRadius: 'full',
+    cornerShape: 'round',
+    cursor: 'text',
+    display: 'flex',
+    gap: 'xs',
+    height: 'control',
+    overflow: 'hidden',
+    paddingInline: 'control.inline',
+    width: 'full',
+  }),
 };
 
 function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
   const field = useRef<HTMLInputElement>(null);
-  const [keys, setKeys] = useState('');
+  const [tokens, setTokens] = useState<string[]>([]);
+  const [draft, setDraft] = useState('');
   const [active, setActive] = useState(0);
-  const completions = keyCompletions(keys);
-  const settled = completions.length > 0 ? keys.replace(/\S*$/, '') : keys;
-  const complete = (name: string) => {
-    setKeys(keys.replace(/\S*$/, `${name} `));
+  const completions = keyCompletions(draft);
+  const keys = [...tokens, draft.trim()].filter(Boolean);
+  const settle = (next: string[]) => {
+    setTokens([...tokens, ...next]);
+    setDraft('');
     setActive(0);
     field.current?.focus();
   };
@@ -77,41 +101,54 @@ function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
       className={styles.form}
       onSubmit={(event) => {
         event.preventDefault();
-        if (keys.trim()) {
+        if (keys.length > 0) {
           editor
             .chain()
             .focus()
-            .insertContent({ attrs: { keys: keys.trim(), os: '' }, type: 'keys' })
+            .insertContent({ attrs: { keys: keys.join(' '), os: '' }, type: 'keys' })
             .run();
         }
         onDone();
       }}
     >
-      <input
-        aria-label={m.editor_keys()}
-        autoComplete="off"
-        autoFocus
-        className={styles.field}
-        onChange={(event) => {
-          setKeys(event.target.value);
-          setActive(0);
-        }}
-        onKeyDown={(event) => {
-          const count = completions.length;
-          const chosen = completions[active];
-          if (count > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-            event.preventDefault();
-            setActive((active + (event.key === 'ArrowDown' ? 1 : count - 1)) % count);
-          } else if (chosen && (event.key === 'Tab' || event.key === 'Enter')) {
-            event.preventDefault();
-            complete(chosen);
-          }
-        }}
-        placeholder="cmd shift p"
-        ref={field}
-        spellCheck={false}
-        value={keys}
-      />
+      <label className={styles.tokens}>
+        {tokens.map((token, index) => (
+          <Kbd key={`${token}-${String(index)}`}>{keyLabel(token, undefined).text}</Kbd>
+        ))}
+        <input
+          aria-label={m.editor_keys()}
+          autoComplete="off"
+          autoFocus
+          className={styles.tokenInput}
+          onChange={(event) => {
+            const parts = event.target.value.split(/\s+/);
+            const rest = parts.pop() ?? '';
+            if (parts.some(Boolean)) {
+              setTokens([...tokens, ...parts.filter(Boolean)]);
+            }
+            setDraft(rest);
+            setActive(0);
+          }}
+          onKeyDown={(event) => {
+            const count = completions.length;
+            const chosen = completions[active];
+            if (count > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+              event.preventDefault();
+              setActive((active + (event.key === 'ArrowDown' ? 1 : count - 1)) % count);
+            } else if (chosen && (event.key === 'Tab' || event.key === 'Enter')) {
+              event.preventDefault();
+              settle([chosen]);
+            } else if (event.key === 'Backspace' && draft === '' && tokens.length > 0) {
+              event.preventDefault();
+              setTokens(tokens.slice(0, -1));
+            }
+          }}
+          placeholder={tokens.length > 0 ? undefined : 'cmd shift p'}
+          ref={field}
+          spellCheck={false}
+          value={draft}
+        />
+      </label>
       {completions.length > 0 ? (
         <ScrollArea className={styles.list}>
           {completions.map((name, index) => {
@@ -121,7 +158,7 @@ function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
                 className={styles.option}
                 data-active={index === active ? '' : undefined}
                 key={name}
-                onClick={() => complete(name)}
+                onClick={() => settle([name])}
                 type="button"
               >
                 {name}
@@ -137,8 +174,7 @@ function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
         </ScrollArea>
       ) : null}
       <div className={styles.actions}>
-        <span className={styles.preview}>{settled.trim() ? <Keys keys={settled} /> : null}</span>
-        <Button disabled={!keys.trim()} type="submit" variant="solid">
+        <Button disabled={keys.length === 0} type="submit" variant="solid">
           {m.editor_apply()}
         </Button>
       </div>
