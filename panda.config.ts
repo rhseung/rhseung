@@ -45,8 +45,8 @@ const neutral = {
 };
 
 const activity = {
-  dark: ['#1c1c20', '#2e2e34', '#4a4a52', '#7a7a84', '#d8d8de'],
-  light: ['#ececef', '#d4d4d9', '#a8a8b0', '#71717a', '#3f3f46'],
+  dark: ['#1c1c20', '#2b2b31', '#43434b', '#6a6a74', '#b4b4bc'],
+  light: ['#ececef', '#d9d9de', '#b3b3ba', '#85858e', '#5a5a63'],
 };
 
 function themed(light: string, dark: string): Token {
