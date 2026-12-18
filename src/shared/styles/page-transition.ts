@@ -36,8 +36,16 @@ export const pageTransitionCss: GlobalStyleObject = {
     '--page-from': 'translateX(-12px)',
     '--page-to': 'translateX(12px)',
   },
+  'html:active-view-transition-type(down)': {
+    '--page-from': 'translateY(12px)',
+    '--page-to': 'translateY(-12px)',
+  },
   'html:active-view-transition-type(theme) [data-view-transition]': {
     viewTransitionName: 'none !important',
+  },
+  'html:active-view-transition-type(up)': {
+    '--page-from': 'translateY(-12px)',
+    '--page-to': 'translateY(12px)',
   },
   'html:not([data-loaded]) [data-page-body]': {
     animation: 'page-enter 420ms {easings.settle} both',

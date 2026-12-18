@@ -3,20 +3,21 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { css, cva } from 'styled-system/css';
 import ChevronsUpDownIcon from '~icons/keyline-icons/chevrons-up-down';
 import { m } from '@/shared/i18n';
+import type { TransitionType } from '@/shared/lib/transition';
 import type { NavSection } from './nav-section';
 
 const settle = 450;
-const reach = 24;
-const cooldown = 140;
+const tap = 4;
 
 const pill = cva({
   base: {
+    _active: { cursor: 'grabbing' },
     _focusVisible: { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: 'focus' },
     _motionReduce: { transitionDuration: 'instant' },
     alignItems: 'center',
     borderRadius: 'full',
     cornerShape: 'round',
-    cursor: 'ns-resize',
+    cursor: 'grab',
     display: 'inline-flex',
     height: 'control',
     outline: 'none',
@@ -72,6 +73,7 @@ const styles = {
   sizer: css({ alignItems: 'center', display: 'flex', gap: 'sm', visibility: 'hidden' }),
   track: css({
     _motionReduce: { transitionDuration: 'instant' },
+    '&[data-snap], &[data-snap] > *': { transitionDuration: 'instant' },
     alignItems: 'flex-start',
     display: 'flex',
     flexDirection: 'column',
@@ -105,130 +107,130 @@ function Face({ section }: { section: NavSection }) {
   );
 }
 
+const copies = 5;
+
+function wrap(value: number, count: number) {
+  return ((value % count) + count) % count;
+}
+
 export function SectionDial({ active, sections }: { active: NavSection; sections: NavSection[] }) {
   const navigate = useNavigate();
+  const count = sections.length;
+  const middle = Math.floor(copies / 2) * count;
   const current = Math.max(
     0,
     sections.findIndex((section) => section.id === active.id),
   );
-  const [pending, setPending] = useState<number>();
+  const [pos, setPos] = useState(middle + current);
+  const [seen, setSeen] = useState(current);
+  const [turning, setTurning] = useState(false);
+  const [snap, setSnap] = useState(false);
   const [widths, setWidths] = useState<number[]>();
-  const at = pending ?? current;
+  const [drag, setDrag] = useState<{ dy: number; height: number; pos: number; y: number }>();
+  if (seen !== current) {
+    setSeen(current);
+    if (!turning) {
+      const away =
+        wrap(current - wrap(pos, count) + Math.floor(count / 2), count) - Math.floor(count / 2);
+      setPos(pos + away);
+    }
+  }
+  const near = drag ? drag.pos + Math.round(drag.dy / drag.height) : pos;
+  const at = wrap(near, count);
   const shown = sections[at] ?? active;
   const button = useRef<HTMLButtonElement>(null);
   const track = useRef<HTMLSpanElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const state = useRef<{
-    acc: number;
-    at: number;
-    current: number;
-    drag?: number | undefined;
-    last: number;
-    moved: boolean;
-  }>({
-    acc: 0,
-    at,
-    current,
-    last: -Infinity,
-    moved: false,
-  });
+  const state = useRef({ current, direction: 1, pos });
   useLayoutEffect(() => {
-    state.current.at = at;
+    state.current.pos = pos;
     state.current.current = current;
-  }, [at, current]);
+  }, [pos, current]);
+  useLayoutEffect(() => {
+    if (snap) {
+      const frame = requestAnimationFrame(() => setSnap(false));
+      return () => cancelAnimationFrame(frame);
+    }
+    return undefined;
+  }, [snap]);
 
-  const count = sections.length;
   const commit = (to: number) => {
     clearTimeout(timer.current);
     const target = sections[to];
     if (!target || to === state.current.current) {
-      setPending(undefined);
+      setTurning(false);
       return;
     }
-    void navigate({ to: target.path }).then(() => setPending(undefined));
+    const types: TransitionType[] = [state.current.direction < 0 ? 'up' : 'down'];
+    void navigate({ to: target.path, viewTransition: { types } }).then(() => setTurning(false));
   };
-  const step = (by: number) => {
-    const next = (((state.current.at + by) % count) + count) % count;
-    state.current.at = next;
-    setPending(next);
+  const land = (next: number, direction: number) => {
+    state.current.direction = direction;
+    state.current.pos = next;
+    setPos(next);
+    setTurning(true);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => commit(next), settle);
+    timer.current = setTimeout(() => commit(wrap(next, count)), settle);
   };
-  const stepRef = useRef(step);
-  useLayoutEffect(() => {
-    stepRef.current = step;
-  });
+  const step = (by: number) => land(state.current.pos + by, by);
 
   useLayoutEffect(() => {
     const items = track.current?.children;
     if (items) {
-      setWidths([...items].map((item) => item.getBoundingClientRect().width));
+      setWidths([...items].slice(0, count).map((item) => item.getBoundingClientRect().width));
     }
-  }, [sections]);
-
-  useEffect(() => {
-    const element = button.current;
-    if (!element) {
-      return;
-    }
-    const wheel = (event: WheelEvent) => {
-      event.preventDefault();
-      state.current.acc += event.deltaY;
-      if (
-        Math.abs(state.current.acc) >= reach &&
-        event.timeStamp - state.current.last >= cooldown
-      ) {
-        stepRef.current(Math.sign(state.current.acc));
-        state.current.acc = 0;
-        state.current.last = event.timeStamp;
-      }
-    };
-    element.addEventListener('wheel', wheel, { passive: false });
-    return () => element.removeEventListener('wheel', wheel);
-  }, []);
+  }, [count, sections]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   return (
-    <span
-      className={styles.dial}
-      data-dial=""
-      data-turning={pending === undefined ? undefined : ''}
-    >
+    <span className={styles.dial} data-dial="" data-turning={turning ? '' : undefined}>
       <button
         aria-label={m.nav_section_dial({ label: shown.label() })}
         className={pill({ tinted: shown.hue !== undefined })}
         data-scheme={shown.hue ?? 'neutral'}
-        onClick={() => {
-          if (!state.current.moved) {
-            step(1);
-          }
-          state.current.moved = false;
-        }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
             step(event.key === 'ArrowUp' ? -1 : 1);
-          } else if (event.key === 'Enter' && pending !== undefined) {
+          } else if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            commit(pending);
+            if (turning) {
+              commit(at);
+            } else {
+              step(1);
+            }
           }
         }}
+        onPointerCancel={() => setDrag(undefined)}
         onPointerDown={(event) => {
-          state.current.drag = event.clientY;
-          state.current.moved = false;
+          if (event.button !== 0) {
+            return;
+          }
+          clearTimeout(timer.current);
           event.currentTarget.setPointerCapture(event.pointerId);
+          setDrag({
+            dy: 0,
+            height: event.currentTarget.getBoundingClientRect().height,
+            pos: state.current.pos,
+            y: event.clientY,
+          });
         }}
         onPointerMove={(event) => {
-          const start = state.current.drag;
-          if (start !== undefined && Math.abs(start - event.clientY) >= 20) {
-            step(Math.sign(start - event.clientY));
-            state.current.drag = event.clientY;
-            state.current.moved = true;
+          if (drag) {
+            setDrag({ ...drag, dy: drag.y - event.clientY });
           }
         }}
         onPointerUp={() => {
-          state.current.drag = undefined;
+          if (!drag) {
+            return;
+          }
+          setDrag(undefined);
+          if (Math.abs(drag.dy) < tap) {
+            step(1);
+          } else {
+            land(near, Math.sign(drag.dy));
+          }
         }}
         ref={button}
         type="button"
@@ -246,18 +248,35 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
           <span
             aria-hidden
             className={styles.track}
+            data-snap={snap || drag ? '' : undefined}
+            onTransitionEnd={(event) => {
+              if (
+                event.target === event.currentTarget &&
+                event.propertyName === 'transform' &&
+                !drag &&
+                (pos < middle || pos >= middle + count)
+              ) {
+                setSnap(true);
+                setPos(middle + wrap(pos, count));
+              }
+            }}
             ref={track}
-            style={{ transform: `translateY(calc(var(--sizes-control) * ${String(-at)}))` }}
+            style={{
+              transform: `translateY(calc(var(--sizes-control) * ${String(-(drag?.pos ?? pos))} - ${String(drag?.dy ?? 0)}px))`,
+            }}
           >
-            {sections.map((section, index) => (
-              <span
-                className={styles.item}
-                data-current={index === at ? '' : undefined}
-                key={section.id}
-              >
-                <Face section={section} />
-              </span>
-            ))}
+            {Array.from({ length: copies * count }, (_, index) => {
+              const section = sections[index % count];
+              return section ? (
+                <span
+                  className={styles.item}
+                  data-current={index === near ? '' : undefined}
+                  key={index}
+                >
+                  <Face section={section} />
+                </span>
+              ) : null;
+            })}
           </span>
         </span>
         <ChevronsUpDownIcon aria-hidden className={styles.chevron} />

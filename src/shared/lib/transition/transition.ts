@@ -1,4 +1,4 @@
-export type TransitionType = 'ahead' | 'back' | 'same';
+export type TransitionType = 'ahead' | 'back' | 'down' | 'same' | 'up';
 
 interface TransitionLocation {
   href: string;

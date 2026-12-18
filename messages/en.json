@@ -267,5 +267,5 @@
   "editor_icon_find": "Find an icon",
   "editor_icon_none": "No matching icons",
   "editor_icon_pick": "Icon for {label}",
-  "nav_section_dial": "Section: {label}. Scroll or use the arrow keys to change"
+  "nav_section_dial": "Section: {label}. Drag up or down, or use the arrow keys, to change"
 }
