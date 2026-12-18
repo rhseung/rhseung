@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { css, cx } from 'styled-system/css';
 import CheckIcon from '~icons/keyline-icons/check';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
-import { option, panel } from '../panel';
+import { option, panel, separator } from '../panel';
 import type { SurfaceProps } from './surface';
 import { surface } from './surface';
 
@@ -20,6 +20,14 @@ const styles = {
   }),
 };
 
+const actionValue = '\u0000action';
+
+export interface SelectAction {
+  icon?: ReactNode;
+  label: string;
+  onSelect: () => void;
+}
+
 export interface SelectItem<T extends string> {
   icon?: ReactNode;
   label: string;
@@ -27,6 +35,7 @@ export interface SelectItem<T extends string> {
 }
 
 export function Select<T extends string>({
+  action,
   'aria-label': label,
   disabled,
   items,
@@ -37,6 +46,7 @@ export function Select<T extends string>({
   value,
   variant,
 }: Pick<SurfaceProps, 'size' | 'variant'> & {
+  action?: SelectAction;
   'aria-label'?: string;
   disabled?: boolean;
   items: SelectItem<T>[];
@@ -51,7 +61,9 @@ export function Select<T extends string>({
       disabled={disabled}
       items={items}
       onValueChange={(next: null | T) => {
-        if (next !== null) {
+        if (next === actionValue) {
+          action?.onSelect();
+        } else if (next !== null) {
           onValueChange(next);
         }
       }}
@@ -83,6 +95,15 @@ export function Select<T extends string>({
                   </BaseSelect.ItemIndicator>
                 </BaseSelect.Item>
               ))}
+              {action ? (
+                <>
+                  <BaseSelect.Separator className={separator} />
+                  <BaseSelect.Item className={option()} value={actionValue}>
+                    {action.icon}
+                    <BaseSelect.ItemText>{action.label}</BaseSelect.ItemText>
+                  </BaseSelect.Item>
+                </>
+              ) : null}
             </BaseSelect.List>
           </BaseSelect.Popup>
         </BaseSelect.Positioner>

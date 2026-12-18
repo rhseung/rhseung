@@ -4,17 +4,9 @@ import type { ComponentProps } from 'react';
 import type { RecipeVariantProps } from 'styled-system/css';
 import { css, cx } from 'styled-system/css';
 import ChevronRightIcon from '~icons/keyline-icons/chevron-right';
-import { option, panel } from '../panel';
+import { option, panel, separator } from '../panel';
 
 const popup = cx(panel, css({ minWidth: 'var(--anchor-width)' }));
-
-const separator = css({
-  borderBlockStartStyle: 'solid',
-  borderBlockStartWidth: 'hairline',
-  borderColor: 'border.neutral',
-  marginBlock: 'xs',
-  marginInline: 'control.inline.tiny',
-});
 
 type PopupProps = Omit<ComponentProps<typeof BaseMenu.Popup>, 'className'> &
   Pick<ComponentProps<typeof BaseMenu.Positioner>, 'align' | 'side' | 'sideOffset'>;

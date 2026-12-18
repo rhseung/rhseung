@@ -1,1 +1,1 @@
-export { option, panel } from './panel';
+export { option, panel, separator } from './panel';

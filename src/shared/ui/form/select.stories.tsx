@@ -13,12 +13,19 @@ type Category = (typeof categories)[number]['value'];
 
 function CategoryField() {
   const [value, setValue] = useState<Category>('graphics');
+  const [editing, setEditing] = useState(false);
   return (
     <div style={{ maxWidth: 320 }}>
       <Field.Root>
         <Field.Label>분류</Field.Label>
-        <Select items={[...categories]} onValueChange={setValue} value={value} />
+        <Select
+          action={{ label: '분류 고치기', onSelect: () => setEditing(true) }}
+          items={[...categories]}
+          onValueChange={setValue}
+          value={value}
+        />
       </Field.Root>
+      {editing ? <p>분류 고치는 중</p> : null}
     </div>
   );
 }
@@ -33,6 +40,18 @@ export const PicksAnOption = meta.story({
     await userEvent.click(await screen.findByRole('option', { name: '서비스' }));
     await waitFor(() =>
       expect(canvas.getByRole('combobox', { name: '분류' })).toHaveTextContent('서비스'),
+    );
+    await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+  },
+});
+
+export const RunsTheAction = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: '분류' }));
+    await userEvent.click(await screen.findByRole('option', { name: '분류 고치기' }));
+    await waitFor(() => expect(canvas.getByText('분류 고치는 중')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(canvas.getByRole('combobox', { name: '분류' })).toHaveTextContent('그래픽스와 로봇'),
     );
     await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   },

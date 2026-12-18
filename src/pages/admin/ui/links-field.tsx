@@ -4,7 +4,7 @@ import BinIcon from '~icons/keyline-icons/bin';
 import PenIcon from '~icons/keyline-icons/pen';
 import type { ContentLink } from '@/shared/db';
 import { m } from '@/shared/i18n';
-import { Button, IconButton } from '@/shared/ui/button';
+import { IconButton } from '@/shared/ui/button';
 import { AddRow, Fieldset, Select, SortableList, TextField } from '@/shared/ui/form';
 import type { TaxonomyItem } from '../model/taxonomy';
 import { IconPreview } from './icon-picker';
@@ -88,6 +88,11 @@ export function LinksField({
               <div className={styles.row}>
                 <div className={styles.kind}>
                   <Select
+                    action={{
+                      icon: <PenIcon aria-hidden />,
+                      label: m.editor_taxonomy_link_kinds(),
+                      onSelect: () => setEditing(true),
+                    }}
                     aria-label={m.editor_link()}
                     items={items}
                     onValueChange={(kind) => replace(index, { kind })}
@@ -122,10 +127,6 @@ export function LinksField({
           <AddRow onClick={() => onChange([...links, { kind: kinds[0]?.slug ?? 'site', url: '' }])}>
             {m.editor_link_add()}
           </AddRow>
-          <Button onClick={() => setEditing(true)} size="field">
-            <PenIcon aria-hidden />
-            {m.editor_taxonomy_link_kinds()}
-          </Button>
         </div>
       </div>
       <TaxonomyDialog items={taxonomy} kind="linkKinds" onOpenChange={setEditing} open={editing} />

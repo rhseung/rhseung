@@ -42,3 +42,11 @@ export const option = cva({
     },
   },
 });
+
+export const separator = css({
+  borderBlockStartStyle: 'solid',
+  borderBlockStartWidth: 'hairline',
+  borderColor: 'border.neutral',
+  marginBlock: 'xs',
+  marginInline: 'control.inline.tiny',
+});
