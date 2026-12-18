@@ -31,7 +31,7 @@ const styles = {
     display: 'flex',
     gap: 'stack',
     minWidth: 'zero',
-    textStyle: 'body.b1',
+    textStyle: 'body.b2',
   }),
 };
 
