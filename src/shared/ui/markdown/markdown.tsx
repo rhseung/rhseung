@@ -96,9 +96,10 @@ export const prose = css({
   '& :is(ol, ul)': { paddingInlineStart: 'lg' },
   '& :is(strong, b) > code': { fontWeight: 'semibold' },
   '& :not(pre) > code': {
-    bg: 'text.neutral.strong/7',
+    bg: 'text.neutral.strong/5',
     borderRadius: 'code',
     boxDecorationBreak: 'clone',
+    boxShadow: 'hairline',
     overflowWrap: 'anywhere',
     paddingBlockEnd: 'code.bottom',
     paddingBlockStart: 'code.top',
