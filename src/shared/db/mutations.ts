@@ -1,5 +1,5 @@
 import type { JSONContent } from '@tiptap/core';
-import { and, eq, or } from 'drizzle-orm';
+import { and, desc, eq, notInArray, or } from 'drizzle-orm';
 import { Temporal } from '../lib/temporal';
 import type { Localized, YearMonth } from './columns';
 import type { Database } from './database';
@@ -53,6 +53,7 @@ export interface LatestRevision {
 }
 
 const revisionWindow = { minutes: 10 };
+export const revisionLimit = 100;
 
 function revisionWrites(
   db: Database,
@@ -77,11 +78,27 @@ function revisionWrites(
   }
   const recent =
     latest !== undefined && Temporal.Instant.compare(latest.createdAt.add(revisionWindow), now) > 0;
+  if (recent) {
+    return [...moved, db.update(revisions).set({ body }).where(eq(revisions.id, latest.id))];
+  }
+  const entry = and(eq(revisions.table, table), eq(revisions.slug, slug));
   return [
     ...moved,
-    recent
-      ? db.update(revisions).set({ body }).where(eq(revisions.id, latest.id))
-      : db.insert(revisions).values({ body, createdAt: now, slug, table }),
+    db.delete(revisions).where(
+      and(
+        entry,
+        notInArray(
+          revisions.id,
+          db
+            .select({ id: revisions.id })
+            .from(revisions)
+            .where(entry)
+            .orderBy(desc(revisions.id))
+            .limit(revisionLimit - 1),
+        ),
+      ),
+    ),
+    db.insert(revisions).values({ body, createdAt: now, slug, table }),
   ];
 }
 

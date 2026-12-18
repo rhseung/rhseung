@@ -3,7 +3,7 @@ import { Temporal } from '../lib/temporal';
 import type { Database } from './database';
 import { openMemory } from './local.server';
 import type { DocumentInput } from './mutations';
-import { documentWrites, freeSlug, movedWrites, removeWrites } from './mutations';
+import { documentWrites, freeSlug, movedWrites, removeWrites, revisionLimit } from './mutations';
 import { getDocumentEntry, getLatestRevision } from './queries';
 import { posts, redirects, relations, revisions } from './schema';
 
@@ -123,4 +123,14 @@ test('removing an entry drops the redirects that pointed at it', async () => {
     await write;
   }
   expect(await redirectPairs()).toEqual([]);
+});
+
+test('each entry keeps only its latest revisions', async () => {
+  for (let index = 0; index <= revisionLimit + 4; index += 1) {
+    await save(input({ body: bodyWith(String(index)) }), 'hello', index * 11);
+  }
+  const bodies = (await revisionBodies()).map(([, body]) => body);
+  expect(bodies).toHaveLength(revisionLimit);
+  expect(bodies.at(-1)).toBe(JSON.stringify(bodyWith(String(revisionLimit + 4))));
+  expect(bodies[0]).toBe(JSON.stringify(bodyWith('5')));
 });
