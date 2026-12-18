@@ -45,6 +45,7 @@ const styles = {
   }),
   group: css({
     '&[data-invalid]': { color: 'text.on.danger.soft' },
+    '& > svg + button': { marginInlineStart: '-sm' },
     alignItems: 'center',
     display: 'inline-flex',
     gap: 'control.gap',
@@ -63,6 +64,8 @@ const styles = {
   prefix: css({ color: 'text.neutral.subtle', userSelect: 'none' }),
   remove: css({ _hover: { color: 'text.danger' }, marginInlineStart: 'auto' }),
   row: css({
+    '& > :first-child': { marginInlineStart: '-sm' },
+    '& > :last-child': { marginInlineEnd: '-sm' },
     color: 'text.neutral',
     columnGap: 'xs',
     display: 'flex',
@@ -94,7 +97,6 @@ export const metaItem = cva({
       control: { cursor: 'pointer' },
       field: { _focusWithin: { boxShadow: 'field.focus' }, cursor: 'text' },
     },
-    edge: { false: {}, true: { marginInline: '-sm' } },
     invalid: {
       false: {},
       true: {
@@ -111,7 +113,7 @@ export function Remove({ onRemove, title }: { onRemove: () => Promise<void>; tit
   const [pending, setPending] = useState(false);
   return (
     <Dialog.Root>
-      <Dialog.Trigger className={cx(metaItem({ as: 'control', edge: true }), styles.remove)}>
+      <Dialog.Trigger className={cx(metaItem({ as: 'control' }), styles.remove)}>
         <BinIcon aria-hidden />
         {m.editor_remove()}
       </Dialog.Trigger>
@@ -158,7 +160,7 @@ export function Toggle({
   return (
     <button
       aria-pressed={value}
-      className={metaItem({ as: 'control', edge: true })}
+      className={metaItem({ as: 'control' })}
       onClick={() => onChange(!value)}
       type="button"
     >
@@ -187,7 +189,7 @@ function Category({
   return (
     <>
       <Menu.Root>
-        <Menu.Trigger className={metaItem({ as: 'control', edge: true })}>
+        <Menu.Trigger className={metaItem({ as: 'control' })}>
           <FolderIcon aria-hidden />
           {categories.find((category) => category.slug === value)?.label ?? value}
           <ChevronDownIcon aria-hidden />
@@ -354,7 +356,7 @@ function Tags({
   return (
     <TagPicker
       all={all}
-      className={metaItem({ as: 'control', edge: true })}
+      className={metaItem({ as: 'control' })}
       hue={hue}
       onChange={onChange}
       value={value}

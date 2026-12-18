@@ -215,7 +215,7 @@ function PositionKind({
   const Icon = value === 'education' ? GraduationCapIcon : BriefcaseIcon;
   return (
     <Menu.Root>
-      <Menu.Trigger className={metaItem({ as: 'control', edge: true })}>
+      <Menu.Trigger className={metaItem({ as: 'control' })}>
         <Icon aria-hidden />
         {value === 'education' ? m.editor_education() : m.editor_experience()}
         <ChevronDownIcon aria-hidden />

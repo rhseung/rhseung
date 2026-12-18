@@ -71,7 +71,7 @@ export function HistoryDrawer({
       open={open}
       swipeDirection="right"
     >
-      <Drawer.Trigger className={metaItem({ as: 'control', edge: true })}>
+      <Drawer.Trigger className={metaItem({ as: 'control' })}>
         <HistoryIcon aria-hidden />
         {m.editor_history()}
       </Drawer.Trigger>
