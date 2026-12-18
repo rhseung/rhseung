@@ -43,11 +43,12 @@ const styles = {
     gap: 'sm',
     minHeight: 'option',
     paddingBlock: 'xs',
-    paddingInline: 'control.inline.tiny',
+    paddingInline: 'control.inline',
     textAlign: 'start',
     textStyle: 'body.b3',
     width: 'full',
   }),
+  optionKey: css({ marginInlineStart: 'auto' }),
   optionSlug: css({ color: 'text.neutral.subtle', textStyle: 'meta.c1' }),
   popup: css({
     bg: 'bg.surface',
@@ -123,9 +124,13 @@ function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
                 onClick={() => complete(name)}
                 type="button"
               >
-                <Kbd>{text}</Kbd>
                 {name}
-                {spoken ? <span className={styles.optionSlug}>{spoken}</span> : null}
+                {spoken && spoken.toLowerCase() !== name ? (
+                  <span className={styles.optionSlug}>{spoken}</span>
+                ) : null}
+                <span className={styles.optionKey}>
+                  <Kbd>{text}</Kbd>
+                </span>
               </button>
             );
           })}
