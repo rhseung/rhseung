@@ -1,42 +1,83 @@
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
+import { useId, useRef, useState } from 'react';
 import { css, cva } from 'styled-system/css';
 import ChevronsUpDownIcon from '~icons/keyline-icons/chevrons-up-down';
 import { m } from '@/shared/i18n';
 import type { TransitionType } from '@/shared/lib/transition';
 import type { NavSection } from './nav-section';
 
-const settle = 450;
-const tap = 4;
+type DialStyle = CSSProperties &
+  Record<'--dial-count', number> &
+  Record<'--dial-top' | '--dial-width', string>;
 
-const pill = cva({
+const tap = 4;
+const hold = 350;
+const margin = 8;
+
+const motion = {
+  _motionReduce: { transitionDuration: 'instant' },
+  transitionDuration: 'roll',
+  transitionTimingFunction: 'settle',
+} as const;
+
+const shell = cva({
   base: {
-    _active: { cursor: 'grabbing' },
-    _focusVisible: { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: 'focus' },
+    ...motion,
+    borderRadius: 'full',
+    cornerShape: 'round',
+    cursor: 'pointer',
+    height: 'control',
+    insetBlockStart: 'none',
+    insetInlineStart: 'none',
+    overflow: 'hidden',
+    position: 'absolute',
+    touchAction: 'none',
+    transitionProperty: 'inset, width, height, background-color, border-radius, box-shadow',
+    width: 'full',
+    zIndex: 'popup',
+  },
+  variants: {
+    state: {
+      neutral: { bg: 'bg.neutral.soft' },
+      open: {
+        backdropBlur: 'glass',
+        backdropFilter: 'auto',
+        bg: 'bg.glass',
+        borderRadius: 'panel',
+        boxShadow: 'popup',
+        cornerShape: 'squircle',
+        height: '[calc(var(--dial-count) * var(--sizes-control) + 2 * var(--spacing-xs))]',
+        insetBlockStart: 'var(--dial-top)',
+        insetInlineStart: '-xs',
+        width: 'var(--dial-width)',
+      },
+      tinted: { bg: 'bg.scheme.deep' },
+    },
+  },
+});
+
+const item = cva({
+  base: {
     _motionReduce: { transitionDuration: 'instant' },
     alignItems: 'center',
     borderRadius: 'full',
+    color: 'text.neutral',
     cornerShape: 'round',
-    cursor: 'grab',
-    display: 'inline-flex',
+    display: 'flex',
+    gap: 'sm',
     height: 'control',
-    outline: 'none',
-    paddingInlineEnd: 'control.inline.tiny',
-    paddingInlineStart: 'control.inline.tiny',
-    stateLayer: 'base',
-    textStyle: 'nav.section',
-    touchAction: 'none',
-    transitionDuration: 'roll',
+    paddingInline: 'control.inline.tiny',
+    transitionDuration: 'fast',
     transitionProperty: 'background-color, color',
-    transitionTimingFunction: 'settle',
-    userSelect: 'none',
-    viewTransitionName: 'site-section',
+    transitionTimingFunction: 'out',
     whiteSpace: 'nowrap',
   },
   variants: {
-    tinted: {
-      false: { bg: 'bg.neutral.soft', color: 'text.neutral.strong' },
-      true: { bg: 'bg.scheme.deep', color: 'text.on.scheme.deep', stateLayer: 'solid' },
+    lit: {
+      false: {},
+      neutral: { bg: 'bg.neutral.soft', color: 'text.neutral.strong' },
+      tinted: { bg: 'bg.scheme.deep', color: 'text.on.scheme.deep' },
     },
   },
 });
@@ -44,57 +85,69 @@ const pill = cva({
 const styles = {
   chevron: css({
     _motionReduce: { transitionDuration: 'instant' },
-    '[data-dial]:is(:hover, :focus-within, [data-turning]) &': {
-      marginInlineStart: 'xs',
-      opacity: 'visible',
-      width: 'icon.tiny',
-    },
-    flex: 'none',
+    '[data-dial]:not([data-open]):is(:hover, :has(:focus-visible)) &': { opacity: 'visible' },
+    '[data-dial][data-neutral] &': { color: 'text.neutral.strong' },
+    color: 'text.on.scheme.deep',
     height: 'icon.tiny',
+    insetBlockEnd: 'none',
+    insetBlockStart: 'none',
+    insetInlineEnd: 'control.inline.tiny',
+    marginBlock: 'auto',
     opacity: 'hidden',
+    pointerEvents: 'none',
+    position: 'absolute',
     transitionDuration: 'normal',
-    transitionProperty: 'width, opacity, margin',
+    transitionProperty: 'opacity',
     transitionTimingFunction: 'settle',
-    width: 'zero',
+    width: 'icon.tiny',
+    zIndex: 'popup',
   }),
-  dial: css({ display: 'inline-flex', position: 'relative' }),
-  icon: css({ flex: 'none', height: 'icon', width: 'icon' }),
-  item: css({
-    _motionReduce: { transitionDuration: 'instant' },
-    '&:not([data-current])': { opacity: 'hidden' },
+  combo: css({
     alignItems: 'center',
+    color: 'transparent',
     display: 'flex',
     gap: 'sm',
     height: 'control',
-    transitionDuration: 'normal',
-    transitionProperty: 'opacity',
-    transitionTimingFunction: 'out',
+    outline: 'none',
+    paddingInline: 'control.inline.tiny',
+    whiteSpace: 'nowrap',
   }),
-  sizer: css({ alignItems: 'center', display: 'flex', gap: 'sm', visibility: 'hidden' }),
-  track: css({
-    _motionReduce: { transitionDuration: 'instant' },
-    '&[data-snap], &[data-snap] > *': { transitionDuration: 'instant' },
+  dial: css({
+    '&:not([data-open]):has(:focus-visible) [data-shell]': {
+      outline: '2px solid {colors.bg.scheme.solid}',
+      outlineOffset: 'focus',
+    },
+    '&[data-open]': { viewTransitionName: 'none' },
+    display: 'inline-flex',
+    position: 'relative',
+    textStyle: 'nav.section',
+    userSelect: 'none',
+    viewTransitionName: 'site-section',
+  }),
+  icon: css({ flex: 'none', height: 'icon', width: 'icon' }),
+  list: css({
+    ...motion,
     alignItems: 'flex-start',
     display: 'flex',
     flexDirection: 'column',
     insetBlockStart: 'none',
     insetInlineStart: 'none',
+    padding: 'xs',
     position: 'absolute',
-    transitionDuration: 'roll',
     transitionProperty: 'transform',
-    transitionTimingFunction: 'settle',
   }),
-  window: css({
+  room: css({
     _motionReduce: { transitionDuration: 'instant' },
-    '&[data-measured]': {
-      transitionDuration: 'roll',
-      transitionProperty: 'width',
-      transitionTimingFunction: 'settle',
+    '[data-dial]:not([data-open]):is(:hover, :has(:focus-visible)) &': {
+      marginInlineStart: '-xs',
+      width: 'icon.tiny',
     },
-    display: 'flex',
-    height: 'control',
-    overflow: 'hidden',
-    position: 'relative',
+    flex: 'none',
+    marginInlineStart: '-sm',
+    transitionDuration: 'normal',
+    transitionProperty: 'width, margin',
+    transitionTimingFunction: 'settle',
+    width: 'zero',
   }),
 };
 
@@ -107,190 +160,198 @@ function Face({ section }: { section: NavSection }) {
   );
 }
 
-const copies = 5;
-
-function wrap(value: number, count: number) {
-  return ((value % count) + count) % count;
-}
-
 export function SectionDial({ active, sections }: { active: NavSection; sections: NavSection[] }) {
   const navigate = useNavigate();
-  const count = sections.length;
-  const middle = Math.floor(copies / 2) * count;
+  const id = useId();
   const current = Math.max(
     0,
     sections.findIndex((section) => section.id === active.id),
   );
-  const [pos, setPos] = useState(middle + current);
+  const [shown, setShown] = useState(current);
   const [seen, setSeen] = useState(current);
-  const [turning, setTurning] = useState(false);
-  const [snap, setSnap] = useState(false);
-  const [widths, setWidths] = useState<number[]>();
-  const [drag, setDrag] = useState<{ dy: number; height: number; pos: number; y: number }>();
+  const [open, setOpen] = useState(false);
+  const [lit, setLit] = useState(current);
+  const [frame, setFrame] = useState({ top: 0, width: 0 });
   if (seen !== current) {
     setSeen(current);
-    if (!turning) {
-      const away =
-        wrap(current - wrap(pos, count) + Math.floor(count / 2), count) - Math.floor(count / 2);
-      setPos(pos + away);
-    }
+    setShown(current);
+    setLit(current);
   }
-  const near = drag ? drag.pos + Math.round(drag.dy / drag.height) : pos;
-  const at = wrap(near, count);
-  const shown = sections[at] ?? active;
-  const button = useRef<HTMLButtonElement>(null);
-  const track = useRef<HTMLSpanElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const held = useRef(false);
-  const state = useRef({ current, direction: 1, pos });
-  useLayoutEffect(() => {
-    state.current.pos = pos;
-    state.current.current = current;
-  }, [pos, current]);
-  useLayoutEffect(() => {
-    if (snap) {
-      const frame = requestAnimationFrame(() => setSnap(false));
-      return () => cancelAnimationFrame(frame);
-    }
-    return undefined;
-  }, [snap]);
+  const at = open ? lit : shown;
+  const section = sections[shown] ?? active;
+  const dial = useRef<HTMLSpanElement>(null);
+  const combo = useRef<HTMLSpanElement>(null);
+  const list = useRef<HTMLSpanElement>(null);
+  const press = useRef<{ moved: boolean; opened: boolean; t: number; y: number }>(undefined);
 
-  const commit = (to: number) => {
-    clearTimeout(timer.current);
-    const target = sections[to];
-    if (!target || to === state.current.current) {
-      setTurning(false);
-      return;
-    }
-    const types: TransitionType[] = [state.current.direction < 0 ? 'up' : 'down'];
-    void navigate({ to: target.path, viewTransition: { types } }).then(() => setTurning(false));
+  const close = () => {
+    setOpen(false);
+    setLit(shown);
   };
-  const land = (next: number, direction: number) => {
-    state.current.direction = direction;
-    state.current.pos = next;
-    setPos(next);
-    setTurning(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => commit(wrap(next, count)), settle);
+  const expand = () => {
+    const rows = [...(list.current?.children ?? [])];
+    const pad = list.current ? Number.parseFloat(getComputedStyle(list.current).paddingLeft) : 0;
+    const top = dial.current?.getBoundingClientRect().top ?? 0;
+    const row = rows[shown]?.getBoundingClientRect().height ?? 0;
+    setFrame({
+      top: Math.max(-(pad + shown * row), margin - top),
+      width: Math.max(...rows.map((row) => row.getBoundingClientRect().width)) + pad * 2,
+    });
+    setLit(shown);
+    setOpen(true);
   };
-  const step = (by: number) => land(state.current.pos + by, by);
-  const release = (tapped: boolean) => {
-    if (!drag || !held.current) {
-      return;
-    }
-    held.current = false;
-    setDrag(undefined);
-    if (Math.abs(drag.dy) >= tap) {
-      land(near, Math.sign(drag.dy));
-    } else if (tapped) {
-      step(1);
+  const select = (index: number) => {
+    setOpen(false);
+    setLit(index);
+    setShown(index);
+    const target = sections[index];
+    if (target && index !== current) {
+      const types: TransitionType[] = [index < current ? 'up' : 'down'];
+      void navigate({ to: target.path, viewTransition: { types } });
     }
   };
-
-  useLayoutEffect(() => {
-    const items = track.current?.children;
-    if (items) {
-      setWidths([...items].slice(0, count).map((item) => item.getBoundingClientRect().width));
+  const pick = (event: PointerEvent) => {
+    const rows = [...(list.current?.children ?? [])];
+    const bounds = list.current?.parentElement?.getBoundingClientRect();
+    if (!bounds || event.clientX < bounds.left || event.clientX > bounds.right) {
+      return undefined;
     }
-  }, [count, sections]);
+    const index = rows.findIndex((row) => {
+      const rect = row.getBoundingClientRect();
+      return event.clientY >= rect.top && event.clientY < rect.bottom;
+    });
+    return index === -1 ? undefined : index;
+  };
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const vars: DialStyle = {
+    '--dial-count': sections.length,
+    '--dial-top': `${String(frame.top)}px`,
+    '--dial-width': `${String(frame.width)}px`,
+  };
 
   return (
-    <span className={styles.dial} data-dial="" data-turning={turning ? '' : undefined}>
-      <button
-        aria-label={m.nav_section_dial({ label: shown.label() })}
-        className={pill({ tinted: shown.hue !== undefined })}
-        data-scheme={shown.hue ?? 'neutral'}
+    <span
+      className={styles.dial}
+      data-dial=""
+      data-neutral={section.hue === undefined ? '' : undefined}
+      data-open={open ? '' : undefined}
+      data-scheme={section.hue ?? 'neutral'}
+      ref={dial}
+      style={vars}
+    >
+      <span
+        aria-activedescendant={open ? `${id}-${String(lit)}` : undefined}
+        aria-controls={`${id}-list`}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label={m.nav_section_dial({ label: section.label() })}
+        className={styles.combo}
+        onBlur={close}
         onKeyDown={(event) => {
-          if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-            event.preventDefault();
-            step(event.key === 'ArrowUp' ? -1 : 1);
-          } else if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            if (turning) {
-              commit(at);
-            } else {
-              step(1);
+          const { key } = event;
+          if (!open) {
+            if (key === 'Enter' || key === ' ' || key === 'ArrowUp' || key === 'ArrowDown') {
+              event.preventDefault();
+              expand();
             }
+            return;
+          }
+          if (key === 'ArrowUp' || key === 'ArrowDown') {
+            event.preventDefault();
+            setLit(Math.min(sections.length - 1, Math.max(0, lit + (key === 'ArrowUp' ? -1 : 1))));
+          } else if (key === 'Enter' || key === ' ') {
+            event.preventDefault();
+            select(lit);
+          } else if (key === 'Escape') {
+            event.preventDefault();
+            close();
           }
         }}
-        onLostPointerCapture={() => release(false)}
-        onPointerCancel={() => release(false)}
+        ref={combo}
+        role="combobox"
+        tabIndex={0}
+      >
+        <Face section={section} />
+        <span className={styles.room} />
+      </span>
+      <span
+        className={shell({
+          state: open ? 'open' : section.hue === undefined ? 'neutral' : 'tinted',
+        })}
+        data-shell=""
+        onLostPointerCapture={() => {
+          press.current = undefined;
+        }}
         onPointerDown={(event) => {
           if (event.button !== 0) {
             return;
           }
-          clearTimeout(timer.current);
+          event.preventDefault();
+          combo.current?.focus({ focusVisible: false, preventScroll: true });
           event.currentTarget.setPointerCapture(event.pointerId);
-          held.current = true;
-          setDrag({
-            dy: 0,
-            height: event.currentTarget.getBoundingClientRect().height,
-            pos: state.current.pos,
-            y: event.clientY,
-          });
+          press.current = { moved: false, opened: !open, t: performance.now(), y: event.clientY };
+          if (!open) {
+            expand();
+          }
         }}
         onPointerMove={(event) => {
-          if (!drag) {
+          if (!open) {
             return;
           }
-          if (event.buttons === 0) {
-            release(false);
-          } else {
-            setDrag({ ...drag, dy: drag.y - event.clientY });
+          const held = press.current;
+          if (held && event.buttons === 0) {
+            press.current = undefined;
+          } else if (held && Math.abs(event.clientY - held.y) > tap) {
+            held.moved = true;
+          }
+          const index = pick(event);
+          if (index !== undefined) {
+            setLit(index);
           }
         }}
-        onPointerUp={() => release(true)}
-        ref={button}
-        type="button"
+        onPointerUp={(event) => {
+          const held = press.current;
+          press.current = undefined;
+          if (!held || (held.opened && !held.moved && performance.now() - held.t < hold)) {
+            return;
+          }
+          const index = pick(event);
+          if (index === undefined) {
+            close();
+          } else {
+            select(index);
+          }
+        }}
       >
         <span
-          className={styles.window}
-          data-measured={widths ? '' : undefined}
-          style={widths ? { width: widths[at] } : undefined}
+          aria-hidden={!open}
+          className={styles.list}
+          id={`${id}-list`}
+          ref={list}
+          role="listbox"
+          style={{
+            transform: open
+              ? 'none'
+              : `translate(calc(-1 * var(--spacing-xs)), calc(-1 * (var(--spacing-xs) + var(--sizes-control) * ${String(shown)})))`,
+          }}
         >
-          {widths ? null : (
-            <span aria-hidden className={styles.sizer}>
-              <Face section={shown} />
+          {sections.map((each, index) => (
+            <span
+              aria-selected={index === at}
+              className={item({
+                lit: index === at ? (each.hue === undefined ? 'neutral' : 'tinted') : false,
+              })}
+              data-scheme={each.hue ?? 'neutral'}
+              id={`${id}-${String(index)}`}
+              key={each.id}
+              role="option"
+            >
+              <Face section={each} />
             </span>
-          )}
-          <span
-            aria-hidden
-            className={styles.track}
-            data-snap={snap || drag ? '' : undefined}
-            onTransitionEnd={(event) => {
-              if (
-                event.target === event.currentTarget &&
-                event.propertyName === 'transform' &&
-                !drag &&
-                (pos < middle || pos >= middle + count)
-              ) {
-                setSnap(true);
-                setPos(middle + wrap(pos, count));
-              }
-            }}
-            ref={track}
-            style={{
-              transform: `translateY(calc(var(--sizes-control) * ${String(-(drag?.pos ?? pos))} - ${String(drag?.dy ?? 0)}px))`,
-            }}
-          >
-            {Array.from({ length: copies * count }, (_, index) => {
-              const section = sections[index % count];
-              return section ? (
-                <span
-                  className={styles.item}
-                  data-current={index === near ? '' : undefined}
-                  key={index}
-                >
-                  <Face section={section} />
-                </span>
-              ) : null;
-            })}
-          </span>
+          ))}
         </span>
-        <ChevronsUpDownIcon aria-hidden className={styles.chevron} />
-      </button>
+      </span>
+      <ChevronsUpDownIcon aria-hidden className={styles.chevron} />
     </span>
   );
 }

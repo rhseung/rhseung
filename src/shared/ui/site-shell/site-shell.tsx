@@ -35,6 +35,7 @@ const styles = {
   location: css({ alignItems: 'center', display: 'flex', gap: 'xs', minWidth: 'zero' }),
   name: css({ color: 'text.neutral.strong', textStyle: 'nav.name' }),
   nav: css({
+    '&:has([data-dial][data-open])': { viewTransitionName: 'none' },
     alignItems: 'center',
     display: 'flex',
     justifyContent: 'space-between',
