@@ -28,6 +28,13 @@ const macKeys: Record<string, [glyph: string, name: string]> = {
   win: ['⊞', 'Windows'],
 };
 
+export const keyNames = Object.keys(macKeys);
+
+export function keyCompletions(input: string) {
+  const typing = input.split(/\s+/).at(-1)?.toLowerCase() ?? '';
+  return typing ? keyNames.filter((name) => name.startsWith(typing) && name !== typing) : [];
+}
+
 const windowsKeys: Record<string, string> = {
   cmd: 'Win',
   ctrl: 'Ctrl',

@@ -1,16 +1,18 @@
 import { Popover } from '@base-ui/react/popover';
 import type { Editor } from '@tiptap/react';
 import type { RefObject } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { css } from 'styled-system/css';
 import { m } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
+import { Kbd } from '@/shared/ui/kbd';
+import { keyCompletions, keyLabel, Keys } from '@/shared/ui/markdown';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 
 export type PromptKind = 'keys' | 'note';
 
 const styles = {
-  actions: css({ display: 'flex', justifyContent: 'flex-end' }),
+  actions: css({ alignItems: 'center', display: 'flex', gap: 'sm' }),
   empty: css({
     color: 'text.neutral',
     paddingBlock: 'sm',
@@ -30,11 +32,10 @@ const styles = {
     width: 'full',
   }),
   form: css({ display: 'flex', flexDirection: 'column', gap: 'sm' }),
-  hint: css({ color: 'text.neutral', paddingInline: 'control.inline', textStyle: 'meta.c1' }),
   list: css({ display: 'flex', flexDirection: 'column', maxHeight: 'picker.list' }),
   option: css({
     _hover: { bg: 'text.neutral.strong/7' },
-    alignItems: 'baseline',
+    alignItems: 'center',
     borderRadius: 'md',
     color: 'text.neutral.strong',
     cursor: 'pointer',
@@ -55,10 +56,17 @@ const styles = {
     padding: 'sm',
     width: 'picker.wide',
   }),
+  preview: css({ flex: '1', minWidth: 'zero', paddingInlineStart: 'control.inline' }),
 };
 
 function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
+  const field = useRef<HTMLInputElement>(null);
   const [keys, setKeys] = useState('');
+  const completions = keyCompletions(keys);
+  const complete = (name: string) => {
+    setKeys(keys.replace(/\S*$/, `${name} `));
+    field.current?.focus();
+  };
   return (
     <form
       className={styles.form}
@@ -80,13 +88,40 @@ function KeysForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
         autoFocus
         className={styles.field}
         onChange={(event) => setKeys(event.target.value)}
+        onKeyDown={(event) => {
+          const [first] = completions;
+          if (event.key === 'Tab' && first) {
+            event.preventDefault();
+            complete(first);
+          }
+        }}
         placeholder="cmd shift p"
+        ref={field}
         spellCheck={false}
         value={keys}
       />
-      <p className={styles.hint}>{m.editor_keys_hint()}</p>
+      {completions.length > 0 ? (
+        <ScrollArea className={styles.list}>
+          {completions.map((name) => {
+            const { name: spoken, text } = keyLabel(name, undefined);
+            return (
+              <button
+                className={styles.option}
+                key={name}
+                onClick={() => complete(name)}
+                type="button"
+              >
+                <Kbd>{text}</Kbd>
+                {name}
+                {spoken ? <span className={styles.optionSlug}>{spoken}</span> : null}
+              </button>
+            );
+          })}
+        </ScrollArea>
+      ) : null}
       <div className={styles.actions}>
-        <Button type="submit" variant="solid">
+        <span className={styles.preview}>{keys.trim() ? <Keys keys={keys} /> : null}</span>
+        <Button disabled={!keys.trim()} type="submit" variant="solid">
           {m.editor_apply()}
         </Button>
       </div>
