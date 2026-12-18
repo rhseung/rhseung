@@ -888,6 +888,7 @@ export default defineConfig({
         grab: { value: '2px' },
         lg: { value: '16px' },
         md: { value: '12px' },
+        menu: { DEFAULT: { value: '18px' }, tile: { value: '14px' } },
         none: { value: '0' },
         sm: { value: '8px' },
         xl: { value: '20px' },
@@ -922,7 +923,10 @@ export default defineConfig({
         input: { value: '240px' },
         kbd: { compact: { value: '18px' }, DEFAULT: { value: '20px' } },
         max: { value: 'max-content' },
-        menu: { value: '148px' },
+        menu: {
+          DEFAULT: { value: '148px' },
+          tile: { height: { value: '36px' }, width: { value: '108px' } },
+        },
         mosaic: {
           cell: { value: '84px' },
           mark: { value: '44px' },

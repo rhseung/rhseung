@@ -48,9 +48,11 @@ const popup = css({
   _ending: { opacity: 'hidden', transform: 'scale(.97)' },
   _starting: { opacity: 'hidden', transform: 'scale(.97)' },
   bg: 'bg.surface',
-  borderRadius: 'lg',
+  borderRadius: 'menu',
   boxShadow: 'popup',
-  minWidth: 'menu',
+  display: 'grid',
+  gap: 'xs',
+  gridTemplateColumns: 'repeat(2, token(sizes.menu.tile.width))',
   outline: 'none',
   padding: 'xs',
   transformOrigin: 'var(--transform-origin)',
@@ -59,22 +61,27 @@ const popup = css({
   transitionTimingFunction: 'out',
 });
 
-const item = css({
-  '&:is([aria-current=page], [data-highlighted]) svg': { color: 'text.neutral.strong' },
-  '&[aria-current=page]': { fontWeight: 'semibold' },
-  '& svg': { color: 'text.neutral', height: 'icon', width: 'icon' },
-  alignItems: 'center',
-  borderRadius: 'md',
-  color: 'text.neutral.strong',
-  cursor: 'pointer',
-  display: 'flex',
-  gap: 'sm',
-  height: 'control',
-  outline: 'none',
-  paddingInline: 'control.inline.tiny',
-  stateLayer: 'base',
-  textStyle: 'body.b2',
-  userSelect: 'none',
+const tile = cva({
+  base: {
+    '& svg': { flex: 'none', height: 'icon', width: 'icon' },
+    alignItems: 'center',
+    borderRadius: 'menu.tile',
+    cursor: 'pointer',
+    display: 'flex',
+    fontWeight: 'semibold',
+    gap: 'sm',
+    height: 'menu.tile.height',
+    outline: 'none',
+    paddingInline: 'control.inline.tiny',
+    textStyle: 'body.b2',
+    userSelect: 'none',
+  },
+  variants: {
+    current: {
+      false: { bg: 'bg.scheme.soft', color: 'text.on.scheme.soft', stateLayer: 'base' },
+      true: { bg: 'bg.scheme.deep', color: 'text.on.scheme.deep', stateLayer: 'solid' },
+    },
+  },
 });
 
 export function SectionMenu({ active, sections }: { active: NavSection; sections: NavSection[] }) {
@@ -94,8 +101,9 @@ export function SectionMenu({ active, sections }: { active: NavSection; sections
             {sections.map((section) => (
               <Menu.LinkItem
                 aria-current={section.id === active.id ? 'page' : undefined}
-                className={item}
+                className={tile({ current: section.id === active.id })}
                 closeOnClick
+                data-scheme={section.hue ?? 'neutral'}
                 key={section.id}
                 render={<Link to={section.path} />}
               >
