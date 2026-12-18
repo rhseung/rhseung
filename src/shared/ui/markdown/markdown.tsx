@@ -2,7 +2,7 @@ import { PreviewCard } from '@base-ui/react/preview-card';
 import type { Root } from 'hast';
 import type { Components } from 'hast-util-to-jsx-runtime';
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import { createContext, useContext, useMemo } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { css } from 'styled-system/css';
@@ -255,6 +255,31 @@ const noteBody = css({
 
 const FootnoteNotes = createContext<ReadonlyMap<string, Root>>(new Map());
 
+interface FootnotePreviewProps {
+  note: Root | undefined;
+  onOpenChange?: (open: boolean) => void;
+  trigger: ReactElement;
+}
+
+export function FootnotePreview({ note, onOpenChange, trigger }: FootnotePreviewProps) {
+  return (
+    <PreviewCard.Root onOpenChange={onOpenChange}>
+      <PreviewCard.Trigger delay={150} render={trigger} />
+      {note ? (
+        <PreviewCard.Portal>
+          <PreviewCard.Positioner className={css({ zIndex: 'popup' })} sideOffset={6}>
+            <PreviewCard.Popup className={notePopup}>
+              <div className={noteBody}>
+                {toJsxRuntime(note, { components, Fragment, jsx, jsxs })}
+              </div>
+            </PreviewCard.Popup>
+          </PreviewCard.Positioner>
+        </PreviewCard.Portal>
+      ) : null}
+    </PreviewCard.Root>
+  );
+}
+
 function FootnoteLink({ children, href, ...props }: ComponentProps<'a'>) {
   const note = useContext(FootnoteNotes).get(href ?? '');
   const link = (
@@ -262,23 +287,7 @@ function FootnoteLink({ children, href, ...props }: ComponentProps<'a'>) {
       {children}
     </a>
   );
-  if (!note) {
-    return link;
-  }
-  return (
-    <PreviewCard.Root>
-      <PreviewCard.Trigger delay={150} render={link} />
-      <PreviewCard.Portal>
-        <PreviewCard.Positioner className={css({ zIndex: 'popup' })} sideOffset={6}>
-          <PreviewCard.Popup className={notePopup}>
-            <div className={noteBody}>
-              {toJsxRuntime(note, { components, Fragment, jsx, jsxs })}
-            </div>
-          </PreviewCard.Popup>
-        </PreviewCard.Positioner>
-      </PreviewCard.Portal>
-    </PreviewCard.Root>
-  );
+  return note ? <FootnotePreview note={note} trigger={link} /> : link;
 }
 
 function ProseLink({ children, href, ...props }: ComponentProps<'a'>) {

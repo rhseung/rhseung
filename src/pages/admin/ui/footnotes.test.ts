@@ -3,7 +3,7 @@ import { expect, test } from 'vite-plus/test';
 import { documentExtensions } from '@/shared/lib/document/schema';
 import {
   footnoteReferenceEnd,
-  footnoteText,
+  footnoteDefinition,
   footnoteTextEnd,
   nextFootnoteLabel,
 } from './footnotes';
@@ -32,7 +32,7 @@ test('a new footnote takes the number after the highest one in the document', ()
 });
 
 test('a footnote number leads to the end of its own note text', () => {
-  const doc = schema.nodeFromJSON({
+  const json = {
     content: [
       {
         content: [
@@ -54,7 +54,8 @@ test('a footnote number leads to the end of its own note text', () => {
       },
     ],
     type: 'doc',
-  });
+  };
+  const doc = schema.nodeFromJSON(json);
   for (const [label, text] of [
     ['1', 'one'],
     ['2', 'two'],
@@ -66,5 +67,6 @@ test('a footnote number leads to the end of its own note text', () => {
   expect(footnoteTextEnd(doc, '9')).toBeUndefined();
   const back = footnoteReferenceEnd(doc, '2') ?? 0;
   expect(doc.resolve(back).nodeBefore?.attrs['label']).toBe('2');
-  expect(footnoteText(doc, '1')).toBe('one');
+  expect(footnoteDefinition(json, '1')?.attrs).toEqual({ label: '1' });
+  expect(footnoteDefinition(json, '9')).toBeUndefined();
 });

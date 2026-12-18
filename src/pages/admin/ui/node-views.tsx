@@ -1,18 +1,19 @@
 import type { AnyExtension } from '@tiptap/core';
 import type { ReactNodeViewProps } from '@tiptap/react';
 import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
+import type { Root } from 'hast';
 import type { ComponentType } from 'react';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { css } from 'styled-system/css';
+import { footnoteTree } from '@/shared/lib/document';
 import { documentExtensions } from '@/shared/lib/document/schema';
-import { Keys } from '@/shared/ui/markdown';
-import { Tooltip } from '@/shared/ui/tooltip';
+import { FootnotePreview, Keys } from '@/shared/ui/markdown';
 import { CalloutView } from './callout-view';
 import { CodeBlockView } from './code-block-view';
 import { CodeHighlight } from './code-highlight';
 import { FigureView } from './figure-view';
 import { FootnoteLabels } from './footnote-labels';
-import { footnoteText, goToFootnote } from './footnotes';
+import { footnoteDefinition, goToFootnote } from './footnotes';
 import { LinkFavicons } from './link-favicons';
 import { MathView } from './math-view';
 
@@ -73,16 +74,20 @@ const footnote = css({
 
 function FootnoteView(props: ReactNodeViewProps) {
   const label = attr(props, 'label');
-  const note = footnoteText(props.editor.state.doc, label);
+  const [note, setNote] = useState<Root>();
+  const preview = (open: boolean) => {
+    const definition = open ? footnoteDefinition(props.editor.getJSON(), label) : undefined;
+    if (definition) {
+      void footnoteTree(definition).then(setNote);
+    }
+  };
   return (
     <NodeViewWrapper
       as="sup"
       className={`${selected} ${footnote}`}
       onClick={() => goToFootnote(props.editor, label)}
     >
-      <Tooltip disabled={!note} label={note}>
-        <span>{label}</span>
-      </Tooltip>
+      <FootnotePreview note={note} onOpenChange={preview} trigger={<span>{label}</span>} />
     </NodeViewWrapper>
   );
 }

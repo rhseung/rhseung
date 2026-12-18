@@ -1,3 +1,4 @@
+import type { JSONContent } from '@tiptap/core';
 import type { Node as ProseNode } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
@@ -73,12 +74,8 @@ export function footnoteReferenceEnd(doc: ProseNode, label: string) {
   return end;
 }
 
-export function footnoteText(doc: ProseNode, label: string) {
-  let found = '';
-  doc.forEach((node) => {
-    if (!found && node.type.name === 'footnoteDefinition' && node.attrs['label'] === label) {
-      found = node.textContent;
-    }
-  });
-  return found;
+export function footnoteDefinition(doc: JSONContent, label: string) {
+  return doc.content?.find(
+    (node) => node.type === 'footnoteDefinition' && node.attrs?.['label'] === label,
+  );
 }
