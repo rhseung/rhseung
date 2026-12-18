@@ -222,29 +222,51 @@ export const favicon = css({
   cornerShape: 'round',
   display: 'inline-block',
   height: '[1em]',
-  marginInlineStart: 'xs',
+  marginInlineEnd: 'xs',
   pointerEvents: 'none',
   verticalAlign: '[-0.15em]',
   width: '[1em]',
 });
 
+const together = css({ whiteSpace: 'nowrap' });
+
 function ProseLink({ children, href, ...props }: ComponentProps<'a'>) {
   const host = faviconHost(href);
-  return host ? (
+  if (!host) {
+    return (
+      <a href={href} {...props}>
+        {children}
+      </a>
+    );
+  }
+  const icon = (
+    <object
+      aria-hidden
+      aria-label={host}
+      className={favicon}
+      data={faviconPath(host)}
+      tabIndex={-1}
+      type="image/png"
+    />
+  );
+  const [, first = '', rest = ''] =
+    typeof children === 'string' ? (/^(\S*)(.*)$/s.exec(children) ?? []) : [];
+  return (
     <a href={href} rel="noreferrer" target="_blank" {...props}>
-      {children}
-      <object
-        aria-hidden
-        aria-label={host}
-        className={favicon}
-        data={faviconPath(host)}
-        tabIndex={-1}
-        type="image/png"
-      />
-    </a>
-  ) : (
-    <a href={href} {...props}>
-      {children}
+      {typeof children === 'string' ? (
+        <>
+          <span className={together}>
+            {icon}
+            {first}
+          </span>
+          {rest}
+        </>
+      ) : (
+        <>
+          {icon}
+          {children}
+        </>
+      )}
     </a>
   );
 }

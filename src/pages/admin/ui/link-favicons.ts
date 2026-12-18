@@ -31,12 +31,13 @@ function decorate(doc: ProseNode) {
     }
     const href = hrefAt(node);
     const host = faviconHost(href);
-    if (host && hrefAt(parent?.maybeChild(index + 1)) !== href) {
+    if (host && hrefAt(parent?.maybeChild(index - 1)) !== href) {
       found.push(
-        Decoration.widget(pos + node.nodeSize, () => icon(host), {
+        Decoration.widget(pos, () => icon(host), {
           ignoreSelection: true,
           key: `${host}:${String(pos)}`,
-          side: -1,
+          marks: node.marks,
+          side: 1,
         }),
       );
     }
