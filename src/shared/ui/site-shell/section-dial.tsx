@@ -24,6 +24,9 @@ const motion = {
 const shell = cva({
   base: {
     ...motion,
+    backdropBlur: 'glass',
+    backdropFilter: 'auto',
+    bg: 'bg.glass',
     borderRadius: 'full',
     cornerShape: 'round',
     cursor: 'pointer',
@@ -33,17 +36,14 @@ const shell = cva({
     overflow: 'hidden',
     position: 'absolute',
     touchAction: 'none',
-    transitionProperty: 'inset, width, height, background-color, border-radius, box-shadow',
+    transitionProperty: 'inset, width, height, border-radius, box-shadow',
     width: 'full',
     zIndex: 'popup',
   },
   variants: {
-    state: {
-      neutral: { bg: 'bg.neutral.soft' },
-      open: {
-        backdropBlur: 'glass',
-        backdropFilter: 'auto',
-        bg: 'bg.glass',
+    open: {
+      false: {},
+      true: {
         borderRadius: 'panel',
         boxShadow: 'popup',
         cornerShape: 'squircle',
@@ -52,7 +52,6 @@ const shell = cva({
         insetInlineStart: '-xs',
         width: 'var(--dial-width)',
       },
-      tinted: { bg: 'bg.scheme.deep' },
     },
   },
 });
@@ -274,9 +273,7 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
         <span className={styles.room} />
       </span>
       <span
-        className={shell({
-          state: open ? 'open' : section.hue === undefined ? 'neutral' : 'tinted',
-        })}
+        className={shell({ open })}
         data-shell=""
         onLostPointerCapture={() => {
           press.current = undefined;

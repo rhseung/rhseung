@@ -43,6 +43,12 @@ export const pageTransitionCss: GlobalStyleObject = {
   'html:active-view-transition-type(theme) [data-view-transition]': {
     viewTransitionName: 'none !important',
   },
+  'html:active-view-transition-type(up, down)::view-transition-group(site-section), html:active-view-transition-type(up, down)::view-transition-new(site-section)':
+    { animation: 'none' },
+  'html:active-view-transition-type(up, down)::view-transition-old(site-section)': {
+    animation: 'none',
+    opacity: '0',
+  },
   'html:active-view-transition-type(up)': {
     '--page-from': 'translateY(-12px)',
     '--page-to': 'translateY(12px)',
