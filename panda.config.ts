@@ -585,7 +585,7 @@ export default defineConfig({
         code: {
           value: {
             fontFamily: 'mono',
-            fontSize: '0.94em',
+            fontSize: '0.88em',
             fontVariantLigatures: 'none',
             fontWeight: '450',
             letterSpacing: '-0.01em',
