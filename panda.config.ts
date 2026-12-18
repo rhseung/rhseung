@@ -150,7 +150,7 @@ export default defineConfig({
       '::selection': { bg: 'border.scheme', color: 'text.neutral.strong' },
       ':focus-visible': { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: '2px' },
       '@media print': {
-        '[data-print-hide]': { display: 'none' },
+        '[data-print-hide]': { display: 'none !important' },
         body: { bg: 'bg.paper' },
       },
       '*': { fontSizeAdjust: 'ex-height 0.53' },
