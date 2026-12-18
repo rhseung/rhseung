@@ -3,9 +3,10 @@ import { css } from 'styled-system/css';
 
 const kbd = css({
   alignItems: 'center',
-  bg: 'text.neutral.strong/10',
+  bg: { _dark: 'text.neutral.strong/12', base: 'bg.surface' },
   borderRadius: 'xs',
-  color: 'inherit',
+  boxShadow: 'keycap',
+  color: 'text.neutral.strong',
   display: 'inline-flex',
   height: 'kbd',
   justifyContent: 'center',
