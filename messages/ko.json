@@ -258,5 +258,6 @@
   "editor_history_restore": "이 본문으로 되돌리기",
   "editor_history_leave": "편집으로 돌아가기",
   "editor_history_failed": "기록을 불러오지 못했어요",
-  "editor_history_blank": "이 언어로 쓴 본문이 없어요"
+  "editor_history_blank": "이 언어로 쓴 본문이 없어요",
+  "editor_footnote_back": "본문 자리로"
 }

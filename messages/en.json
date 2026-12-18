@@ -258,5 +258,6 @@
   "editor_history_restore": "Restore this body",
   "editor_history_leave": "Back to editing",
   "editor_history_failed": "Could not load this version",
-  "editor_history_blank": "No body in this language"
+  "editor_history_blank": "No body in this language",
+  "editor_footnote_back": "Back to the text"
 }

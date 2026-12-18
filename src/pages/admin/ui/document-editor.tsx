@@ -147,7 +147,6 @@ const surface = css({
   },
   '& [data-type=detailsContent][hidden]': { display: 'none' },
   '& [data-type=footnoteDefinition]': {
-    '&::before': { color: 'text.neutral.subtle', content: 'attr(data-label) "."', flex: 'none' },
     color: 'text.neutral',
     display: 'flex',
     gap: 'sm',

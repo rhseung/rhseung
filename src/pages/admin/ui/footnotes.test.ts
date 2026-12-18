@@ -1,7 +1,12 @@
 import { getSchema } from '@tiptap/core';
 import { expect, test } from 'vite-plus/test';
 import { documentExtensions } from '@/shared/lib/document/schema';
-import { footnoteTextEnd, nextFootnoteLabel } from './footnotes';
+import {
+  footnoteReferenceEnd,
+  footnoteText,
+  footnoteTextEnd,
+  nextFootnoteLabel,
+} from './footnotes';
 
 const schema = getSchema(documentExtensions);
 
@@ -59,4 +64,7 @@ test('a footnote number leads to the end of its own note text', () => {
     expect(doc.resolve(end).parent.type.name).toBe('paragraph');
   }
   expect(footnoteTextEnd(doc, '9')).toBeUndefined();
+  const back = footnoteReferenceEnd(doc, '2') ?? 0;
+  expect(doc.resolve(back).nodeBefore?.attrs['label']).toBe('2');
+  expect(footnoteText(doc, '1')).toBe('one');
 });

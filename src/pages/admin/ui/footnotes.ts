@@ -58,3 +58,27 @@ export function goToFootnote(editor: Editor, label: string) {
     editor.chain().focus().setTextSelection(end).scrollIntoView().run();
   }
 }
+
+export function footnoteReferenceEnd(doc: ProseNode, label: string) {
+  let end: number | undefined;
+  doc.descendants((node, pos) => {
+    if (end !== undefined) {
+      return false;
+    }
+    if (node.type.name === 'footnoteReference' && node.attrs['label'] === label) {
+      end = pos + node.nodeSize;
+    }
+    return true;
+  });
+  return end;
+}
+
+export function footnoteText(doc: ProseNode, label: string) {
+  let found = '';
+  doc.forEach((node) => {
+    if (!found && node.type.name === 'footnoteDefinition' && node.attrs['label'] === label) {
+      found = node.textContent;
+    }
+  });
+  return found;
+}

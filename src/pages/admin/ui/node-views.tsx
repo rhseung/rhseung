@@ -6,11 +6,13 @@ import { createContext, useContext } from 'react';
 import { css } from 'styled-system/css';
 import { documentExtensions } from '@/shared/lib/document/schema';
 import { Keys } from '@/shared/ui/markdown';
+import { Tooltip } from '@/shared/ui/tooltip';
 import { CalloutView } from './callout-view';
 import { CodeBlockView } from './code-block-view';
 import { CodeHighlight } from './code-highlight';
 import { FigureView } from './figure-view';
-import { goToFootnote } from './footnotes';
+import { FootnoteLabels } from './footnote-labels';
+import { footnoteText, goToFootnote } from './footnotes';
 import { LinkFavicons } from './link-favicons';
 import { MathView } from './math-view';
 
@@ -71,13 +73,16 @@ const footnote = css({
 
 function FootnoteView(props: ReactNodeViewProps) {
   const label = attr(props, 'label');
+  const note = footnoteText(props.editor.state.doc, label);
   return (
     <NodeViewWrapper
       as="sup"
       className={`${selected} ${footnote}`}
       onClick={() => goToFootnote(props.editor, label)}
     >
-      {label}
+      <Tooltip disabled={!note} label={note}>
+        <span>{label}</span>
+      </Tooltip>
     </NodeViewWrapper>
   );
 }
@@ -110,6 +115,7 @@ function editable(extension: AnyExtension): AnyExtension {
 
 export const editorExtensions: AnyExtension[] = [
   CodeHighlight,
+  FootnoteLabels,
   LinkFavicons,
   ...documentExtensions.map(editable).map((extension) => {
     const view = views[extension.name];

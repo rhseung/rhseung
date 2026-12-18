@@ -61,3 +61,17 @@ export const FootnoteNumberLeadsToNote = meta.story({
     );
   },
 });
+
+export const NoteNumberLeadsBack = meta.story({
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await canvas.findByText('각주 내용');
+    const back = canvasElement.querySelector<HTMLElement>('[data-type=footnoteDefinition] button');
+    if (!back) {
+      throw new Error('no footnote label');
+    }
+    await userEvent.click(back);
+    await waitFor(() =>
+      expect(globalThis.getSelection()?.anchorNode?.textContent).toContain('각주가 달린 문단'),
+    );
+  },
+});
