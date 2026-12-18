@@ -1,11 +1,19 @@
-import { useNavigate } from '@tanstack/react-router';
-import type { CSSProperties, PointerEvent } from 'react';
+import { useLocation, useNavigate } from '@tanstack/react-router';
+import type { ComponentType, CSSProperties, PointerEvent, SVGProps } from 'react';
 import { useId, useRef, useState } from 'react';
 import { css, cva } from 'styled-system/css';
 import ChevronsUpDownIcon from '~icons/keyline-icons/chevrons-up-down';
 import { m } from '@/shared/i18n';
 import type { TransitionType } from '@/shared/lib/transition';
-import type { NavSection } from './nav-section';
+import type { Hue } from '@/shared/styles/palette';
+
+export interface DialItem {
+  hue?: Hue | undefined;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  id: string;
+  label: () => string;
+  path: string;
+}
 
 type DialStyle = CSSProperties &
   Record<'--dial-count', number> &
@@ -125,6 +133,7 @@ const styles = {
   icon: css({ flex: 'none', height: 'icon', width: 'icon' }),
   list: css({
     ...motion,
+    '[data-dial]:not([data-open]) &': { minWidth: '[calc(100% + 2 * var(--spacing-xs))]' },
     alignItems: 'stretch',
     display: 'flex',
     flexDirection: 'column',
@@ -149,7 +158,7 @@ const styles = {
   }),
 };
 
-function Face({ section }: { section: NavSection }) {
+function Face({ section }: { section: DialItem }) {
   return (
     <>
       <section.icon aria-hidden className={styles.icon} />
@@ -158,12 +167,13 @@ function Face({ section }: { section: NavSection }) {
   );
 }
 
-export function SectionDial({ active, sections }: { active: NavSection; sections: NavSection[] }) {
+export function SectionDial({ active, sections }: { active: string; sections: DialItem[] }) {
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const id = useId();
   const current = Math.max(
     0,
-    sections.findIndex((section) => section.id === active.id),
+    sections.findIndex((section) => section.id === active),
   );
   const [shown, setShown] = useState(current);
   const [seen, setSeen] = useState(current);
@@ -176,11 +186,17 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
     setLit(current);
   }
   const at = open ? lit : shown;
-  const section = sections[shown] ?? active;
+  const section = sections[shown] ?? sections[0];
   const dial = useRef<HTMLSpanElement>(null);
   const combo = useRef<HTMLSpanElement>(null);
   const list = useRef<HTMLSpanElement>(null);
-  const press = useRef<{ moved: boolean; opened: boolean; t: number; y: number }>(undefined);
+  const press = useRef<{
+    hit: number | undefined;
+    moved: boolean;
+    opened: boolean;
+    t: number;
+    y: number;
+  }>(undefined);
 
   const close = () => {
     setOpen(false);
@@ -203,10 +219,15 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
     setLit(index);
     setShown(index);
     const target = sections[index];
-    if (target && index !== current) {
+    if (target && (index !== current || target.path !== pathname)) {
       const types: TransitionType[] = [index < current ? 'up' : 'down'];
-      void navigate({ to: target.path, viewTransition: { types } });
+      void navigate({ href: target.path, viewTransition: { types } });
     }
+  };
+  const under = (event: PointerEvent) => {
+    const path = event.nativeEvent.composedPath();
+    const index = [...(list.current?.children ?? [])].findIndex((row) => path.includes(row));
+    return index === -1 ? undefined : index;
   };
   const pick = (event: PointerEvent) => {
     const rows = [...(list.current?.children ?? [])];
@@ -226,6 +247,10 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
     '--dial-top': `${String(frame.top)}px`,
     '--dial-width': `${String(frame.width)}px`,
   };
+
+  if (!section) {
+    return null;
+  }
 
   return (
     <span
@@ -285,7 +310,13 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
           event.preventDefault();
           combo.current?.focus({ focusVisible: false, preventScroll: true });
           event.currentTarget.setPointerCapture(event.pointerId);
-          press.current = { moved: false, opened: !open, t: performance.now(), y: event.clientY };
+          press.current = {
+            hit: open ? under(event) : undefined,
+            moved: false,
+            opened: !open,
+            t: performance.now(),
+            y: event.clientY,
+          };
           if (!open) {
             expand();
           }
@@ -311,7 +342,7 @@ export function SectionDial({ active, sections }: { active: NavSection; sections
           if (!held || (held.opened && !held.moved && performance.now() - held.t < hold)) {
             return;
           }
-          const index = pick(event);
+          const index = held.moved ? pick(event) : (held.hit ?? pick(event));
           if (index === undefined) {
             close();
           } else {

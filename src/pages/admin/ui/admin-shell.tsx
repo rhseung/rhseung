@@ -1,13 +1,13 @@
-import { Menu } from '@base-ui/react/menu';
 import { Link, useMatches, useParams } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { css, cva, cx } from 'styled-system/css';
+import { css, cx } from 'styled-system/css';
 import ArrowUpRightIcon from '~icons/keyline-icons/arrow-up-right';
-import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
 import ChevronRightIcon from '~icons/keyline-icons/chevron-right';
 import SquarePenIcon from '~icons/keyline-icons/square-pen';
 import { m } from '@/shared/i18n';
 import { IconButton } from '@/shared/ui/button';
+import type { DialItem } from '@/shared/ui/section-dial';
+import { SectionDial } from '@/shared/ui/section-dial';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import { Tooltip, TooltipProvider } from '@/shared/ui/tooltip';
 import type { AdminKindId } from '../model/kinds';
@@ -30,23 +30,6 @@ const styles = {
     textStyle: 'nav.name',
     whiteSpace: 'nowrap',
   }),
-  item: css({
-    '&:is([aria-current=page], [data-highlighted]) svg': { color: 'text.neutral.strong' },
-    '&[aria-current=page]': { fontWeight: 'semibold' },
-    '& svg': { color: 'text.neutral', height: 'icon', width: 'icon' },
-    alignItems: 'center',
-    borderRadius: 'field',
-    color: 'text.neutral.strong',
-    cursor: 'pointer',
-    display: 'flex',
-    gap: 'sm',
-    height: 'control',
-    outline: 'none',
-    paddingInline: 'control.inline.tiny',
-    stateLayer: 'base',
-    textStyle: 'body.b2',
-    userSelect: 'none',
-  }),
   location: css({ alignItems: 'center', display: 'flex', gap: 'xs', minWidth: 'zero' }),
   main: css({ display: 'flex', flexDirection: 'column' }),
   name: css({ color: 'text.neutral.strong', textStyle: 'nav.name' }),
@@ -67,61 +50,9 @@ const styles = {
     paddingBlockStart: 'page.top',
     paddingInline: 'page.side',
   }),
-  popup: css({
-    _ending: { opacity: 'hidden', transform: 'scale(.97)' },
-    _starting: { opacity: 'hidden', transform: 'scale(.97)' },
-    bg: 'bg.surface',
-    borderRadius: 'panel',
-    boxShadow: 'popup',
-    minWidth: 'menu',
-    outline: 'none',
-    padding: 'xs',
-    transformOrigin: 'var(--transform-origin)',
-    transitionDuration: 'fast',
-    transitionProperty: 'opacity, transform',
-    transitionTimingFunction: 'out',
-  }),
-  separator: css({
-    borderBlockStartColor: 'border.neutral',
-    borderBlockStartWidth: 'hairline',
-    marginBlock: 'xs',
-    marginInline: 'control.inline.tiny',
-  }),
   slash: css({ color: 'text.neutral', flex: 'none', height: 'icon.tiny', width: 'icon.tiny' }),
-  triggerIcon: css({ height: 'icon', marginInlineEnd: 'xs', width: 'icon' }),
   wide: css({ xl: { maxWidth: 'page.wide' } }),
 };
-
-const trigger = cva({
-  base: {
-    '& [data-chevron]': { color: 'text.neutral', height: 'icon.tiny', width: 'icon.tiny' },
-    alignItems: 'center',
-    bg: 'bg.neutral.soft',
-    borderRadius: 'full',
-    color: 'text.neutral.strong',
-    cornerShape: 'round',
-    cursor: 'pointer',
-    display: 'inline-flex',
-    gap: 'xs',
-    height: 'control',
-    paddingInlineEnd: 'sm',
-    paddingInlineStart: 'control.inline.tiny',
-    stateLayer: 'base',
-    textStyle: 'nav.section',
-    whiteSpace: 'nowrap',
-  },
-  variants: {
-    tinted: {
-      false: {},
-      true: {
-        '& [data-chevron]': { color: 'inherit' },
-        bg: 'bg.scheme.deep',
-        color: 'text.on.scheme.deep',
-        stateLayer: 'solid',
-      },
-    },
-  },
-});
 
 function crumbOf(data: unknown) {
   return typeof data === 'object' &&
@@ -132,50 +63,10 @@ function crumbOf(data: unknown) {
     : undefined;
 }
 
-function KindMenu({ active }: { active: AdminKindId | undefined }) {
-  const current = active ? adminKinds[active] : undefined;
-  const ActiveIcon = current?.icon ?? SquarePenIcon;
-  return (
-    <Menu.Root>
-      <Menu.Trigger className={trigger({ tinted: current?.hue !== undefined })}>
-        <ActiveIcon aria-hidden className={styles.triggerIcon} />
-        {current ? current.label() : m.admin_title()}
-        <ChevronDownIcon aria-hidden data-chevron="" />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner align="start" className={css({ zIndex: 'popup' })} sideOffset={6}>
-          <Menu.Popup className={styles.popup}>
-            <Menu.LinkItem
-              aria-current={active ? undefined : 'page'}
-              className={styles.item}
-              closeOnClick
-              render={<Link to="/admin" />}
-            >
-              <SquarePenIcon aria-hidden />
-              {m.admin_overview()}
-            </Menu.LinkItem>
-            <Menu.Separator className={styles.separator} />
-            {adminKindIds.map((kind) => {
-              const { icon: Icon, label } = adminKinds[kind];
-              return (
-                <Menu.LinkItem
-                  aria-current={kind === active ? 'page' : undefined}
-                  className={styles.item}
-                  closeOnClick
-                  key={kind}
-                  render={<Link params={{ kind }} to="/admin/$kind" />}
-                >
-                  <Icon aria-hidden />
-                  {label()}
-                </Menu.LinkItem>
-              );
-            })}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  );
-}
+const dialItems: DialItem[] = [
+  { icon: SquarePenIcon, id: 'overview', label: m.admin_overview, path: '/admin' },
+  ...adminKindIds.map((kind) => ({ ...adminKinds[kind], id: kind, path: `/admin/${kind}` })),
+];
 
 function publicPath(kind: AdminKindId | undefined, slug: string | undefined) {
   switch (kind) {
@@ -214,7 +105,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 {m.site_name()}
               </Link>
               <ChevronRightIcon aria-hidden className={styles.slash} />
-              <KindMenu active={kind} />
+              <SectionDial active={kind ?? 'overview'} sections={dialItems} />
               {crumb ? (
                 <span className={styles.crumb}>
                   <ChevronRightIcon aria-hidden className={styles.slash} />

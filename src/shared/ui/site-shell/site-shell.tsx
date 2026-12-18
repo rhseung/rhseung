@@ -7,11 +7,11 @@ import { changeLocale, getLocale, m } from '@/shared/i18n';
 import { buttonStyle } from '@/shared/ui/button';
 import type { SearchGroup } from '@/shared/ui/search-dialog';
 import { SearchDialog } from '@/shared/ui/search-dialog';
+import { SectionDial } from '@/shared/ui/section-dial';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import { Tooltip, TooltipProvider } from '@/shared/ui/tooltip';
 import type { NavSection } from './nav-section';
 import { activeSection } from './nav-section';
-import { SectionDial } from './section-dial';
 
 const styles = {
   actions: css({ display: 'inline-flex', marginInlineEnd: '-sm' }),
@@ -117,7 +117,7 @@ export function SiteShell({
               {active ? (
                 <>
                   <ChevronRightIcon aria-hidden className={styles.slash} />
-                  <SectionDial active={active} sections={sections} />
+                  <SectionDial active={active.id} sections={sections} />
                 </>
               ) : null}
               {crumb ? (
