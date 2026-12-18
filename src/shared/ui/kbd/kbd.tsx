@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { css } from 'styled-system/css';
 
 const kbd = css({
+  '&::before': { alignSelf: 'flex-end', content: '""' },
   alignItems: 'center',
   bg: { _dark: 'text.neutral.strong/12', base: 'bg.surface' },
   borderRadius: 'xs',
@@ -12,10 +13,15 @@ const kbd = css({
   justifyContent: 'center',
   minWidth: 'kbd',
   paddingInline: 'xs',
-  textStyle: 'kbd',
-  verticalAlign: 'text-bottom',
+  verticalAlign: '[calc(0.5cap - token(sizes.kbd) / 2)]',
 });
 
-export function Kbd(props: Omit<ComponentProps<'kbd'>, 'className'>) {
-  return <kbd {...props} className={kbd} />;
+const face = css({ textStyle: 'kbd' });
+
+export function Kbd({ children, ...props }: Omit<ComponentProps<'kbd'>, 'className'>) {
+  return (
+    <kbd {...props} className={kbd}>
+      <span className={face}>{children}</span>
+    </kbd>
+  );
 }
