@@ -891,6 +891,7 @@ export default defineConfig({
         grab: { value: '2px' },
         lg: { value: '16px' },
         md: { value: '12px' },
+        menu: { value: 'calc({sizes.menu.tile.height} / 2 + {spacing.xs})' },
         none: { value: '0' },
         sm: { value: '8px' },
         xl: { value: '20px' },
