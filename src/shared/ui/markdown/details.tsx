@@ -6,7 +6,8 @@ const styles = {
   body: css({
     '& > * + *': { marginBlockStart: 'sm' },
     color: 'text.neutral.strong',
-    paddingBlockEnd: 'md',
+    paddingBlockEnd: 'stack',
+    paddingInline: 'md',
   }),
   chevron: css({
     '[open] > summary > &': { transform: 'rotate(180deg)' },
@@ -20,9 +21,7 @@ const styles = {
     transitionTimingFunction: 'out',
     width: 'icon',
   }),
-  root: css({
-    '& + &': { borderBlockStartColor: 'border.neutral', borderBlockStartWidth: 'hairline' },
-  }),
+  root: css({ bg: 'bg.block', borderRadius: 'lg' }),
   summary: css({
     '&::-webkit-details-marker': { display: 'none' },
     alignItems: 'flex-start',
@@ -34,7 +33,8 @@ const styles = {
     gap: 'md',
     justifyContent: 'space-between',
     listStyle: 'none',
-    paddingBlock: 'md',
+    paddingBlock: 'stack',
+    paddingInline: 'md',
   }),
 };
 

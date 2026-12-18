@@ -96,15 +96,14 @@ const surface = css({
   '& [data-token=string]': { color: 'text.code.string' },
   '& [data-token=type]': { color: 'text.code.type' },
   '& [data-type=details]': {
+    bg: 'bg.block',
+    borderRadius: 'lg',
     columnGap: 'md',
     display: 'grid',
     gridTemplateColumns: 'minmax(0, 1fr) auto',
+    paddingInline: 'md',
   },
   '& [data-type=details].is-open > button': { transform: 'rotate(180deg)' },
-  '& [data-type=details] + [data-type=details]': {
-    borderBlockStartColor: 'border.neutral',
-    borderBlockStartWidth: 'hairline',
-  },
   '& [data-type=details] > button': {
     _hover: { bg: 'text.neutral.strong' },
     alignSelf: 'start',
@@ -113,7 +112,7 @@ const surface = css({
     gridColumn: '2',
     gridRow: '1',
     height: 'icon',
-    marginBlockStart: 'md',
+    marginBlockStart: 'stack',
     maskImage:
       "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
     transitionDuration: 'normal',
@@ -126,11 +125,11 @@ const surface = css({
     color: 'text.neutral.strong',
     display: 'block',
     fontWeight: 'medium',
-    paddingBlock: 'md',
+    paddingBlock: 'stack',
   },
   '& [data-type=detailsContent]': {
     '& > * + *': { marginBlockStart: 'sm' },
-    paddingBlockEnd: 'md',
+    paddingBlockEnd: 'stack',
   },
   '& [data-type=detailsContent][hidden]': { display: 'none' },
   '& [data-type=footnoteDefinition]': {
