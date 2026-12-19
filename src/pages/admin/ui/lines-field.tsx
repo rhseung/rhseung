@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { css, cx } from 'styled-system/css';
 import BinIcon from '~icons/keyline-icons/bin';
 import { m } from '@/shared/i18n';
@@ -7,7 +7,7 @@ import { AddRow, SortableList } from '@/shared/ui/form';
 import { control } from '@/shared/ui/form/surface';
 
 const styles = {
-  area: css({ paddingBlock: 'sm', resize: 'none' }),
+  area: css({ fieldSizing: 'content', paddingBlock: 'sm', resize: 'none' }),
   body: css({ display: 'flex', flexDirection: 'column', gap: 'sm' }),
   foot: css({ display: 'flex', paddingInlineStart: 'sortable.handle' }),
   row: css({ alignItems: 'center', display: 'flex', flex: '1', gap: 'xs', minWidth: 'zero' }),
@@ -28,13 +28,6 @@ const styles = {
   }),
 };
 
-function grow(element: HTMLTextAreaElement | null) {
-  if (element) {
-    element.style.height = 'auto';
-    element.style.height = `${String(element.scrollHeight)}px`;
-  }
-}
-
 export function LinesField({
   label,
   lines,
@@ -46,14 +39,11 @@ export function LinesField({
 }) {
   const inputs = useRef<(HTMLTextAreaElement | null)[]>([]);
   const focus = useRef<number>(undefined);
-  useLayoutEffect(() => {
-    for (const element of inputs.current) {
-      grow(element);
-    }
-  }, [lines]);
   useEffect(() => {
     if (focus.current !== undefined) {
-      inputs.current[focus.current]?.focus();
+      const input = inputs.current[focus.current];
+      input?.focus();
+      input?.setSelectionRange(input.value.length, input.value.length);
       focus.current = undefined;
     }
   }, [lines]);
@@ -81,7 +71,10 @@ export function LinesField({
               <textarea
                 aria-label={label}
                 className={cx(control, styles.area)}
-                onChange={(event) => replace(index, 1, [event.target.value])}
+                onChange={(event) => {
+                  const parts = event.target.value.split(/\r?\n/);
+                  replace(index, 1, parts, parts.length > 1 ? index + parts.length - 1 : undefined);
+                }}
                 onKeyDown={(event) => {
                   if (event.nativeEvent.isComposing) {
                     return;
@@ -92,13 +85,6 @@ export function LinesField({
                   } else if (event.key === 'Backspace' && line === '') {
                     event.preventDefault();
                     replace(index, 1, [], Math.max(0, index - 1));
-                  }
-                }}
-                onPaste={(event) => {
-                  const pasted = event.clipboardData.getData('text').split(/\r?\n/);
-                  if (pasted.length > 1 && line === '') {
-                    event.preventDefault();
-                    replace(index, 1, pasted, index + pasted.length - 1);
                   }
                 }}
                 ref={(node) => {
