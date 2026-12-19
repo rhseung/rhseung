@@ -1,15 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { Root } from 'hast';
 import type { Plugin } from 'vite';
-import type { Localized } from '../src/shared/db/columns';
-import type {
-  NoteBody,
-  NoteEntry,
-  PostEntry,
-  Project,
-  RenderedBody,
-} from '../src/shared/db/content-types';
+import type { NoteBody, NoteEntry, PostEntry, RenderedBody } from '../src/shared/db/content-types';
 import type { Database } from '../src/shared/db/database';
 import { openMemory, openSnapshot, snapshotPath } from '../src/shared/db/local.server';
 import {
@@ -35,20 +27,6 @@ import { moduleSource } from './module-source';
 
 const moduleId = 'virtual:content';
 
-async function renderBodies(projects: Project[]) {
-  const bodies: Record<string, Partial<Localized<Root>>> = {};
-  for (const { body, slug } of projects) {
-    const trees: Partial<Localized<Root>> = {};
-    if (body.ko) {
-      trees.ko = await documentToTree(body.ko);
-    }
-    if (body.en) {
-      trees.en = await documentToTree(body.en);
-    }
-    bodies[slug] = trees;
-  }
-  return bodies;
-}
 async function renderNotes(db: Database) {
   const notes = await listNotes(db);
   const titles = new Map(notes.map((note) => [note.slug, note.title]));
@@ -110,7 +88,6 @@ export function content(): Plugin {
       }
       const db = hasSnapshot ? openSnapshot() : openMemory().db;
       const projects = await listProjects(db);
-      const projectBodies = await renderBodies(projects);
       const posts = await renderPosts(db);
       const notes = await renderNotes(db);
       return moduleSource(
@@ -129,7 +106,6 @@ export function content(): Plugin {
           positions: await listPositions(db),
           postBodies: posts.bodies,
           posts: posts.entries,
-          projectBodies,
           projectCategories: await listProjectCategories(db),
           projects,
           redirects: await listRedirects(db),

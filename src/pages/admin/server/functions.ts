@@ -34,7 +34,7 @@ import { documentExtensions } from '@/shared/lib/document/schema';
 import { notFoundError } from '@/shared/lib/route';
 import { Temporal } from '@/shared/lib/temporal';
 import type { AdminEntry, EditorContext } from '../model/entry';
-import { documentInput, editableKinds, projectInput, saveInput } from '../model/entry';
+import { documentInput, documentKinds, editableKinds, saveInput } from '../model/entry';
 import { adminKindIds } from '../model/kinds';
 import type { AdminRecord } from '../model/record';
 import { recordSave, recordTables } from '../model/record';
@@ -127,24 +127,11 @@ export const getAdminEntry = createServerFn({ method: 'GET' })
       if (!row) {
         throw notFoundError();
       }
-      const {
-        body,
-        category,
-        cover,
-        end,
-        links,
-        pinned,
-        progress,
-        slug,
-        start,
-        summary,
-        title,
-        wip,
-      } = row;
+      const { category, cover, end, links, pinned, progress, slug, start, summary, title, wip } =
+        row;
       return {
         context,
         entry: {
-          body,
           category,
           cover,
           end,
@@ -195,21 +182,10 @@ export const saveAdminEntry = createServerFn({ method: 'POST' })
       }
     }
     if (data.kind === 'projects') {
-      const { en, ko } = data.input.body;
-      checkDocument(ko);
-      checkDocument(en);
-      const body = { ...(ko ? { ko } : null), ...(en ? { en } : null) };
-      const existing = await getProjectEntry(db, original);
-      if (!existing) {
+      if (!(await getProjectEntry(db, original))) {
         throw notFoundError();
       }
-      const latest = await getLatestRevision(db, 'projects', original);
-      await db.batch([
-        ...projectWrites(db, original, { ...data.input, body }, latest, Temporal.Now.instant()),
-        ...(input.slug !== original && !existing.wip
-          ? movedWrites(db, 'projects', original, input.slug)
-          : []),
-      ]);
+      await db.batch(projectWrites(db, original, data.input));
       return { publishedAt: null };
     }
     checkDocument(data.input.body);
@@ -395,7 +371,7 @@ export const deleteAdminRecord = createServerFn({ method: 'POST' })
     return { table: data.table };
   });
 
-const revisionOf = z.object({ kind: z.enum(editableKinds), slug: z.string() });
+const revisionOf = z.object({ kind: z.enum(documentKinds), slug: z.string() });
 
 export const listAdminRevisions = createServerFn({ method: 'GET' })
   .middleware([adminOnly])
@@ -412,7 +388,7 @@ export const getAdminRevision = createServerFn({ method: 'GET' })
   .validator(
     z.object({
       id: z.number(),
-      kind: z.enum(editableKinds),
+      kind: z.enum(documentKinds),
       slug: z.string(),
     }),
   )
@@ -421,9 +397,5 @@ export const getAdminRevision = createServerFn({ method: 'GET' })
     if (!row) {
       throw notFoundError();
     }
-    const raw: unknown = JSON.parse(row.body);
-    if (data.kind === 'projects') {
-      return { body: projectInput.shape.body.parse(raw), kind: data.kind };
-    }
-    return { body: documentInput.shape.body.parse(raw), kind: data.kind };
+    return { body: documentInput.shape.body.parse(JSON.parse(row.body)), kind: data.kind };
   });

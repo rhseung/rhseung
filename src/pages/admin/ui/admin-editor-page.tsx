@@ -1,5 +1,4 @@
 import { useNavigate, useRouter } from '@tanstack/react-router';
-import type { JSONContent } from '@tiptap/core';
 import type { Root } from 'hast';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
@@ -34,16 +33,6 @@ import { Status } from './save-status';
 type Locale = 'en' | 'ko';
 
 const styles = {
-  fields: css({
-    borderBlockEndStyle: 'solid',
-    borderBlockEndWidth: 'hairline',
-    borderColor: 'border.neutral',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'field.stack',
-    marginBlockEnd: 'detail.block',
-    paddingBlockEnd: 'xl',
-  }),
   header: css({
     display: 'flex',
     flexDirection: 'column',
@@ -71,6 +60,7 @@ const styles = {
   }),
   previewActions: css({ display: 'flex', flexWrap: 'wrap', gap: 'sm' }),
   previewNote: css({ color: 'text.neutral' }),
+  projectFields: css({ display: 'flex', flexDirection: 'column', gap: 'field.stack' }),
   scope: css({ display: 'contents' }),
   sheet: css({ xl: { display: 'none' } }),
 };
@@ -99,22 +89,11 @@ function withTexts(entry: AdminEntry, locale: Locale, patch: { summary?: string;
   });
 }
 
-function bodyOf(entry: AdminEntry, locale: Locale) {
-  return entry.kind === 'projects' ? entry.body[locale] : entry.body;
-}
-
-function withBody(entry: AdminEntry, locale: Locale, body: JSONContent) {
-  return entry.kind === 'projects'
-    ? merge(entry, { body: { ...entry.body, [locale]: body } })
-    : merge(entry, { body });
-}
-
 type EntryFields = Partial<DocumentEntry> | Partial<ProjectEntry>;
 
 function fieldsOf(entry: AdminEntry): EntryFields {
   if (entry.kind === 'projects') {
-    const { body: _body, ...fields } = entry;
-    return fields;
+    return entry;
   }
   const { body: _body, publishedAt: _publishedAt, ...fields } = entry;
   return fields;
@@ -173,15 +152,7 @@ interface Preview {
   row: RevisionRow;
 }
 
-async function revisionTree(revision: Revision, locale: Locale) {
-  const shown = revision.kind === 'projects' ? revision.body[locale] : revision.body;
-  return shown ? documentToTree(shown) : null;
-}
-
 function restored(entry: AdminEntry, revision: Revision) {
-  if (revision.kind === 'projects') {
-    return entry.kind === 'projects' ? merge(entry, { body: revision.body }) : entry;
-  }
   return entry.kind === 'projects' ? entry : merge(entry, { body: revision.body });
 }
 
@@ -286,10 +257,10 @@ export function AdminEditorPage({
     };
   }, [router]);
 
-  const pickRevision = (row: RevisionRow) => {
+  const pickRevision = (kind: DocumentEntry['kind'], row: RevisionRow) => {
     setPreview({ revision: 'loading', row });
-    getAdminRevision({ data: { id: row.id, kind: entry.kind, slug: saved.current } })
-      .then(async (body) => ({ body, tree: await revisionTree(body, locale) }))
+    getAdminRevision({ data: { id: row.id, kind, slug: saved.current } })
+      .then(async (body) => ({ body, tree: await documentToTree(body.body) }))
       .then((revision) =>
         setPreview((current) => (current?.row.id === row.id ? { revision, row } : current)),
       )
@@ -359,12 +330,16 @@ export function AdminEditorPage({
               context={context}
               entry={entry}
               history={
-                <HistoryDrawer
-                  kind={entry.kind}
-                  onPick={pickRevision}
-                  picked={preview?.row.id}
-                  slug={original}
-                />
+                entry.kind === 'projects' ? (
+                  <Status status={shown} />
+                ) : (
+                  <HistoryDrawer
+                    kind={entry.kind}
+                    onPick={(row) => pickRevision(entry.kind, row)}
+                    picked={preview?.row.id}
+                    slug={original}
+                  />
+                )
               }
               onChange={(patch) => change(merge(entry, patch))}
               onRemove={async () => {
@@ -384,7 +359,7 @@ export function AdminEditorPage({
           entries.length > 0 ? <SideToc active={active} entries={entries} onPick={pick} /> : null
         }
       >
-        {fields ? <div className={styles.fields}>{fields}</div> : null}
+        {entry.kind === 'projects' ? <div className={styles.projectFields}>{fields}</div> : null}
         {entries.length > 0 ? (
           <div className={styles.sheet}>
             <TocSheet active={active} entries={entries} onPick={pick} />
@@ -428,13 +403,13 @@ export function AdminEditorPage({
               <p className={styles.previewNote}>{m.editor_history_blank()}</p>
             )}
           </>
-        ) : (
+        ) : entry.kind === 'projects' ? null : (
           <DocumentEditor
-            content={bodyOf(entry, locale)}
+            content={entry.body}
             history={history.link}
             key={version}
             notes={new Map(context.notes.map((note) => [note.slug, note.title]))}
-            onChange={(body) => change(withBody(latest.current, locale, body))}
+            onChange={(body) => change(merge(latest.current, { body }))}
             onHeadings={(headings, next) => setOutline({ headings, nav: next })}
             onUploadError={() => setStatus('uploadFailed')}
             status={<Status status={shown} />}

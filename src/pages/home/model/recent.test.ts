@@ -20,7 +20,6 @@ const post = (slug: string, at: string): PostEntry => ({
 });
 
 const project = (slug: string, year: number, month?: number): Project => ({
-  body: {},
   category: 'lab',
   cover: null,
   createdAt: now,

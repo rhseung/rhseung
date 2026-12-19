@@ -1,4 +1,3 @@
-import type { JSONContent } from '@tiptap/core';
 import { index, primaryKey, snakeCase } from 'drizzle-orm/sqlite-core';
 import type { Localized } from './columns';
 import {
@@ -44,7 +43,6 @@ export const projectCategories = snakeCase.table('project_categories', {
 });
 
 export const projects = snakeCase.table('projects', {
-  body: json<Partial<Localized<JSONContent>>>().notNull().default({}),
   category: text()
     .notNull()
     .references(() => projectCategories.slug),
