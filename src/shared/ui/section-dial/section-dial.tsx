@@ -40,7 +40,7 @@ const shell = cva({
     overflow: 'hidden',
     position: 'absolute',
     touchAction: 'none',
-    transitionProperty: 'inset, width, height, border-radius, box-shadow, filter',
+    transitionProperty: 'inset, width, height, border-radius, corner-shape, box-shadow, filter',
     width: 'full',
     zIndex: 'popup',
   },
@@ -110,6 +110,7 @@ const styles = {
   icon: css({ flex: 'none', height: 'icon', width: 'icon' }),
   list: css({
     ...motion,
+    '[data-dial][data-open] &': { width: 'full' },
     alignItems: 'stretch',
     display: 'flex',
     flexDirection: 'column',
@@ -117,7 +118,8 @@ const styles = {
     insetInlineStart: 'none',
     padding: 'xs',
     position: 'absolute',
-    transitionProperty: 'transform',
+    transitionProperty: 'transform, width',
+    width: '[calc(100% + 2 * var(--spacing-xs))]',
   }),
 };
 
@@ -167,7 +169,17 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
   const expand = () => {
     const rows = [...(list.current?.children ?? [])];
     const pad = list.current ? Number.parseFloat(getComputedStyle(list.current).paddingLeft) : 0;
-    setWidth(Math.max(...rows.map((row) => row.getBoundingClientRect().width)) + pad * 2);
+    const range = document.createRange();
+    const widths = rows.map((row) => {
+      range.selectNodeContents(row);
+      const style = getComputedStyle(row);
+      return (
+        range.getBoundingClientRect().width +
+        Number.parseFloat(style.paddingLeft) +
+        Number.parseFloat(style.paddingRight)
+      );
+    });
+    setWidth(Math.ceil(Math.max(...widths)) + pad * 2);
     setLit(shown);
     setOpen(true);
   };
