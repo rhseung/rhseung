@@ -46,7 +46,7 @@ const shell = cva({
   },
   variants: {
     open: {
-      false: { _hover: { filter: '[brightness(1.08)]' } },
+      false: { _hover: { filter: '[brightness(0.92)]' } },
       true: {
         borderRadius: 'panel',
         boxShadow: 'popup',
