@@ -18,6 +18,7 @@ import type { RecordKind } from '../model/record';
 import { recordTitle, recordUntitled } from '../model/record';
 import type { RecordContext } from '../server/functions';
 import { deleteAdminRecord, saveAdminRecord } from '../server/functions';
+import { EditBar } from './edit-bar';
 import { historyScope, useEditHistory } from './edit-history';
 import { ImageField } from './image-field';
 import { fieldStyles, LineField } from './line-field';
@@ -449,7 +450,6 @@ export function RecordEditorPage({
                 problem={slugProblem}
                 value={record.slug}
               />
-              <Status status={slugProblem ? 'blocked' : status} />
               <Remove
                 onRemove={async () => {
                   clearTimeout(timer.current);
@@ -476,6 +476,10 @@ export function RecordEditorPage({
           ) : null}
           {attached}
         </div>
+        <EditBar
+          history={history.link}
+          status={<Status status={slugProblem ? 'blocked' : status} />}
+        />
       </DetailLayout>
     </div>
   );

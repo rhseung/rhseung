@@ -19,6 +19,7 @@ import { untitled } from '../model/entry';
 import { deleteAdminEntry, getAdminRevision, saveAdminEntry } from '../server/functions';
 import type { EditorHeading, EditorNav } from './document-editor';
 import { DocumentEditor } from './document-editor';
+import { EditBar } from './edit-bar';
 import { historyScope, useEditHistory } from './edit-history';
 import type { RevisionRow } from './history-drawer';
 import { HistoryDrawer } from './history-drawer';
@@ -330,9 +331,7 @@ export function AdminEditorPage({
               context={context}
               entry={entry}
               history={
-                entry.kind === 'projects' ? (
-                  <Status status={shown} />
-                ) : (
+                entry.kind === 'projects' ? null : (
                   <HistoryDrawer
                     kind={entry.kind}
                     onPick={(row) => pickRevision(entry.kind, row)}
@@ -403,7 +402,9 @@ export function AdminEditorPage({
               <p className={styles.previewNote}>{m.editor_history_blank()}</p>
             )}
           </>
-        ) : entry.kind === 'projects' ? null : (
+        ) : entry.kind === 'projects' ? (
+          <EditBar history={history.link} status={<Status status={shown} />} />
+        ) : (
           <DocumentEditor
             content={entry.body}
             history={history.link}

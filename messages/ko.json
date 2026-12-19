@@ -112,6 +112,7 @@
   "editor_format": "서식",
   "editor_undo": "되돌리기",
   "editor_redo": "다시 하기",
+  "editor_toolbar": "편집 도구",
   "editor_paragraph": "본문",
   "editor_heading": "제목 {level}",
   "editor_bold": "굵게",
