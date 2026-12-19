@@ -1,68 +1,12 @@
 import { expect, waitFor } from 'storybook/test';
 import preview from '#.storybook/preview';
-import { markdownToTree } from '@/shared/lib/markdown';
+import { documentToTree } from '@/shared/lib/document';
 import { Markdown } from '.';
+import blocksDocument from './blocks.fixture.json';
+import proseDocument from './prose.fixture.json';
 
-const prose = await markdownToTree(`## 문단과 목록
-
-문단에 **굵게**, _기울임_, \`인라인 코드\`, [링크](https://example.com), :mark[형광펜], H:sub[2]O 가 섞인다.
-각주도 단다.[^1]
-
-- 첫 항목
-  - 중첩된 항목
-- 둘째 항목
-
-1. 하나
-2. 둘
-
-- [x] 끝낸 일
-- [ ] 남은 일
-
-> 인용은 인용이다.
-
-| 이름 | 용도 |
-| :--- | ---: |
-| \`HostName\` | 셸 프롬프트 |
-
-넓이는 $\\pi r^2$ 이고, 저장은 :keys[cmd s] 다.
-
-$$
-E = mc^2
-$$
-
-[^1]: 각주 내용.
-`);
-
-const blocks = await markdownToTree(`\`\`\`ts title="src/answer.ts"
-export const answer: number = 42;
-\`\`\`
-
-\`\`\`zsh
-# 설치
-brew install chezmoi
-\`\`\`
-
-\`\`\`diff
-- old
-+ new
-\`\`\`
-
-\`\`\`
-${Array.from({ length: 20 }, (_, index) => `line ${String(index + 1)}`).join('\n')}
-\`\`\`
-
-:::callout{tone="tip"}
-알아 두면 좋은 것.
-:::
-
-:::callout{tone="warning" title="조심"}
-되돌릴 수 없다.
-:::
-
-:::details{summary="더 보기"}
-숨긴 내용.
-:::
-`);
+const prose = await documentToTree(proseDocument);
+const blocks = await documentToTree(blocksDocument);
 
 const meta = preview.meta({ args: { tree: prose }, component: Markdown });
 

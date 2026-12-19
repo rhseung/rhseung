@@ -1,17 +1,6 @@
 import type { Element, Root as HastRoot } from 'hast';
 import { toString } from 'hast-util-to-string';
-import type { Root as MdastRoot } from 'mdast';
 import { visit } from 'unist-util-visit';
-
-export function remarkParagraphItems() {
-  return (tree: MdastRoot) => {
-    visit(tree, (node) => {
-      if (node.type === 'list' || node.type === 'listItem') {
-        node.spread = true;
-      }
-    });
-  };
-}
 
 function isCheckbox(node: Element['children'][number]): node is Element {
   return node.type === 'element' && node.tagName === 'input';
