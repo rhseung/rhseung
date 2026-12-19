@@ -2,6 +2,7 @@ import handler from '@tanstack/react-start/server-entry';
 import type { Locale } from '@/shared/i18n';
 import { cookieName, isLocale } from '@/shared/i18n';
 import { paraglideMiddleware } from '@/shared/i18n/index.server';
+import { legacyLocale, legacyPath } from '@/shared/lib/route';
 
 const prefixed = /^\/(ko|en)(?=\/|$)/;
 
@@ -17,18 +18,19 @@ function hasLocaleCookie(request: Request) {
 
 function legacyRedirect(request: Request) {
   const url = new URL(request.url);
-  const [prefix, locale] = prefixed.exec(url.pathname) ?? [];
-  if (!prefix || !locale || !isLocale(locale)) {
+  const [prefix, prefixLocale] = prefixed.exec(url.pathname) ?? [];
+  const bare = prefix ? url.pathname.slice(prefix.length) || '/' : url.pathname;
+  const moved = legacyPath(bare);
+  if (!prefix && !moved) {
     return undefined;
   }
-  url.pathname = url.pathname.slice(prefix.length) || '/';
-  return new Response(null, {
-    headers: {
-      Location: url.toString(),
-      'Set-Cookie': localeCookie(locale),
-    },
-    status: 301,
-  });
+  const locale = prefixLocale ?? legacyLocale(bare);
+  url.pathname = moved ?? bare;
+  const headers = new Headers({ Location: url.toString() });
+  if (locale && isLocale(locale)) {
+    headers.set('Set-Cookie', localeCookie(locale));
+  }
+  return new Response(null, { headers, status: 301 });
 }
 
 async function render(request: Request, locale: Locale) {
