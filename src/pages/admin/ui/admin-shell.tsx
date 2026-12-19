@@ -34,11 +34,15 @@ const styles = {
   main: css({ display: 'flex', flexDirection: 'column' }),
   name: css({ color: 'text.neutral.strong', textStyle: 'nav.name' }),
   nav: css({
+    '&:has([data-dial][data-open])': { viewTransitionName: 'none' },
     alignItems: 'center',
     display: 'flex',
     justifyContent: 'space-between',
     marginBlockEnd: 'page.nav',
+    position: 'relative',
     smDown: { marginBlockEnd: 'page.nav.compact' },
+    viewTransitionName: 'site-nav',
+    zIndex: 'nav',
   }),
   page: css({
     alignItems: 'center',
