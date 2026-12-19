@@ -1,4 +1,4 @@
-import { Link, useLocation, useMatches } from '@tanstack/react-router';
+import { Link, useLocation, useMatches, useRouter } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { css, cx } from 'styled-system/css';
@@ -59,6 +59,7 @@ const styles = {
 };
 
 function LocaleSwitch() {
+  const router = useRouter();
   const other = getLocale() === 'ko' ? 'en' : 'ko';
   return (
     <Tooltip label={m.locale_switch()}>
@@ -66,7 +67,10 @@ function LocaleSwitch() {
         aria-label={m.locale_switch()}
         className={buttonStyle({ shape: 'icon' })}
         lang={other}
-        onClick={() => changeLocale(other)}
+        onClick={() => {
+          changeLocale(other);
+          void router.invalidate();
+        }}
         type="button"
       >
         {m.locale_switch_short()}
