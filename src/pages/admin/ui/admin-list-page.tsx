@@ -19,7 +19,7 @@ import type { AdminRow } from '../model/rows';
 import { createAdminEntry, createAdminRecord } from '../server/functions';
 
 const styles = {
-  count: css({ color: 'text.neutral.subtle' }),
+  count: css({ color: 'text.neutral.subtle', fontVariantNumeric: 'tabular-nums' }),
   cover: css({
     aspectRatio: '4 / 3',
     bg: 'bg.neutral.soft',
