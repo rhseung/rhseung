@@ -18,9 +18,11 @@ import type { RecordKind } from '../model/record';
 import { recordTitle, recordUntitled } from '../model/record';
 import type { RecordContext } from '../server/functions';
 import { deleteAdminRecord, saveAdminRecord } from '../server/functions';
+import { EditBar } from './edit-bar';
 import { historyScope, useEditHistory } from './edit-history';
 import { ImageField } from './image-field';
 import { fieldStyles, LineField } from './line-field';
+import { LinesField } from './lines-field';
 import { LinksField } from './links-field';
 import type { SlugProblem } from './meta-fields';
 import { metaItem, metaRow, MonthField, PeriodField, Remove, Slug, Toggle } from './meta-fields';
@@ -174,13 +176,11 @@ function PositionBody({
           value={text.summary ?? ''}
         />
       </Labeled>
-      <Labeled hint={m.editor_achievements_hint()} label={m.editor_achievements()}>
-        <TextArea
-          onChange={(event) =>
-            onChange(withText(record, locale, { achievements: event.target.value.split('\n') }))
-          }
-          spellCheck={false}
-          value={text.achievements.join('\n')}
+      <Labeled label={m.editor_achievements()}>
+        <LinesField
+          label={m.editor_achievements()}
+          lines={text.achievements}
+          onChange={(achievements) => onChange(withText(record, locale, { achievements }))}
         />
       </Labeled>
     </div>
@@ -449,7 +449,6 @@ export function RecordEditorPage({
                 problem={slugProblem}
                 value={record.slug}
               />
-              <Status status={slugProblem ? 'blocked' : status} />
               <Remove
                 onRemove={async () => {
                   clearTimeout(timer.current);
@@ -476,6 +475,10 @@ export function RecordEditorPage({
           ) : null}
           {attached}
         </div>
+        <EditBar
+          history={history.link}
+          status={<Status status={slugProblem ? 'blocked' : status} />}
+        />
       </DetailLayout>
     </div>
   );
