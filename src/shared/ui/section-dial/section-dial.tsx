@@ -14,7 +14,9 @@ export interface DialItem {
   path: string;
 }
 
-type DialStyle = CSSProperties & Record<'--dial-count', number> & Record<'--dial-width', string>;
+type DialStyle = CSSProperties &
+  Record<'--dial-count', number> &
+  Partial<Record<'--dial-width', string>>;
 
 const tap = 4;
 const hold = 350;
@@ -69,7 +71,7 @@ const glass = cva({
     pointerEvents: 'none',
     position: 'absolute',
     transitionProperty: 'inset',
-    width: 'var(--dial-width)',
+    width: '[var(--dial-width, calc(100% + 2 * var(--spacing-xs)))]',
   },
   variants: {
     open: { false: {}, true: { insetBlockStart: 'none', insetInlineStart: 'none' } },
@@ -234,7 +236,7 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
 
   const vars: DialStyle = {
     '--dial-count': sections.length,
-    '--dial-width': `${String(width)}px`,
+    ...(width > 0 ? { '--dial-width': `${String(width)}px` } : null),
   };
 
   if (!section) {
