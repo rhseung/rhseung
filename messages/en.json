@@ -154,6 +154,7 @@
   "editor_unpinned": "Not pinned",
   "editor_started": "Start month",
   "editor_ended": "End month",
+  "editor_end_clear": "Clear end month",
   "editor_ongoing": "Ongoing",
   "editor_unpublished": "Not published",
   "editor_tags": "Tags",

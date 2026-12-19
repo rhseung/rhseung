@@ -154,6 +154,7 @@
   "editor_unpinned": "고정 안 함",
   "editor_started": "시작한 달",
   "editor_ended": "끝난 달",
+  "editor_end_clear": "끝 달 비우기",
   "editor_ongoing": "진행 중",
   "editor_unpublished": "게시 전",
   "editor_tags": "태그",

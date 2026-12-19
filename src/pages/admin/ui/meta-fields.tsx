@@ -229,20 +229,24 @@ export function PeriodField({
   hue,
   onChange,
   ongoing,
-  planned = false,
   start,
 }: {
   end: null | YearMonth;
   hue: Hue | undefined;
   onChange: (patch: { end: null | YearMonth; ongoing: boolean } | { start: YearMonth }) => void;
-  ongoing: boolean;
-  planned?: boolean;
+  ongoing?: boolean;
   start: YearMonth;
 }) {
   const from = toMonth(start);
   const to = toMonth(end);
-  const [choosingEnd, setChoosingEnd] = useState(false);
-  const shownOngoing = ongoing && !choosingEnd;
+  const switchable = ongoing !== undefined;
+  const live = switchable ? ongoing : isOngoing(end);
+  const ongoingLabel = (
+    <span className={styles.strong}>
+      <span aria-hidden className={styles.dot} />{' '}
+      {to && !switchable ? `${dotted(to)} ${m.period_planned()}` : m.editor_ongoing()}
+    </span>
+  );
   return (
     <span className={styles.group}>
       <CalendarIcon aria-hidden className={styles.groupIcon} />
@@ -260,41 +264,42 @@ export function PeriodField({
       />
       <span aria-hidden>-</span>
       <MonthPicker
-        extra={(close) => (
-          <label className={pickerFoot}>
-            {m.editor_ongoing()}
-            <Switch
-              checked={shownOngoing}
-              onCheckedChange={(next) => {
-                setChoosingEnd(!next);
-                onChange({ end: next ? null : end, ongoing: next });
-                if (next) {
-                  close();
-                }
+        extra={(close) =>
+          switchable ? (
+            <label className={pickerFoot}>
+              {m.editor_ongoing()}
+              <Switch
+                checked={ongoing}
+                onCheckedChange={(next) => {
+                  onChange({ end: null, ongoing: next });
+                  if (next) {
+                    close();
+                  }
+                }}
+              />
+            </label>
+          ) : to ? (
+            <button
+              className={pickerFoot}
+              onClick={() => {
+                onChange({ end: null, ongoing: true });
+                close();
               }}
-            />
-          </label>
-        )}
+              type="button"
+            >
+              {m.editor_end_clear()}
+            </button>
+          ) : null
+        }
         hue={hue}
         onChange={(next) => {
-          setChoosingEnd(false);
-          onChange({ end: fromMonth(next), ongoing: false });
-        }}
-        onOpenChange={(open) => {
-          if (!open) {
-            setChoosingEnd(false);
-          }
+          const month = fromMonth(next);
+          onChange({ end: month, ongoing: !switchable && isOngoing(month) });
         }}
         trigger={
           <PickerTrigger className={metaItem({ as: 'control' })}>
-            {shownOngoing ? (
-              <span className={styles.strong}>
-                <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
-              </span>
-            ) : planned && to && isOngoing(end) ? (
-              <span className={styles.strong}>
-                <span aria-hidden className={styles.dot} /> {dotted(to)} {m.period_planned()}
-              </span>
+            {live ? (
+              ongoingLabel
             ) : (
               <span className={to ? undefined : styles.muted}>
                 {to ? dotted(to) : m.editor_ended()}
@@ -302,7 +307,7 @@ export function PeriodField({
             )}
           </PickerTrigger>
         }
-        value={shownOngoing ? undefined : to}
+        value={switchable && ongoing ? undefined : to}
       />
     </span>
   );
