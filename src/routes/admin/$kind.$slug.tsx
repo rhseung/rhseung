@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { z } from 'zod/mini';
 import {
   AdminEditorPage,
@@ -43,17 +43,21 @@ export const Route = createFileRoute('/admin/$kind/$slug')({
 
 function AdminEditorRoute() {
   const loaded = Route.useLoaderData();
+  const renamed = useLocation({ select: (location) => location.state.editor });
   if (loaded.mode === 'record') {
     const { context, kind, record } = loaded;
+    const identity = renamed ?? `${record.table}/${record.slug}`;
     return (
       <RecordEditorPage
         context={context}
-        key={`${record.table}/${record.slug}`}
+        identity={identity}
+        key={identity}
         kind={kind}
         record={record}
       />
     );
   }
   const { context, entry } = loaded;
-  return <AdminEditorPage context={context} entry={entry} key={`${entry.kind}/${entry.slug}`} />;
+  const identity = renamed ?? `${entry.kind}/${entry.slug}`;
+  return <AdminEditorPage context={context} entry={entry} identity={identity} key={identity} />;
 }

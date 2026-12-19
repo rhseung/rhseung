@@ -1,7 +1,9 @@
 import { Toolbar } from '@base-ui/react/toolbar';
 import type { JSONContent } from '@tiptap/core';
 import { Placeholder } from '@tiptap/extensions';
+import { closeHistory, isHistoryTransaction, undoDepth } from '@tiptap/pm/history';
 import type { Node as ProseNode } from '@tiptap/pm/model';
+import type { EditorState } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import type { ReactNode } from 'react';
@@ -34,6 +36,7 @@ import UndoIcon from '~icons/keyline-icons/undo';
 import { m } from '@/shared/i18n';
 import { prose } from '@/shared/ui/markdown';
 import { Menu } from '@/shared/ui/menu';
+import type { HistoryLink } from './edit-history';
 import { EditorContextMenu, SelectionBubble } from './editor-menus';
 import { AddressTool, HighlightMenu, hues, Tool, ToolMenu, toolStyles } from './editor-tools';
 import { insertFootnote } from './footnotes';
@@ -200,12 +203,14 @@ function insertFigure(editor: Editor, src: string, at?: number) {
 
 function EditorToolbar({
   editor,
+  history,
   notes,
   onFiles,
   status,
   uploading,
 }: {
   editor: Editor;
+  history: HistoryLink | undefined;
   notes: { slug: string; title: string }[];
   onFiles: (files: File[]) => void;
   status: ReactNode;
@@ -242,16 +247,16 @@ function EditorToolbar({
       {status}
       <Toolbar.Separator className={toolStyles.separator} />
       <Tool
-        disabled={!state.canUndo}
+        disabled={!(history ? history.canUndo : state.canUndo)}
         icon={UndoIcon}
         label={m.editor_undo()}
-        onClick={() => chain().undo().run()}
+        onClick={() => (history ? history.undo() : chain().undo().run())}
       />
       <Tool
-        disabled={!state.canRedo}
+        disabled={!(history ? history.canRedo : state.canRedo)}
         icon={RedoIcon}
         label={m.editor_redo()}
-        onClick={() => chain().redo().run()}
+        onClick={() => (history ? history.redo() : chain().redo().run())}
       />
       <Toolbar.Separator className={toolStyles.separator} />
       <ToolMenu
@@ -464,6 +469,11 @@ function headingsOf(editor: Editor): EditorHeading[] {
   return found;
 }
 
+function depthOf(state: EditorState) {
+  const depth: unknown = undoDepth(state);
+  return typeof depth === 'number' ? depth : 0;
+}
+
 function focusEditsText() {
   return Boolean(
     document.activeElement?.closest('input, textarea, select, [contenteditable="true"]'),
@@ -511,6 +521,7 @@ function useHistoryShortcuts(editor: Editor | null) {
 
 export function DocumentEditor({
   content,
+  history,
   notes,
   onChange,
   onHeadings,
@@ -518,6 +529,7 @@ export function DocumentEditor({
   status,
 }: {
   content: JSONContent | undefined;
+  history?: HistoryLink;
   notes: ReadonlyMap<string, string>;
   onChange: (content: JSONContent) => void;
   onHeadings?: (headings: EditorHeading[], nav: EditorNav) => void;
@@ -526,6 +538,9 @@ export function DocumentEditor({
 }) {
   const [uploads, setUploads] = useState(0);
   const emitted = useRef<ProseNode>(undefined);
+  const link = useRef(history);
+  const depth = useRef(0);
+  const quiet = useRef(false);
   const upload = async (target: Editor, files: File[], at?: number) => {
     setUploads((count) => count + files.length);
     let position = at;
@@ -576,8 +591,20 @@ export function DocumentEditor({
     immediatelyRender: false,
     injectCSS: false,
     onCreate: ({ editor: created }) => {
+      depth.current = depthOf(created.state);
       emitted.current = created.state.doc;
       onHeadings?.(headingsOf(created), navOf(created));
+    },
+    onTransaction: ({ editor: current, transaction }) => {
+      const next = depthOf(current.state);
+      const before = depth.current;
+      depth.current = next;
+      if (quiet.current || next === before) {
+        return;
+      }
+      link.current?.onBody(
+        next < before ? 'undo' : isHistoryTransaction(transaction) ? 'redo' : 'new',
+      );
     },
     onUpdate: ({ editor: updated }) => {
       if (emitted.current?.eq(updated.state.doc)) {
@@ -592,7 +619,27 @@ export function DocumentEditor({
   useEffect(() => {
     editorRef.current = editor;
   }, [editor]);
-  useHistoryShortcuts(editor);
+  useEffect(() => {
+    link.current = history;
+  }, [history]);
+  const linked = history !== undefined;
+  useEffect(() => {
+    if (!editor || !linked) {
+      return undefined;
+    }
+    const quietly = (run: () => void) => {
+      quiet.current = true;
+      run();
+      quiet.current = false;
+    };
+    link.current?.bind({
+      close: () => quietly(() => editor.view.dispatch(closeHistory(editor.state.tr))),
+      redo: () => quietly(() => editor.commands.redo()),
+      undo: () => quietly(() => editor.commands.undo()),
+    });
+    return () => link.current?.bind(null);
+  }, [editor, linked]);
+  useHistoryShortcuts(linked ? null : editor);
   if (!editor) {
     return null;
   }
@@ -604,6 +651,7 @@ export function DocumentEditor({
       <SelectionBubble editor={editor} />
       <EditorToolbar
         editor={editor}
+        history={history}
         notes={[...notes].map(([slug, title]) => ({ slug, title }))}
         onFiles={(files) => void upload(editor, files)}
         status={status}

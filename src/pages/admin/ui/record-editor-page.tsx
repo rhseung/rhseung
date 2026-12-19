@@ -18,6 +18,7 @@ import type { RecordKind } from '../model/record';
 import { recordTitle, recordUntitled } from '../model/record';
 import type { RecordContext } from '../server/functions';
 import { deleteAdminRecord, saveAdminRecord } from '../server/functions';
+import { historyScope, useEditHistory } from './edit-history';
 import { ImageField } from './image-field';
 import { fieldStyles, LineField } from './line-field';
 import { LinksField } from './links-field';
@@ -44,6 +45,7 @@ const styles = {
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
     smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
   }),
+  scope: css({ display: 'contents' }),
 };
 
 function Labeled({ children, hint, label }: { children: ReactNode; hint?: string; label: string }) {
@@ -236,10 +238,12 @@ function PositionKind({
 
 export function RecordEditorPage({
   context,
+  identity,
   kind,
   record: initial,
 }: {
   context: RecordContext;
+  identity: string;
   kind: RecordKind;
   record: AdminRecord;
 }) {
@@ -276,6 +280,7 @@ export function RecordEditorPage({
             params: { kind, slug: next.slug },
             replace: true,
             search: next.table === 'awards' ? { type: 'award' } : {},
+            state: (state) => ({ ...state, editor: identity }),
             to: '/admin/$kind/$slug',
           });
         }
@@ -283,7 +288,7 @@ export function RecordEditorPage({
       .catch(() => setStatus('failed'));
   };
 
-  const change = (next: AdminRecord) => {
+  const show = (next: AdminRecord) => {
     latest.current = next;
     setRecord(next);
     clearTimeout(timer.current);
@@ -293,6 +298,11 @@ export function RecordEditorPage({
       setStatus('saving');
       timer.current = setTimeout(() => save(next), 800);
     }
+  };
+  const history = useEditHistory<AdminRecord>(show);
+  const change = (next: AdminRecord) => {
+    history.record(latest.current, next);
+    show(next);
   };
 
   useEffect(() => {
@@ -349,122 +359,124 @@ export function RecordEditorPage({
       </>
     );
   return (
-    <DetailLayout
-      head={
-        <header className={styles.header}>
-          <div className={styles.locale}>
-            <Segmented<Locale>
-              aria-label={m.editor_language()}
-              items={[
-                { label: m.editor_korean(), value: 'ko' },
-                { label: m.editor_english(), value: 'en' },
-              ]}
-              onValueChange={setLocale}
-              value={locale}
-            />
-          </div>
-          <LineField
-            className={fieldStyles.title}
-            invalid={status === 'blocked' && recordUntitled(record) && locale === 'ko'}
-            label={titleLabel}
-            next={() => subtitleField.current?.focus()}
-            onChange={(value) => change(retitled(latest.current, locale, value))}
-            placeholder={titleLabel}
-            value={title}
-          />
-          <LineField
-            className={fieldStyles.summary}
-            label={subtitleLabel}
-            next={() => undefined}
-            onChange={(value) => change(resubtitled(latest.current, locale, value))}
-            placeholder={subtitleLabel}
-            ref={subtitleField}
-            value={subtitle}
-          />
-          <div className={metaRow}>
-            <Toggle
-              icon={EyeIcon}
-              off={m.editor_draft()}
-              offIcon={EyeOffIcon}
-              on={m.editor_public()}
-              onChange={(visible) => change({ ...latest.current, wip: !visible })}
-              value={!record.wip}
-            />
-            {record.table === 'positions' ? (
-              <PositionKind
-                onChange={(next) => {
-                  const current = latest.current;
-                  if (current.table === 'positions') {
-                    change({ ...current, kind: next });
-                  }
-                }}
-                value={record.kind}
+    <div className={styles.scope} {...{ [historyScope]: '' }}>
+      <DetailLayout
+        head={
+          <header className={styles.header}>
+            <div className={styles.locale}>
+              <Segmented<Locale>
+                aria-label={m.editor_language()}
+                items={[
+                  { label: m.editor_korean(), value: 'ko' },
+                  { label: m.editor_english(), value: 'en' },
+                ]}
+                onValueChange={setLocale}
+                value={locale}
               />
-            ) : null}
-            {record.table === 'awards' ? (
-              <MonthField
-                hue={hue}
-                onChange={(date) => {
-                  const current = latest.current;
-                  if (current.table === 'awards') {
-                    change({ ...current, date });
-                  }
-                }}
-                value={record.date}
-              />
-            ) : (
-              <PeriodField
-                end={record.end}
-                hue={hue}
-                onChange={(patch) => {
-                  const current = latest.current;
-                  if (current.table !== 'awards') {
-                    change(
-                      'start' in patch
-                        ? { ...current, start: patch.start }
-                        : { ...current, end: patch.ongoing ? null : patch.end },
-                    );
-                  }
-                }}
-                ongoing={record.end === null}
-                start={record.start}
-              />
-            )}
-            <Slug
-              kind={kind}
-              moved={false}
-              onChange={(slug) => change({ ...latest.current, slug })}
-              original={original}
-              problem={slugProblem}
-              value={record.slug}
+            </div>
+            <LineField
+              className={fieldStyles.title}
+              invalid={status === 'blocked' && recordUntitled(record) && locale === 'ko'}
+              label={titleLabel}
+              next={() => subtitleField.current?.focus()}
+              onChange={(value) => change(retitled(latest.current, locale, value))}
+              placeholder={titleLabel}
+              value={title}
             />
-            <Status status={slugProblem ? 'blocked' : status} />
-            <Remove
-              onRemove={async () => {
-                clearTimeout(timer.current);
-                blank.current = false;
-                await deleteAdminRecord({ data: { slug: saved.current, table: record.table } });
-                await navigate({ params: { kind }, to: '/admin/$kind' });
-              }}
-              title={recordTitle(record, 'ko')}
+            <LineField
+              className={fieldStyles.summary}
+              label={subtitleLabel}
+              next={() => undefined}
+              onChange={(value) => change(resubtitled(latest.current, locale, value))}
+              placeholder={subtitleLabel}
+              ref={subtitleField}
+              value={subtitle}
             />
-          </div>
-        </header>
-      }
-      key={locale}
-    >
-      <div className={styles.body}>
-        {record.table === 'research' ? (
-          <ResearchBody locale={locale} onChange={change} record={record} />
-        ) : null}
-        {record.table === 'positions' ? (
-          <PositionBody locale={locale} onChange={change} record={record} />
-        ) : null}
-        {record.table === 'awards' ? (
-          <AwardBody locale={locale} onChange={change} record={record} />
-        ) : null}
-        {attached}
-      </div>
-    </DetailLayout>
+            <div className={metaRow}>
+              <Toggle
+                icon={EyeIcon}
+                off={m.editor_draft()}
+                offIcon={EyeOffIcon}
+                on={m.editor_public()}
+                onChange={(visible) => change({ ...latest.current, wip: !visible })}
+                value={!record.wip}
+              />
+              {record.table === 'positions' ? (
+                <PositionKind
+                  onChange={(next) => {
+                    const current = latest.current;
+                    if (current.table === 'positions') {
+                      change({ ...current, kind: next });
+                    }
+                  }}
+                  value={record.kind}
+                />
+              ) : null}
+              {record.table === 'awards' ? (
+                <MonthField
+                  hue={hue}
+                  onChange={(date) => {
+                    const current = latest.current;
+                    if (current.table === 'awards') {
+                      change({ ...current, date });
+                    }
+                  }}
+                  value={record.date}
+                />
+              ) : (
+                <PeriodField
+                  end={record.end}
+                  hue={hue}
+                  onChange={(patch) => {
+                    const current = latest.current;
+                    if (current.table !== 'awards') {
+                      change(
+                        'start' in patch
+                          ? { ...current, start: patch.start }
+                          : { ...current, end: patch.ongoing ? null : patch.end },
+                      );
+                    }
+                  }}
+                  ongoing={record.end === null}
+                  start={record.start}
+                />
+              )}
+              <Slug
+                kind={kind}
+                moved={false}
+                onChange={(slug) => change({ ...latest.current, slug })}
+                original={original}
+                problem={slugProblem}
+                value={record.slug}
+              />
+              <Status status={slugProblem ? 'blocked' : status} />
+              <Remove
+                onRemove={async () => {
+                  clearTimeout(timer.current);
+                  blank.current = false;
+                  await deleteAdminRecord({ data: { slug: saved.current, table: record.table } });
+                  await navigate({ params: { kind }, to: '/admin/$kind' });
+                }}
+                title={recordTitle(record, 'ko')}
+              />
+            </div>
+          </header>
+        }
+        key={locale}
+      >
+        <div className={styles.body}>
+          {record.table === 'research' ? (
+            <ResearchBody locale={locale} onChange={change} record={record} />
+          ) : null}
+          {record.table === 'positions' ? (
+            <PositionBody locale={locale} onChange={change} record={record} />
+          ) : null}
+          {record.table === 'awards' ? (
+            <AwardBody locale={locale} onChange={change} record={record} />
+          ) : null}
+          {attached}
+        </div>
+      </DetailLayout>
+    </div>
   );
 }

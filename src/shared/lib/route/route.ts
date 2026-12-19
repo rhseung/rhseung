@@ -9,3 +9,9 @@ declare module '@tanstack/react-router' {
     wide?: boolean;
   }
 }
+
+declare module '@tanstack/history' {
+  interface HistoryState {
+    editor?: string;
+  }
+}

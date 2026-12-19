@@ -20,6 +20,7 @@ import { untitled } from '../model/entry';
 import { deleteAdminEntry, getAdminRevision, saveAdminEntry } from '../server/functions';
 import type { EditorHeading, EditorNav } from './document-editor';
 import { DocumentEditor } from './document-editor';
+import { historyScope, useEditHistory } from './edit-history';
 import type { RevisionRow } from './history-drawer';
 import { HistoryDrawer } from './history-drawer';
 import { ImageField } from './image-field';
@@ -70,6 +71,7 @@ const styles = {
   }),
   previewActions: css({ display: 'flex', flexWrap: 'wrap', gap: 'sm' }),
   previewNote: css({ color: 'text.neutral' }),
+  scope: css({ display: 'contents' }),
   sheet: css({ xl: { display: 'none' } }),
 };
 
@@ -105,6 +107,17 @@ function withBody(entry: AdminEntry, locale: Locale, body: JSONContent) {
   return entry.kind === 'projects'
     ? merge(entry, { body: { ...entry.body, [locale]: body } })
     : merge(entry, { body });
+}
+
+type EntryFields = Partial<DocumentEntry> | Partial<ProjectEntry>;
+
+function fieldsOf(entry: AdminEntry): EntryFields {
+  if (entry.kind === 'projects') {
+    const { body: _body, ...fields } = entry;
+    return fields;
+  }
+  const { body: _body, publishedAt: _publishedAt, ...fields } = entry;
+  return fields;
 }
 
 function saveRequest(entry: AdminEntry, original: string) {
@@ -175,9 +188,11 @@ function restored(entry: AdminEntry, revision: Revision) {
 export function AdminEditorPage({
   context,
   entry: initial,
+  identity,
 }: {
   context: EditorContext;
   entry: AdminEntry;
+  identity: string;
 }) {
   const navigate = useNavigate();
   const router = useRouter();
@@ -231,6 +246,7 @@ export function AdminEditorPage({
           void navigate({
             params: { kind: next.kind, slug: next.slug },
             replace: true,
+            state: (state) => ({ ...state, editor: identity }),
             to: '/admin/$kind/$slug',
           });
         }
@@ -238,7 +254,7 @@ export function AdminEditorPage({
       .catch(() => setStatus('failed'));
   };
 
-  const change = (next: AdminEntry) => {
+  const show = (next: AdminEntry) => {
     latest.current = next;
     setEntry(next);
     clearTimeout(timer.current);
@@ -248,6 +264,11 @@ export function AdminEditorPage({
       setStatus('saving');
       timer.current = setTimeout(() => save(next), 800);
     }
+  };
+  const history = useEditHistory<EntryFields>((fields) => show(merge(latest.current, fields)));
+  const change = (next: AdminEntry) => {
+    history.record(fieldsOf(latest.current), fieldsOf(next));
+    show(next);
   };
 
   useEffect(() => {
@@ -295,126 +316,131 @@ export function AdminEditorPage({
     ) : null;
   const shown: SaveStatus = slugProblem ? 'blocked' : status;
   return (
-    <DetailLayout
-      head={
-        <header className={styles.header}>
-          {entry.kind === 'projects' ? (
-            <div className={styles.locale}>
-              <Segmented<Locale>
-                aria-label={m.editor_language()}
-                items={[
-                  { label: m.editor_korean(), value: 'ko' },
-                  { label: m.editor_english(), value: 'en' },
-                ]}
-                onValueChange={setLocale}
-                value={locale}
-              />
-            </div>
-          ) : null}
-          <LineField
-            className={fieldStyles.title}
-            invalid={
-              status === 'blocked' &&
-              untitled(entry) &&
-              (entry.kind !== 'projects' || locale === 'ko')
-            }
-            label={m.editor_title()}
-            next={() => summaryField.current?.focus()}
-            onChange={(value) => change(withTexts(entry, locale, { title: value }))}
-            placeholder={m.editor_title()}
-            value={title}
-          />
-          <LineField
-            className={fieldStyles.summary}
-            label={m.editor_summary()}
-            next={() => document.querySelector<HTMLElement>('.ProseMirror')?.focus()}
-            onChange={(value) => change(withTexts(entry, locale, { summary: value }))}
-            placeholder={m.editor_summary_placeholder()}
-            ref={summaryField}
-            value={summary}
-          />
-          <MetaFields
-            context={context}
-            entry={entry}
-            history={
-              <HistoryDrawer
-                kind={entry.kind}
-                onPick={pickRevision}
-                picked={preview?.row.id}
-                slug={original}
-              />
-            }
-            onChange={(patch) => change(merge(entry, patch))}
-            onRemove={async () => {
-              clearTimeout(timer.current);
-              blank.current = false;
-              await deleteAdminEntry({ data: { kind: entry.kind, slug: saved.current } });
-              await navigate({ params: { kind: entry.kind }, to: '/admin/$kind' });
-            }}
-            original={original}
-            slugProblem={slugProblem}
-            title={title}
-          />
-        </header>
-      }
-      key={locale}
-      side={entries.length > 0 ? <SideToc active={active} entries={entries} onPick={pick} /> : null}
-    >
-      {fields ? <div className={styles.fields}>{fields}</div> : null}
-      {entries.length > 0 ? (
-        <div className={styles.sheet}>
-          <TocSheet active={active} entries={entries} onPick={pick} />
-        </div>
-      ) : null}
-      {preview ? (
-        <>
-          <div className={styles.preview} role="status">
-            <span>
-              {m.editor_history_viewing({
-                time: minuteLabel(Temporal.Instant.fromEpochMilliseconds(preview.row.createdAt)),
-              })}
-            </span>
-            <span className={styles.previewActions}>
-              <Button onClick={() => setPreview(null)} size="tiny" variant="soft">
-                {m.editor_history_leave()}
-              </Button>
-              <Button
-                disabled={typeof preview.revision === 'string'}
-                onClick={() => {
-                  if (typeof preview.revision !== 'string') {
-                    change(restored(latest.current, preview.revision.body));
-                    setPreview(null);
-                    setVersion((current) => current + 1);
-                  }
-                }}
-                size="tiny"
-                variant="solid"
-              >
-                {m.editor_history_restore()}
-              </Button>
-            </span>
+    <div className={styles.scope} {...{ [historyScope]: '' }}>
+      <DetailLayout
+        head={
+          <header className={styles.header}>
+            {entry.kind === 'projects' ? (
+              <div className={styles.locale}>
+                <Segmented<Locale>
+                  aria-label={m.editor_language()}
+                  items={[
+                    { label: m.editor_korean(), value: 'ko' },
+                    { label: m.editor_english(), value: 'en' },
+                  ]}
+                  onValueChange={setLocale}
+                  value={locale}
+                />
+              </div>
+            ) : null}
+            <LineField
+              className={fieldStyles.title}
+              invalid={
+                status === 'blocked' &&
+                untitled(entry) &&
+                (entry.kind !== 'projects' || locale === 'ko')
+              }
+              label={m.editor_title()}
+              next={() => summaryField.current?.focus()}
+              onChange={(value) => change(withTexts(entry, locale, { title: value }))}
+              placeholder={m.editor_title()}
+              value={title}
+            />
+            <LineField
+              className={fieldStyles.summary}
+              label={m.editor_summary()}
+              next={() => document.querySelector<HTMLElement>('.ProseMirror')?.focus()}
+              onChange={(value) => change(withTexts(entry, locale, { summary: value }))}
+              placeholder={m.editor_summary_placeholder()}
+              ref={summaryField}
+              value={summary}
+            />
+            <MetaFields
+              context={context}
+              entry={entry}
+              history={
+                <HistoryDrawer
+                  kind={entry.kind}
+                  onPick={pickRevision}
+                  picked={preview?.row.id}
+                  slug={original}
+                />
+              }
+              onChange={(patch) => change(merge(entry, patch))}
+              onRemove={async () => {
+                clearTimeout(timer.current);
+                blank.current = false;
+                await deleteAdminEntry({ data: { kind: entry.kind, slug: saved.current } });
+                await navigate({ params: { kind: entry.kind }, to: '/admin/$kind' });
+              }}
+              original={original}
+              slugProblem={slugProblem}
+              title={title}
+            />
+          </header>
+        }
+        key={locale}
+        side={
+          entries.length > 0 ? <SideToc active={active} entries={entries} onPick={pick} /> : null
+        }
+      >
+        {fields ? <div className={styles.fields}>{fields}</div> : null}
+        {entries.length > 0 ? (
+          <div className={styles.sheet}>
+            <TocSheet active={active} entries={entries} onPick={pick} />
           </div>
-          {preview.revision === 'loading' ? (
-            <Spinner />
-          ) : preview.revision === 'failed' ? (
-            <p className={styles.previewNote}>{m.editor_history_failed()}</p>
-          ) : preview.revision.tree ? (
-            <Markdown tree={preview.revision.tree} />
-          ) : (
-            <p className={styles.previewNote}>{m.editor_history_blank()}</p>
-          )}
-        </>
-      ) : (
-        <DocumentEditor
-          content={bodyOf(entry, locale)}
-          key={version}
-          notes={new Map(context.notes.map((note) => [note.slug, note.title]))}
-          onChange={(body) => change(withBody(latest.current, locale, body))}
-          onHeadings={(headings, next) => setOutline({ headings, nav: next })}
-          onUploadError={() => setStatus('uploadFailed')}
-          status={<Status status={shown} />}
-        />
-      )}
-    </DetailLayout>
+        ) : null}
+        {preview ? (
+          <>
+            <div className={styles.preview} role="status">
+              <span>
+                {m.editor_history_viewing({
+                  time: minuteLabel(Temporal.Instant.fromEpochMilliseconds(preview.row.createdAt)),
+                })}
+              </span>
+              <span className={styles.previewActions}>
+                <Button onClick={() => setPreview(null)} size="tiny" variant="soft">
+                  {m.editor_history_leave()}
+                </Button>
+                <Button
+                  disabled={typeof preview.revision === 'string'}
+                  onClick={() => {
+                    if (typeof preview.revision !== 'string') {
+                      change(restored(latest.current, preview.revision.body));
+                      setPreview(null);
+                      setVersion((current) => current + 1);
+                    }
+                  }}
+                  size="tiny"
+                  variant="solid"
+                >
+                  {m.editor_history_restore()}
+                </Button>
+              </span>
+            </div>
+            {preview.revision === 'loading' ? (
+              <Spinner />
+            ) : preview.revision === 'failed' ? (
+              <p className={styles.previewNote}>{m.editor_history_failed()}</p>
+            ) : preview.revision.tree ? (
+              <Markdown tree={preview.revision.tree} />
+            ) : (
+              <p className={styles.previewNote}>{m.editor_history_blank()}</p>
+            )}
+          </>
+        ) : (
+          <DocumentEditor
+            content={bodyOf(entry, locale)}
+            history={history.link}
+            key={version}
+            notes={new Map(context.notes.map((note) => [note.slug, note.title]))}
+            onChange={(body) => change(withBody(latest.current, locale, body))}
+            onHeadings={(headings, next) => setOutline({ headings, nav: next })}
+            onUploadError={() => setStatus('uploadFailed')}
+            status={<Status status={shown} />}
+          />
+        )}
+      </DetailLayout>
+    </div>
   );
 }
