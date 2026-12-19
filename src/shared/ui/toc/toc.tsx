@@ -36,6 +36,7 @@ const styles = {
   header: css({ alignItems: 'center', display: 'flex', justifyContent: 'space-between' }),
   sheet: css({
     '& a': {
+      _focusVisible: { outlineOffset: '-focus' },
       _hover: { bg: 'text.neutral.strong/6', color: 'text.neutral.strong' },
       borderRadius: 'md',
       color: 'text.neutral',
@@ -53,7 +54,7 @@ const styles = {
     overflowY: 'auto',
   }),
   side: css({
-    '& a': { color: 'text.neutral', paddingBlock: 'toc.item' },
+    '& a': { borderRadius: 'xs', color: 'text.neutral', paddingBlock: 'toc.item' },
     '& a:hover, & a[aria-current]': { color: 'text.neutral.strong' },
     '& a[aria-current]': { fontWeight: 'semibold' },
     '& a[data-depth="3"]': { paddingInlineStart: 'toc.indent' },
@@ -65,8 +66,10 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     insetBlockStart: 'page.top',
+    margin: '-xs',
     maxHeight: '[calc(100dvh - 80px)]',
     overflowY: 'auto',
+    padding: 'xs',
     position: 'sticky',
     scrollbarWidth: 'none',
   }),

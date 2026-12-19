@@ -61,7 +61,7 @@ const styles = {
 
 const cell = cva({
   base: {
-    _focusVisible: { boxShadow: 'field.selected' },
+    _focusVisible: { outlineOffset: '-focus' },
     alignItems: 'center',
     borderRadius: 'field.tiny',
     color: 'text.neutral.strong',
@@ -69,17 +69,23 @@ const cell = cva({
     display: 'flex',
     height: 'field',
     justifyContent: 'center',
-    outline: 'none',
     stateLayer: 'base',
   },
   variants: {
-    selected: { false: {}, true: { bg: 'bg.neutral.soft', boxShadow: 'field.selected' } },
+    selected: {
+      false: {},
+      true: {
+        _focusVisible: { outlineColor: 'bg.base', outlineOffset: '-xs' },
+        bg: 'bg.neutral.solid',
+        color: 'text.on.neutral.solid',
+      },
+    },
   },
 });
 
 const tile = css({
-  _focusVisible: { boxShadow: 'field.focus' },
-  '&[data-popup-open]': { boxShadow: 'field.focus' },
+  _focusVisible: { outline: '1.5px solid {colors.bg.scheme.solid}', outlineOffset: 'none' },
+  '&[data-popup-open]': { outline: '1.5px solid {colors.bg.scheme.solid}', outlineOffset: 'none' },
   alignItems: 'center',
   bg: 'bg.neutral.soft',
   borderRadius: 'field',

@@ -297,16 +297,7 @@ export default defineConfig({
           before: { value: '0 -6px 0 -4px {colors.bg.scheme.solid}' },
         },
         field: {
-          focus: {
-            value:
-              'inset 0 0 0 1px {colors.bg.scheme.solid}, 0 0 0 3px color-mix(in oklab, {colors.bg.scheme.solid} 28%, transparent)',
-          },
           invalid: { value: 'inset 0 0 0 1px {colors.border.danger}' },
-          invalidFocus: {
-            value:
-              'inset 0 0 0 1px {colors.border.danger}, 0 0 0 3px color-mix(in oklab, {colors.border.danger} 28%, transparent)',
-          },
-          selected: { value: 'inset 0 0 0 1.5px {colors.bg.scheme.solid}' },
         },
         hairline: themed(
           'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 9%, transparent)',
