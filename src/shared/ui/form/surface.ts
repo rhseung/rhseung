@@ -3,10 +3,6 @@ import { css, cva } from 'styled-system/css';
 
 export const surface = cva({
   base: {
-    '&:focus-within, &:focus-visible': {
-      outline: '1.5px solid {colors.bg.scheme.solid}',
-      outlineOffset: 'none',
-    },
     '&:has(:disabled), &[data-disabled]': { cursor: 'not-allowed', opacity: 'disabled' },
     '&:has([aria-invalid=true]), &[data-invalid]': { boxShadow: 'field.invalid' },
     '&:has([aria-invalid=true]):focus-within': { outlineColor: 'border.danger' },
@@ -16,6 +12,7 @@ export const surface = cva({
     borderRadius: 'field',
     color: 'text.neutral.strong',
     display: 'flex',
+    focusRing: 'within',
     gap: 'sm',
     height: 'field',
     minWidth: 'zero',

@@ -38,6 +38,7 @@ const styles = {
     display: 'grid',
     gap: 'picker.gap',
     gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+    padding: 'xs',
   }),
   empty: css({
     color: 'text.neutral',
@@ -56,12 +57,11 @@ const styles = {
   }),
   popup: css({ gap: 'xs', width: 'picker' }),
   preview: css({ display: 'inline-block', flex: 'none', height: 'icon', width: 'icon' }),
-  scroll: css({ maxHeight: 'picker.list' }),
+  scroll: css({ margin: '-xs', maxHeight: 'picker.list' }),
 };
 
 const cell = cva({
   base: {
-    _focusVisible: { outlineOffset: '-focus' },
     alignItems: 'center',
     borderRadius: 'field.tiny',
     color: 'text.neutral.strong',
@@ -75,7 +75,6 @@ const cell = cva({
     selected: {
       false: {},
       true: {
-        _focusVisible: { outlineColor: 'bg.base', outlineOffset: '-xs' },
         bg: 'bg.neutral.solid',
         color: 'text.on.neutral.solid',
       },
@@ -84,8 +83,6 @@ const cell = cva({
 });
 
 const tile = css({
-  _focusVisible: { outline: '1.5px solid {colors.bg.scheme.solid}', outlineOffset: 'none' },
-  '&[data-popup-open]': { outline: '1.5px solid {colors.bg.scheme.solid}', outlineOffset: 'none' },
   alignItems: 'center',
   bg: 'bg.neutral.soft',
   borderRadius: 'field',
@@ -93,6 +90,7 @@ const tile = css({
   cursor: 'pointer',
   display: 'flex',
   flex: 'none',
+  focusRing: 'visible',
   height: 'field',
   justifyContent: 'center',
   outline: 'none',

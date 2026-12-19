@@ -56,7 +56,7 @@ const ink = css({
 
 const segment = cva({
   base: {
-    _focusVisible: { outlineOffset: '-focus' },
+    _focusVisible: { color: 'text.neutral.strong', zIndex: 'raised' },
     _hover: { color: 'text.neutral.strong' },
     alignItems: 'center',
     bg: 'transparent',

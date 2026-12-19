@@ -6,7 +6,6 @@ import CheckIcon from '~icons/keyline-icons/check';
 const styles = {
   box: css({
     _disabled: { cursor: 'not-allowed', opacity: 'disabled' },
-    _focusVisible: { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: 'focus' },
     '&[data-checked]': { bg: 'bg.neutral.solid', boxShadow: 'none' },
     alignItems: 'center',
     bg: 'bg.base',
@@ -16,6 +15,7 @@ const styles = {
     cursor: 'pointer',
     display: 'inline-flex',
     flex: 'none',
+    focusRing: 'visible',
     height: 'icon',
     justifyContent: 'center',
     width: 'icon',

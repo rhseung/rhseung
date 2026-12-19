@@ -79,13 +79,13 @@ const styles = {
 
 export const metaItem = cva({
   base: {
-    _focusVisible: { outline: '1.5px solid {colors.bg.scheme.solid}', outlineOffset: 'none' },
     '&[data-popup-open]': { bg: 'bg.neutral.soft' },
     '& > svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
     alignItems: 'center',
     borderRadius: 'field.tiny',
     color: 'inherit',
     display: 'inline-flex',
+    focusRing: 'visible',
     gap: 'control.gap',
     height: 'field.tiny',
     outline: 'none',
@@ -96,8 +96,8 @@ export const metaItem = cva({
     as: {
       control: { cursor: 'pointer' },
       field: {
-        _focusWithin: { outline: '1.5px solid {colors.bg.scheme.solid}', outlineOffset: 'none' },
         cursor: 'text',
+        focusRing: 'within',
       },
     },
     invalid: {

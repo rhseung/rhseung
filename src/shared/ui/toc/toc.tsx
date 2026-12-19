@@ -36,7 +36,6 @@ const styles = {
   header: css({ alignItems: 'center', display: 'flex', justifyContent: 'space-between' }),
   sheet: css({
     '& a': {
-      _focusVisible: { outlineOffset: '-focus' },
       _hover: { bg: 'text.neutral.strong/6', color: 'text.neutral.strong' },
       borderRadius: 'md',
       color: 'text.neutral',
@@ -51,7 +50,9 @@ const styles = {
       textStyle: 'block.toc.sheetSub',
     },
     flex: '1',
+    margin: '-xs',
     overflowY: 'auto',
+    padding: 'xs',
   }),
   side: css({
     '& a': { borderRadius: 'xs', color: 'text.neutral', paddingBlock: 'toc.item' },

@@ -148,7 +148,11 @@ export default defineConfig({
   globalCss: disjoint(
     {
       '::selection': { bg: 'border.scheme', color: 'text.neutral.strong' },
-      ':focus-visible': { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: '2px' },
+      ':focus-visible': {
+        outline: '2px solid {colors.bg.scheme.solid}',
+        outlineOffset: '{spacing.focus}',
+      },
+      ':where(:focus-visible)': { borderRadius: 'xs' },
       '@media print': {
         '[data-print-hide]': { display: 'none !important' },
         body: { bg: 'bg.paper' },
@@ -1088,7 +1092,7 @@ export default defineConfig({
           query: { value: '14px' },
           top: { value: 'min(14dvh, 120px)' },
         },
-        segment: { gap: { value: '2px' }, inline: { value: '12px' }, inset: { value: '3px' } },
+        segment: { gap: { value: '2px' }, inline: { value: '12px' }, inset: { value: '4px' } },
         sheet: { end: { value: '20px' }, grab: { value: '10px' } },
         sm: { value: '8px' },
         sortable: { handle: { value: 'calc({sizes.control} + {spacing.sm})' } },
@@ -1113,6 +1117,16 @@ export default defineConfig({
   },
   utilities: {
     extend: {
+      focusRing: {
+        transform(value: 'visible' | 'within') {
+          const ring = {
+            outline: '2px solid {colors.bg.scheme.solid}',
+            outlineOffset: '{spacing.focus}',
+          };
+          return value === 'within' ? { '&:focus-within': ring } : { '&:focus-visible': ring };
+        },
+        values: ['visible', 'within'],
+      },
       stateLayer: {
         transform(value: 'base' | 'solid') {
           const hover = value === 'solid' ? 'opacity.solidHover' : 'opacity.hover';

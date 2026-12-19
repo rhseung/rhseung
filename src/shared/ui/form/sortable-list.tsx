@@ -6,7 +6,6 @@ import PlusIcon from '~icons/keyline-icons/plus';
 
 const styles = {
   add: css({
-    _focusVisible: { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: 'focus' },
     '& svg': { flex: 'none', height: 'icon', width: 'icon' },
     alignItems: 'center',
     borderColor: 'border.neutral.strong',
@@ -16,6 +15,7 @@ const styles = {
     color: 'text.neutral',
     cursor: 'pointer',
     display: 'flex',
+    focusRing: 'visible',
     gap: 'control.gap',
     height: 'field',
     justifyContent: 'center',
@@ -24,7 +24,6 @@ const styles = {
     width: 'full',
   }),
   handle: css({
-    _focusVisible: { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: 'focus' },
     '& svg': { height: 'icon', width: 'icon' },
     alignItems: 'center',
     borderRadius: 'field.tiny',
@@ -32,6 +31,7 @@ const styles = {
     cursor: 'grab',
     display: 'inline-flex',
     flex: 'none',
+    focusRing: 'visible',
     height: 'control',
     justifyContent: 'center',
     stateLayer: 'base',

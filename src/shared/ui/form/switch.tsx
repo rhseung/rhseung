@@ -5,7 +5,6 @@ import { css } from 'styled-system/css';
 const styles = {
   root: css({
     _disabled: { cursor: 'not-allowed', opacity: 'disabled' },
-    _focusVisible: { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: 'focus' },
     '&[data-checked]': { bg: 'bg.scheme.deep' },
     bg: 'text.neutral.strong/16',
     borderRadius: 'full',
@@ -13,6 +12,7 @@ const styles = {
     cursor: 'pointer',
     display: 'inline-flex',
     flex: 'none',
+    focusRing: 'visible',
     height: 'switch.height',
     padding: 'switch.inset',
     transitionDuration: 'fast',

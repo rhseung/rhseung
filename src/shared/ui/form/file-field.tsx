@@ -8,7 +8,6 @@ import { Spinner } from '../pending';
 
 const drop = cva({
   base: {
-    _focusVisible: { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: 'focus' },
     '&[data-dragging]': { bg: 'bg.scheme.soft', borderColor: 'bg.scheme.solid' },
     alignContent: 'center',
     borderColor: 'border.neutral.strong',
@@ -18,6 +17,7 @@ const drop = cva({
     color: 'text.neutral.strong',
     cursor: 'pointer',
     display: 'grid',
+    focusRing: 'visible',
     gap: 'xs',
     justifyItems: 'center',
     minHeight: 'field.drop',
