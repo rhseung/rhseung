@@ -200,7 +200,10 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
     });
     setWidth(Math.ceil(Math.max(...widths)) + pad * 2);
   };
-  useLayoutEffect(measure, [sections]);
+  useLayoutEffect(() => {
+    measure();
+    void document.fonts.ready.then(measure);
+  }, [sections]);
   const expand = () => {
     measure();
     setLit(shown);
