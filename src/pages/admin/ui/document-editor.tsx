@@ -54,6 +54,10 @@ const styles = {
     overflowX: 'auto',
     position: 'sticky',
     scrollbarWidth: 'none',
+    xlDown: {
+      marginInlineStart: 'none',
+      maxWidth: '[calc(100% - var(--sizes-control-touch) - var(--spacing-sm))]',
+    },
     zIndex: 'raised',
   }),
 };

@@ -42,6 +42,7 @@ const styles = {
     columnGap: 'detail.card',
     display: 'inline-flex',
     marginInlineStart: 'auto',
+    smDown: { marginInlineStart: 'none' },
   }),
   group: css({
     '&[data-invalid]': { color: 'text.on.danger.soft' },
@@ -49,6 +50,7 @@ const styles = {
     alignItems: 'center',
     display: 'inline-flex',
     gap: 'control.gap',
+    paddingInlineStart: 'sm',
   }),
   groupIcon: css({ flex: 'none', height: 'icon.tiny', width: 'icon.tiny' }),
   input: css({
@@ -64,12 +66,11 @@ const styles = {
   prefix: css({ color: 'text.neutral.subtle', userSelect: 'none' }),
   remove: css({ _hover: { color: 'text.danger' }, marginInlineStart: 'auto' }),
   row: css({
-    '& > :first-child': { marginInlineStart: '-sm' },
-    '& > :last-child': { marginInlineEnd: '-sm' },
     color: 'text.neutral',
     columnGap: 'xs',
     display: 'flex',
     flexWrap: 'wrap',
+    marginInline: '-sm',
     rowGap: 'xs',
     textStyle: 'detail.meta',
   }),
