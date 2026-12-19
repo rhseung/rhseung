@@ -202,6 +202,7 @@ export function AdminEditorPage({
   const latest = useRef(initial);
   const saved = useRef(initial.slug);
   const blank = useRef(untitled(initial));
+  const left = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const problemOf = (next: AdminEntry, from: string): SlugProblem =>
     next.slug.replaceAll('-', '') === ''
@@ -245,17 +246,20 @@ export function AdminEditorPage({
     }
   };
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
       clearTimeout(timer.current);
-      if (blank.current) {
-        void deleteAdminEntry({ data: { kind: latest.current.kind, slug: saved.current } }).then(
-          async () => router.invalidate(),
-        );
-      }
-    },
-    [router],
-  );
+      setTimeout(() => {
+        if (left.current && blank.current) {
+          void deleteAdminEntry({ data: { kind: latest.current.kind, slug: saved.current } }).then(
+            async () => router.invalidate(),
+          );
+        }
+      });
+    };
+  }, [router]);
 
   const pickRevision = (row: RevisionRow) => {
     setPreview({ revision: 'loading', row });

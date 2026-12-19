@@ -253,6 +253,7 @@ export function RecordEditorPage({
   const latest = useRef(initial);
   const saved = useRef(initial.slug);
   const blank = useRef(recordUntitled(initial));
+  const left = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { hue } = adminKinds[kind];
   const problemOf = (next: AdminRecord, from: string): SlugProblem =>
@@ -294,17 +295,20 @@ export function RecordEditorPage({
     }
   };
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
       clearTimeout(timer.current);
-      if (blank.current) {
-        void deleteAdminRecord({
-          data: { slug: saved.current, table: latest.current.table },
-        }).then(async () => router.invalidate());
-      }
-    },
-    [router],
-  );
+      setTimeout(() => {
+        if (left.current && blank.current) {
+          void deleteAdminRecord({
+            data: { slug: saved.current, table: latest.current.table },
+          }).then(async () => router.invalidate());
+        }
+      });
+    };
+  }, [router]);
 
   const title = recordTitle(record, locale);
   const subtitle = subtitleOf(record, locale);
