@@ -75,9 +75,11 @@ const dialItems: DialItem[] = [
 function publicPath(kind: AdminKindId | undefined, slug: string | undefined) {
   switch (kind) {
     case 'notes':
-    case 'posts':
-    case 'projects': {
+    case 'posts': {
       return slug ? `/${kind}/${slug}` : `/${kind}`;
+    }
+    case 'projects': {
+      return slug ? `/projects#${slug}` : '/projects';
     }
     case 'career':
     case 'research': {

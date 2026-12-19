@@ -27,7 +27,9 @@ function searchGroups(locale: Locale): SearchGroup[] {
           {
             items: section.entries.list(locale).map((entry) => ({
               icon: section.icon,
-              params: { slug: entry.slug },
+              ...('anchor' in section.entries
+                ? { hash: entry.slug, params: {} }
+                : { params: { slug: entry.slug } }),
               terms: [entry.title, ...entry.terms].join(' ').toLowerCase(),
               title: entry.title,
               to: section.entries.path,

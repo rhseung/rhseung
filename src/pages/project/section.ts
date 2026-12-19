@@ -5,6 +5,7 @@ import { m } from '@/shared/i18n';
 
 export const section = defineSection({
   entries: {
+    anchor: true,
     list: (locale) =>
       projects.map((project) => ({
         slug: project.slug,
@@ -15,7 +16,7 @@ export const section = defineSection({
         ],
         title: project.title[locale],
       })),
-    path: '/projects/$slug',
+    path: '/projects',
   },
   hue: 'blue',
   icon: FolderIcon,

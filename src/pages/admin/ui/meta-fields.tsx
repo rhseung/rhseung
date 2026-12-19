@@ -381,17 +381,17 @@ export function normalizeSlug(value: string) {
 export type SlugProblem = 'empty' | 'taken' | undefined;
 
 export function Slug({
-  kind,
   moved,
   onChange,
   original,
+  prefix,
   problem,
   value,
 }: {
-  kind: string;
   moved: boolean;
   onChange: (slug: string) => void;
   original: string;
+  prefix: string;
   problem: SlugProblem;
   value: string;
 }) {
@@ -402,13 +402,13 @@ export function Slug({
       : problem === 'empty'
         ? m.editor_slug_empty()
         : moved
-          ? m.editor_slug_moved({ from: `/${kind}/${original}` })
+          ? m.editor_slug_moved({ from: `${prefix}${original}` })
           : undefined;
   const field = (
     <span className={styles.group} data-invalid={invalid ? '' : undefined}>
       <LinkIcon aria-hidden className={styles.groupIcon} />
       <span className={styles.slug}>
-        <span className={styles.prefix}>/{kind}/</span>
+        <span className={styles.prefix}>{prefix}</span>
         <label className={metaItem({ as: 'field', invalid, tight: true })}>
           <input
             aria-invalid={invalid}
@@ -502,10 +502,10 @@ export function MetaFields({
         </>
       )}
       <Slug
-        kind={entry.kind}
         moved={(published || (entry.kind === 'projects' && !entry.wip)) && entry.slug !== original}
         onChange={(slug) => onChange({ slug })}
         original={original}
+        prefix={entry.kind === 'projects' ? '/projects#' : `/${entry.kind}/`}
         problem={slugProblem}
         value={entry.slug}
       />

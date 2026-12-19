@@ -12,6 +12,7 @@ import { Kbd } from '@/shared/ui/kbd';
 import { Tooltip } from '@/shared/ui/tooltip';
 
 export interface SearchEntry {
+  hash?: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   meta?: string;
   params: { slug?: string };
@@ -255,7 +256,11 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
 
   const go = (entry: SearchEntry) => {
     setOpen(false);
-    void navigate({ params: entry.params, to: entry.to });
+    void navigate({
+      ...(entry.hash === undefined ? null : { hash: entry.hash }),
+      params: entry.params,
+      to: entry.to,
+    });
   };
 
   return (
@@ -323,7 +328,7 @@ export function SearchDialog({ groups }: { groups: SearchGroup[] }) {
                         {(entry: SearchEntry) => (
                           <Autocomplete.Item
                             className={styles.item}
-                            key={`${entry.to}:${entry.params.slug ?? ''}`}
+                            key={`${entry.to}:${entry.params.slug ?? entry.hash ?? ''}`}
                             onClick={() => go(entry)}
                             value={entry}
                           >

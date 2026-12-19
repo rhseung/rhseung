@@ -5,6 +5,8 @@ import type { TaxonomyItem } from './taxonomy';
 
 export const editableKinds = ['notes', 'posts', 'projects'] as const;
 export type EditableKind = (typeof editableKinds)[number];
+export const documentKinds = ['notes', 'posts'] as const;
+export type DocumentKind = (typeof documentKinds)[number];
 
 export function isEditableKind(kind: string): kind is EditableKind {
   return editableKinds.some((each) => each === kind);
@@ -37,7 +39,6 @@ export const documentInput = z.object({
 });
 
 export const projectInput = z.object({
-  body: z.object({ en: z.optional(document), ko: z.optional(document) }),
   category: z.string(),
   cover: z.nullable(z.string()),
   end: z.nullable(yearMonth),
@@ -52,7 +53,7 @@ export const projectInput = z.object({
 });
 
 export const saveInput = z.discriminatedUnion('kind', [
-  z.object({ input: documentInput, kind: z.enum(['notes', 'posts']), original: z.string() }),
+  z.object({ input: documentInput, kind: z.enum(documentKinds), original: z.string() }),
   z.object({ input: projectInput, kind: z.literal('projects'), original: z.string() }),
 ]);
 

@@ -30,7 +30,6 @@ export interface DocumentInput {
 }
 
 export interface ProjectInput {
-  body: Partial<Localized<JSONContent>>;
   category: string;
   cover: null | string;
   end: null | YearMonth;
@@ -57,7 +56,7 @@ export const revisionLimit = 100;
 
 function revisionWrites(
   db: Database,
-  table: 'notes' | 'posts' | 'projects',
+  table: DocumentTable,
   original: string,
   slug: string,
   body: string,
@@ -142,24 +141,9 @@ export function documentWrites(
   ] as const;
 }
 
-export function projectWrites(
-  db: Database,
-  original: string,
-  input: ProjectInput,
-  latest: LatestRevision | undefined,
-  now: Temporal.Instant,
-) {
+export function projectWrites(db: Database, original: string, input: ProjectInput) {
   return [
     db.update(projects).set(input).where(eq(projects.slug, original)),
-    ...revisionWrites(
-      db,
-      'projects',
-      original,
-      input.slug,
-      JSON.stringify(input.body),
-      latest,
-      now,
-    ),
     ...relinkWrites(db, 'projects', original, input.slug),
   ] as const;
 }

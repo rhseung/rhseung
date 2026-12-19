@@ -8,7 +8,7 @@ import { Temporal } from '@/shared/lib/temporal';
 import { IconButton } from '@/shared/ui/button';
 import { Drawer } from '@/shared/ui/drawer';
 import { Spinner } from '@/shared/ui/pending';
-import type { EditableKind } from '../model/entry';
+import type { DocumentKind } from '../model/entry';
 import { listAdminRevisions } from '../server/functions';
 import { metaItem } from './meta-fields';
 
@@ -52,7 +52,7 @@ export function HistoryDrawer({
   picked,
   slug,
 }: {
-  kind: EditableKind;
+  kind: DocumentKind;
   onPick: (row: RevisionRow) => void;
   picked: number | undefined;
   slug: string;

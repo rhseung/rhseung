@@ -442,10 +442,10 @@ export function RecordEditorPage({
                 />
               )}
               <Slug
-                kind={kind}
                 moved={false}
                 onChange={(slug) => change({ ...latest.current, slug })}
                 original={original}
+                prefix={`/${kind}/`}
                 problem={slugProblem}
                 value={record.slug}
               />

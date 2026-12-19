@@ -28,7 +28,6 @@ declare module 'virtual:content' {
   export const postBodies: Record<string, RenderedBody>;
   export const posts: PostEntry[];
   export const projectCategories: ProjectCategory[];
-  export const projectBodies: Record<string, Partial<Localized<Root>>>;
   export const projects: Project[];
   export const redirects: Redirect[];
   export const relations: Relation[];

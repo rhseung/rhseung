@@ -11,7 +11,6 @@ function project(
   { pinned = false, summary = '', title = slug } = {},
 ): Project {
   return {
-    body: {},
     category: 'lab',
     cover: null,
     createdAt: now,

@@ -29,7 +29,6 @@ export {
   positions,
   postBodies,
   posts,
-  projectBodies,
   projectCategories,
   projects,
   redirects,
