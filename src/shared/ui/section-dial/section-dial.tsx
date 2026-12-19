@@ -20,7 +20,7 @@ type DialStyle = CSSProperties &
 
 const tap = 4;
 const hold = 350;
-const margin = 8;
+const margin = 4;
 
 const motion = {
   _motionReduce: { transitionDuration: 'instant' },
