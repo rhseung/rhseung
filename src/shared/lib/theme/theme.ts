@@ -82,7 +82,9 @@ export function cycleThemeMode() {
     apply();
     return;
   }
-  document.startViewTransition({ types: ['theme'], update: () => flushSync(apply) });
+  document
+    .startViewTransition({ types: ['theme'], update: () => flushSync(apply) })
+    .ready.catch(() => undefined);
 }
 
 export function useThemeMode() {
