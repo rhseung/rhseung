@@ -2,7 +2,6 @@ import { useLocation, useNavigate } from '@tanstack/react-router';
 import type { ComponentType, CSSProperties, PointerEvent, SVGProps } from 'react';
 import { useId, useRef, useState } from 'react';
 import { css, cva } from 'styled-system/css';
-import ChevronsUpDownIcon from '~icons/keyline-icons/chevrons-up-down';
 import { m } from '@/shared/i18n';
 import type { TransitionType } from '@/shared/lib/transition';
 import type { Hue } from '@/shared/styles/palette';
@@ -35,7 +34,7 @@ const shell = cva({
     backdropBlur: 'glass',
     backdropFilter: 'auto',
     bg: 'bg.glass',
-    borderRadius: 'full',
+    borderRadius: 'control',
     cornerShape: 'round',
     cursor: 'pointer',
     height: 'control',
@@ -44,13 +43,13 @@ const shell = cva({
     overflow: 'hidden',
     position: 'absolute',
     touchAction: 'none',
-    transitionProperty: 'inset, width, height, border-radius, box-shadow',
+    transitionProperty: 'inset, width, height, border-radius, box-shadow, filter',
     width: 'full',
     zIndex: 'popup',
   },
   variants: {
     open: {
-      false: {},
+      false: { _hover: { filter: '[brightness(1.08)]' } },
       true: {
         borderRadius: 'panel',
         boxShadow: 'popup',
@@ -89,25 +88,6 @@ const item = cva({
 });
 
 const styles = {
-  chevron: css({
-    _motionReduce: { transitionDuration: 'instant' },
-    '[data-dial]:not([data-open]):is(:hover, :has(:focus-visible)) &': { opacity: 'visible' },
-    '[data-dial][data-neutral] &': { color: 'text.neutral.strong' },
-    color: 'text.on.scheme.deep',
-    height: 'icon.tiny',
-    insetBlockEnd: 'none',
-    insetBlockStart: 'none',
-    insetInlineEnd: 'control.inline.tiny',
-    marginBlock: 'auto',
-    opacity: 'hidden',
-    pointerEvents: 'none',
-    position: 'absolute',
-    transitionDuration: 'normal',
-    transitionProperty: 'opacity',
-    transitionTimingFunction: 'settle',
-    width: 'icon.tiny',
-    zIndex: 'popup',
-  }),
   combo: css({
     alignItems: 'center',
     color: 'transparent',
@@ -133,7 +113,6 @@ const styles = {
   icon: css({ flex: 'none', height: 'icon', width: 'icon' }),
   list: css({
     ...motion,
-    '[data-dial]:not([data-open]) &': { minWidth: '[calc(100% + 2 * var(--spacing-xs))]' },
     alignItems: 'stretch',
     display: 'flex',
     flexDirection: 'column',
@@ -142,19 +121,6 @@ const styles = {
     padding: 'xs',
     position: 'absolute',
     transitionProperty: 'transform',
-  }),
-  room: css({
-    _motionReduce: { transitionDuration: 'instant' },
-    '[data-dial]:not([data-open]):is(:hover, :has(:focus-visible)) &': {
-      marginInlineStart: '-xs',
-      width: 'icon.tiny',
-    },
-    flex: 'none',
-    marginInlineStart: '-sm',
-    transitionDuration: 'normal',
-    transitionProperty: 'width, margin',
-    transitionTimingFunction: 'settle',
-    width: 'zero',
   }),
 };
 
@@ -256,7 +222,6 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
     <span
       className={styles.dial}
       data-dial=""
-      data-neutral={section.hue === undefined ? '' : undefined}
       data-open={open ? '' : undefined}
       data-scheme={section.hue ?? 'neutral'}
       ref={dial}
@@ -295,7 +260,6 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
         tabIndex={0}
       >
         <Face section={section} />
-        <span className={styles.room} />
       </span>
       <span
         className={shell({ open })}
@@ -378,7 +342,6 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
           ))}
         </span>
       </span>
-      <ChevronsUpDownIcon aria-hidden className={styles.chevron} />
     </span>
   );
 }

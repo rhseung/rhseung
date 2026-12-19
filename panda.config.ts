@@ -913,6 +913,7 @@ export default defineConfig({
         '3xl': { value: '32px' },
         activity: { value: '45%' },
         code: { value: '0.36em' },
+        control: { value: 'calc({sizes.control} / 2)' },
         field: { DEFAULT: { value: '16px' }, tiny: { value: '12px' } },
         full: { value: '999px' },
         grab: { value: '2px' },
