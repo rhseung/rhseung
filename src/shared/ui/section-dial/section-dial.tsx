@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import type { ComponentType, CSSProperties, PointerEvent, SVGProps } from 'react';
-import { useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { css, cva } from 'styled-system/css';
 import { m } from '@/shared/i18n';
 import type { TransitionType } from '@/shared/lib/transition';
@@ -14,7 +14,9 @@ export interface DialItem {
   path: string;
 }
 
-type DialStyle = CSSProperties & Record<'--dial-count', number> & Record<'--dial-width', string>;
+type DialStyle = CSSProperties &
+  Record<'--dial-count', number> &
+  Partial<Record<'--dial-width', string>>;
 
 const tap = 4;
 const hold = 350;
@@ -28,9 +30,6 @@ const motion = {
 const shell = cva({
   base: {
     ...motion,
-    backdropBlur: 'glass',
-    backdropFilter: 'auto',
-    bg: 'bg.glass',
     borderRadius: 'control',
     cornerShape: 'round',
     cursor: 'pointer',
@@ -57,6 +56,25 @@ const shell = cva({
         width: 'var(--dial-width)',
       },
     },
+  },
+});
+
+const glass = cva({
+  base: {
+    ...motion,
+    backdropBlur: 'glass',
+    backdropFilter: 'auto',
+    bg: 'bg.glass',
+    height: '[calc(var(--dial-count) * var(--sizes-control) + 2 * var(--spacing-xs))]',
+    insetBlockStart: '-xs',
+    insetInlineStart: '-xs',
+    pointerEvents: 'none',
+    position: 'absolute',
+    transitionProperty: 'inset',
+    width: '[var(--dial-width, calc(100% + 2 * var(--spacing-xs)))]',
+  },
+  variants: {
+    open: { false: {}, true: { insetBlockStart: 'none', insetInlineStart: 'none' } },
   },
 });
 
@@ -167,7 +185,7 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
     setOpen(false);
     setLit(shown);
   };
-  const expand = () => {
+  const measure = () => {
     const rows = [...(list.current?.children ?? [])];
     const pad = list.current ? Number.parseFloat(getComputedStyle(list.current).paddingLeft) : 0;
     const range = document.createRange();
@@ -181,6 +199,13 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
       );
     });
     setWidth(Math.ceil(Math.max(...widths)) + pad * 2);
+  };
+  useLayoutEffect(() => {
+    measure();
+    void document.fonts.ready.then(measure);
+  }, [sections]);
+  const expand = () => {
+    measure();
     setLit(shown);
     setOpen(true);
   };
@@ -214,7 +239,7 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
 
   const vars: DialStyle = {
     '--dial-count': sections.length,
-    '--dial-width': `${String(width)}px`,
+    ...(width > 0 ? { '--dial-width': `${String(width)}px` } : null),
   };
 
   if (!section) {
@@ -316,6 +341,7 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
           }
         }}
       >
+        <span aria-hidden className={glass({ open })} />
         <span
           aria-hidden={!open}
           className={styles.list}
