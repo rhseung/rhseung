@@ -1,6 +1,6 @@
 import { createRootRoute, HeadContent, ScriptOnce, Scripts } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { getLocale } from '@/shared/i18n';
+import { getLocale, m } from '@/shared/i18n';
 import { themeScript } from '@/shared/lib/theme';
 import globalCss from '@/shared/styles/global.css?url';
 import numericFontCss from '@/shared/styles/numeric-font.gen.css?url';
@@ -20,9 +20,9 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf8' },
       { content: 'width=device-width, initial-scale=1', name: 'viewport' },
-      { title: '류현승' },
-      { content: '류현승', property: 'og:site_name' },
-      { content: '류현승', property: 'og:title' },
+      { title: m.site_name() },
+      { content: m.site_name(), property: 'og:site_name' },
+      { content: m.site_name(), property: 'og:title' },
       { content: 'website', property: 'og:type' },
       { content: 'https://rhseung.me/og.png', property: 'og:image' },
       { content: '1200', property: 'og:image:width' },
