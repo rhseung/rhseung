@@ -95,10 +95,7 @@ export const metaItem = cva({
   variants: {
     as: {
       control: { cursor: 'pointer' },
-      field: {
-        cursor: 'text',
-        focusRing: 'within',
-      },
+      field: { '&:has(input:focus)': { boxShadow: 'control.outline' }, cursor: 'text' },
     },
     invalid: {
       false: {},

@@ -4,15 +4,17 @@ import { css, cva } from 'styled-system/css';
 export const surface = cva({
   base: {
     '&:has(:disabled), &[data-disabled]': { cursor: 'not-allowed', opacity: 'disabled' },
-    '&:has([aria-invalid=true]), &[data-invalid]': { boxShadow: 'field.invalid' },
-    '&:has([aria-invalid=true]):focus-within': { outlineColor: 'border.danger' },
+    '&:has([aria-invalid=true]), &[data-invalid], &:has([aria-invalid=true]:focus)': {
+      boxShadow: 'field.invalid',
+    },
+    '&:has(input:focus, textarea:focus)': { boxShadow: 'control.outline' },
     '& [data-affix]': { color: 'text.neutral', flex: 'none' },
     '& svg': { color: 'text.neutral', flex: 'none', height: 'icon', width: 'icon' },
     alignItems: 'center',
     borderRadius: 'field',
     color: 'text.neutral.strong',
     display: 'flex',
-    focusRing: 'within',
+    focusRing: 'visible',
     gap: 'sm',
     height: 'field',
     minWidth: 'zero',

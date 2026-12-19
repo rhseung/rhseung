@@ -1118,14 +1118,15 @@ export default defineConfig({
   utilities: {
     extend: {
       focusRing: {
-        transform(value: 'visible' | 'within') {
-          const ring = {
-            outline: '2px solid {colors.bg.scheme.solid}',
-            outlineOffset: '{spacing.focus}',
+        transform() {
+          return {
+            '&:focus-visible': {
+              outline: '2px solid {colors.bg.scheme.solid}',
+              outlineOffset: '{spacing.focus}',
+            },
           };
-          return value === 'within' ? { '&:focus-within': ring } : { '&:focus-visible': ring };
         },
-        values: ['visible', 'within'],
+        values: ['visible'],
       },
       stateLayer: {
         transform(value: 'base' | 'solid') {
