@@ -127,12 +127,14 @@ export function MonthPicker({
   extra,
   hue,
   onChange,
+  onOpenChange,
   trigger,
   value,
 }: {
   extra?: (close: () => void) => ReactNode;
   hue: Hue | undefined;
   onChange: (value: Temporal.PlainYearMonth) => void;
+  onOpenChange?: (open: boolean) => void;
   trigger: ReactNode;
   value: Temporal.PlainYearMonth | undefined;
 }) {
@@ -145,6 +147,7 @@ export function MonthPicker({
       hue={hue}
       onOpenChange={(next) => {
         setOpen(next);
+        onOpenChange?.(next);
         if (next) {
           setYear((value ?? now).year);
         }

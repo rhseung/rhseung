@@ -241,6 +241,8 @@ export function PeriodField({
 }) {
   const from = toMonth(start);
   const to = toMonth(end);
+  const [choosingEnd, setChoosingEnd] = useState(false);
+  const shownOngoing = ongoing && !choosingEnd;
   return (
     <span className={styles.group}>
       <CalendarIcon aria-hidden className={styles.groupIcon} />
@@ -262,9 +264,10 @@ export function PeriodField({
           <label className={pickerFoot}>
             {m.editor_ongoing()}
             <Switch
-              checked={ongoing}
+              checked={shownOngoing}
               onCheckedChange={(next) => {
-                onChange({ end: null, ongoing: next });
+                setChoosingEnd(!next);
+                onChange({ end: next ? null : end, ongoing: next });
                 if (next) {
                   close();
                 }
@@ -273,10 +276,18 @@ export function PeriodField({
           </label>
         )}
         hue={hue}
-        onChange={(next) => onChange({ end: fromMonth(next), ongoing: false })}
+        onChange={(next) => {
+          setChoosingEnd(false);
+          onChange({ end: fromMonth(next), ongoing: false });
+        }}
+        onOpenChange={(open) => {
+          if (!open) {
+            setChoosingEnd(false);
+          }
+        }}
         trigger={
           <PickerTrigger className={metaItem({ as: 'control' })}>
-            {ongoing ? (
+            {shownOngoing ? (
               <span className={styles.strong}>
                 <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
               </span>
@@ -291,7 +302,7 @@ export function PeriodField({
             )}
           </PickerTrigger>
         }
-        value={ongoing ? undefined : to}
+        value={shownOngoing ? undefined : to}
       />
     </span>
   );
