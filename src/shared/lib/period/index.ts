@@ -1,2 +1,2 @@
 export { dayLabel, minuteLabel, siteTimeZone } from './day';
-export { periodLabel, yearMonthLabel } from './period';
+export { isOngoing, periodLabel, thisMonth, yearMonthLabel } from './period';

@@ -13,6 +13,7 @@ import PinIcon from '~icons/keyline-icons/pin';
 import TagIcon from '~icons/keyline-icons/tag';
 import type { YearMonth } from '@/shared/db';
 import { m } from '@/shared/i18n';
+import { isOngoing } from '@/shared/lib/period';
 import { Temporal } from '@/shared/lib/temporal';
 import type { Hue } from '@/shared/styles/palette';
 import { Button } from '@/shared/ui/button';
@@ -228,12 +229,14 @@ export function PeriodField({
   hue,
   onChange,
   ongoing,
+  planned = false,
   start,
 }: {
   end: null | YearMonth;
   hue: Hue | undefined;
   onChange: (patch: { end: null | YearMonth; ongoing: boolean } | { start: YearMonth }) => void;
   ongoing: boolean;
+  planned?: boolean;
   start: YearMonth;
 }) {
   const from = toMonth(start);
@@ -276,6 +279,10 @@ export function PeriodField({
             {ongoing ? (
               <span className={styles.strong}>
                 <span aria-hidden className={styles.dot} /> {m.editor_ongoing()}
+              </span>
+            ) : planned && to && isOngoing(end) ? (
+              <span className={styles.strong}>
+                <span aria-hidden className={styles.dot} /> {dotted(to)} {m.period_planned()}
               </span>
             ) : (
               <span className={to ? undefined : styles.muted}>

@@ -438,6 +438,7 @@ export function RecordEditorPage({
                     }
                   }}
                   ongoing={record.end === null}
+                  planned
                   start={record.start}
                 />
               )}
