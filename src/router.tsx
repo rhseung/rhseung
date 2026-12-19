@@ -1,10 +1,15 @@
 import { createRouter } from '@tanstack/react-router';
+import { deLocalizeUrl, localizeUrl } from '@/shared/i18n';
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
   return createRouter({
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
+    rewrite: {
+      input: ({ url }) => deLocalizeUrl(url),
+      output: ({ url }) => localizeUrl(url),
+    },
     routeTree,
     scrollRestoration: true,
   });

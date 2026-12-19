@@ -13,7 +13,7 @@
 
 - dayjs 를 **Temporal** 로 바꾼다.
 - `temporal-polyfill` 의 **class API** 를 쓴다. 표준 Temporal 과 같은 모양이다.
-- `common/lib/temporal.ts` 한 곳에서만 `import { Temporal } from "temporal-polyfill"` 하고, 다른
+- `shared/lib/temporal` 한 곳에서만 `import { Temporal } from "temporal-polyfill"` 하고, 다른
   코드는 그 파일을 거친다. 이 entry 는 브라우저에 Temporal 이 있으면 그것을 쓴다.
 - 날짜 표기는 `toLocaleString` 과 `Intl` 에 맡긴다. 언어마다 표기가 다른 이 사이트에 맞는다.
 
@@ -28,7 +28,8 @@
 - 함수형 API(`temporal-polyfill/fns/*`)와 `temporal-polyfill-codemod`: 크기는 줄지만 class 로 개념을
   나누는 장점을 버린다. 함수형 API 를 쓰지 않으니 codemod 도 필요 없다.
 
-## 확인할 것
+## 확인한 것 (2026-12-16)
 
-- `temporal-polyfill` 은 ESM 전용이고 Vitest 에서 설정이 조금 더 필요하다.
-- Node 와 Bun 빌드 환경에 Temporal 이 기본으로 있는지.
+- Vitest 는 따로 설정하지 않아도 돈다.
+- Bun 1.4 에는 Temporal 이 기본으로 있고 Node 24 에는 없다. 이 entry 가 둘 다 처리한다.
+- 다른 곳에서 `temporal-polyfill` 을 import 하면 lint 오류다 (`no-restricted-imports`).

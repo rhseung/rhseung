@@ -82,8 +82,8 @@ function perHue(make: (hue: Hue) => Token | TokenTree) {
   return tree;
 }
 
-function byScheme(pick: (hue: Hue) => string): Token {
-  const value: Record<string, string> = { base: pick('green') };
+function byScheme(pick: (hue: Hue) => string, neutralValue: string): Token {
+  const value: Record<string, string> = { base: neutralValue };
   for (const hue of hues) {
     value[`_scheme${capitalize(hue)}`] = pick(hue);
   }
@@ -103,6 +103,7 @@ function hueSteps(hue: Hue): TokenTree {
       oklch(light.lightness, light.chroma, angle),
       oklch(dark.lightness, dark.chroma, angle),
     ),
+    deep: { value: `oklch(${Math.min(solid.lightness, 0.56)} ${solid.chroma} ${angle})` },
   };
 }
 
@@ -115,13 +116,17 @@ export default defineConfig({
   conditions: {
     extend: {
       dark: '.dark &',
+      ending: '&[data-ending-style]',
       hover: { '@media (hover: hover)': { '&:is(:hover, [data-hover])': '@slot' } },
       ...schemeConditions,
+      starting: '&[data-starting-style]',
+      swiping: '&[data-swiping]',
     },
   },
   globalCss: {
     '::selection': { bg: 'border.scheme', color: 'text.neutral.strong' },
     ':focus-visible': { outline: '2px solid {colors.bg.scheme.solid}', outlineOffset: '2px' },
+    '*': { fontSizeAdjust: 'ex-height 0.53' },
     '*, ::before, ::after': { cornerShape: 'squircle' },
     a: { color: 'inherit', textDecoration: 'none' },
     body: {
@@ -132,10 +137,13 @@ export default defineConfig({
       letterSpacing: 'body',
       WebkitFontSmoothing: 'antialiased',
     },
+    html: { overflowWrap: 'break-word', scrollbarGutter: 'stable', wordBreak: 'keep-all' },
+    'math, math *': { fontSizeAdjust: 'none' },
   },
   include: ['./src/**/*.{ts,tsx}'],
   jsxFramework: 'react',
   outdir: 'styled-system',
+  preflight: true,
   presets: [presetBase],
   strictPropertyValues: true,
   strictTokens: true,
@@ -144,23 +152,26 @@ export default defineConfig({
       colors: {
         activity: scale(activity),
         bg: {
-          backdrop: themed('#18181b38', '#000000a6'),
+          backdrop: themed('{colors.scrim.light}', '{colors.scrim.dark}'),
           base: { value: '{colors.neutral.1}' },
           block: { value: '{colors.neutral.3}' },
           danger: {
             soft: { value: '{colors.bg.red.soft}' },
-            solid: { value: '{colors.bg.red.solid}' },
+            solid: { value: '{colors.bg.red.deep}' },
           },
           neutral: {
             soft: { value: '{colors.neutral.4}' },
             solid: { value: '{colors.neutral.9}' },
           },
           scheme: {
-            soft: byScheme((hue) => `{colors.bg.${hue}.soft}`),
-            solid: byScheme((hue) => `{colors.bg.${hue}.solid}`),
+            deep: byScheme((hue) => `{colors.bg.${hue}.deep}`, '{colors.neutral.9}'),
+            soft: byScheme((hue) => `{colors.bg.${hue}.soft}`, '{colors.neutral.4}'),
+            solid: byScheme((hue) => `{colors.bg.${hue}.solid}`, '{colors.neutral.9}'),
           },
+          segment: themed('{colors.neutral.2}', '{colors.neutral.5}'),
           surface: { value: '{colors.neutral.2}' },
           ...perHue((hue) => ({
+            deep: { value: `{colors.${hue}.deep}` },
             soft: { value: `{colors.${hue}.4}` },
             solid: { value: `{colors.${hue}.7}` },
           })),
@@ -171,7 +182,7 @@ export default defineConfig({
             DEFAULT: { value: '{colors.neutral.5}' },
             strong: { value: '{colors.neutral.6}' },
           },
-          scheme: byScheme((hue) => `{colors.border.${hue}}`),
+          scheme: byScheme((hue) => `{colors.border.${hue}}`, '{colors.neutral.6}'),
           ...perHue((hue) => ({ value: `{colors.${hue}.5}` })),
         },
         neutral: scale(neutral),
@@ -198,20 +209,22 @@ export default defineConfig({
               solid: { value: '{colors.neutral.1}' },
             },
             scheme: {
-              soft: byScheme((hue) => `{colors.text.on.${hue}.soft}`),
-              solid: byScheme((hue) => `{colors.text.on.${hue}.solid}`),
+              deep: byScheme(() => white, '{colors.neutral.1}'),
+              soft: byScheme((hue) => `{colors.text.on.${hue}.soft}`, '{colors.neutral.9}'),
+              solid: byScheme((hue) => `{colors.text.on.${hue}.solid}`, '{colors.neutral.1}'),
             },
             ...perHue((hue) => ({
               soft: themed(mixWithInk(`{colors.${hue}.8}`, 88), `{colors.${hue}.8}`),
               solid: { value: palette[hue].onSolid === 'white' ? white : ink },
             })),
           },
-          scheme: byScheme((hue) => `{colors.text.${hue}}`),
+          scheme: byScheme((hue) => `{colors.text.${hue}}`, '{colors.neutral.9}'),
           ...perHue((hue) => ({ value: `{colors.${hue}.8}` })),
         },
         ...perHue(hueSteps),
       },
       shadows: {
+        control: { outline: { value: 'inset 0 0 0 1px {colors.border.neutral.strong}' } },
         hairline: themed(
           'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 9%, transparent)',
           'inset 0 0 0 1px color-mix(in oklch, {colors.text.neutral.strong} 11%, transparent)',
@@ -220,7 +233,15 @@ export default defineConfig({
           '0 1px 2px #18181b0f, 0 12px 28px -8px #18181b29',
           '0 1px 2px #00000066, 0 14px 32px -10px #000000b3',
         ),
+        popup: themed(
+          'inset 0 0 0 1px {colors.border.neutral}, 0 1px 2px #18181b0f, 0 12px 28px -8px #18181b29',
+          'inset 0 0 0 1px {colors.border.neutral}, 0 1px 2px #00000066, 0 14px 32px -10px #000000b3',
+        ),
         rest: themed('0 1px 2px #18181b14', '0 0 0 0 #0000'),
+        segment: themed(
+          '0 1px 2px #18181b14, inset 0 0 0 1px {colors.border.neutral}',
+          '0 0 0 0 #0000',
+        ),
       },
     },
     textStyles: {
@@ -260,6 +281,26 @@ export default defineConfig({
           },
         },
       },
+      control: {
+        base: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'b3',
+            fontWeight: 'medium',
+            letterSpacing: 'body',
+            lineHeight: 'none',
+          },
+        },
+        tiny: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'c1',
+            fontWeight: 'medium',
+            letterSpacing: 'body',
+            lineHeight: 'none',
+          },
+        },
+      },
       headline: {
         h1: {
           value: { fontSize: 'h1', fontWeight: 'bold', letterSpacing: 'h1', lineHeight: 'h1' },
@@ -282,8 +323,12 @@ export default defineConfig({
       },
     },
     tokens: {
+      colors: {
+        scrim: { dark: { value: '#000000a6' }, light: { value: '#18181b38' } },
+      },
       durations: {
         fast: { value: '150ms' },
+        instant: { value: '0s' },
         normal: { value: '250ms' },
         press: { value: '90ms' },
         slow: { value: '440ms' },
@@ -293,7 +338,7 @@ export default defineConfig({
         spring: { value: 'cubic-bezier(.34, 1.56, .64, 1)' },
       },
       fonts: {
-        mono: { value: "'Geist Mono Variable', ui-monospace, monospace" },
+        mono: { value: "'Paper Mono Variable', ui-monospace, monospace" },
         sans: { value: "'Pretendard GOV Variable', system-ui, sans-serif" },
       },
       fontSizes: {
@@ -337,6 +382,7 @@ export default defineConfig({
         h2: { value: '1.2' },
         h3: { value: '1.3' },
         h4: { value: '1.4' },
+        none: { value: '1' },
         prose: { value: '28px' },
         relaxed: { value: '1.8' },
         snug: { value: '1.4' },
@@ -344,15 +390,18 @@ export default defineConfig({
       },
       opacity: {
         disabled: { value: '0.45' },
+        hidden: { value: '0' },
         hover: { value: '0.06' },
         press: { value: '0.1' },
         solidHover: { value: '0.12' },
         solidPress: { value: '0.2' },
       },
       radii: {
+        card: { value: '24px' },
         container: { value: '16px' },
         full: { value: '999px' },
         indicator: { value: '4px' },
+        sheet: { value: '20px' },
         standard: { value: '12px' },
       },
       sizes: {
@@ -361,16 +410,65 @@ export default defineConfig({
           tiny: { value: '26px' },
           touch: { value: '44px' },
         },
+        dialog: { value: '400px' },
+        drawer: { DEFAULT: { value: '320px' }, max: { value: 'calc(100vw - 48px)' } },
+        full: { value: '100%' },
+        grab: { height: { value: '4px' }, width: { value: '36px' } },
         icon: { DEFAULT: { value: '16px' }, tiny: { value: '14px' } },
-        page: { value: '600px' },
+        option: { value: '34px' },
+        page: { value: '760px' },
       },
       spacing: {
+        control: {
+          gap: { value: '6px' },
+          inline: { DEFAULT: { value: '14px' }, tiny: { value: '10px' } },
+        },
         lg: { value: '24px' },
         md: { value: '16px' },
+        none: { value: '0' },
+        segment: { gap: { value: '2px' }, inset: { value: '3px' } },
         sm: { value: '8px' },
         xl: { value: '32px' },
         xs: { value: '4px' },
         xxl: { value: '48px' },
+      },
+      zIndex: {
+        overlay: { value: '40' },
+        popup: { value: '50' },
+      },
+    },
+  },
+  utilities: {
+    extend: {
+      stateLayer: {
+        transform(value: 'base' | 'solid') {
+          const hover = value === 'solid' ? 'opacity.solidHover' : 'opacity.hover';
+          const press = value === 'solid' ? 'opacity.solidPress' : 'opacity.press';
+          return {
+            '@media (hover: hover)': {
+              '&:is(:hover, [data-hover]):not([data-disabled])::before': { opacity: `{${hover}}` },
+            },
+            '&::before': {
+              background: 'currentColor',
+              borderRadius: 'inherit',
+              content: '""',
+              cornerShape: 'inherit',
+              inset: '0',
+              opacity: '0',
+              pointerEvents: 'none',
+              position: 'absolute',
+              transitionDuration: 'fast',
+              transitionProperty: 'opacity',
+              transitionTimingFunction: 'out',
+              zIndex: '-1',
+            },
+            '&:active:not([data-disabled])::before': { opacity: `{${press}}` },
+            '&[data-highlighted]::before': { opacity: `{${hover}}` },
+            isolation: 'isolate',
+            position: 'relative',
+          };
+        },
+        values: ['base', 'solid'],
       },
     },
   },

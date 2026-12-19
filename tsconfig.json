@@ -1,5 +1,11 @@
 {
-  "include": ["**/*.ts", "**/*.tsx", ".cloudflare/types/**/*.ts"],
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".cloudflare/types/**/*.ts",
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx"
+  ],
   "exclude": ["node_modules", "dist"],
   "compilerOptions": {
     "target": "ES2024",
@@ -7,7 +13,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "types": ["vite/client", "node"],
+    "types": ["vite/client", "node", "unplugin-icons/types/react"],
     "paths": {
       "@/*": ["./src/*"],
       "styled-system/*": ["./styled-system/*"]

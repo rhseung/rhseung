@@ -1,10 +1,15 @@
 import cloudflareLint from '@cloudflare/oxlint-config/vite-plus';
 import { cloudflare } from '@cloudflare/vite-plugin';
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { pandacss } from '@pandacss/vite';
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
+import Icons from 'unplugin-icons/vite';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
+import { playwright } from 'vite-plus/test/browser-playwright';
+import { registries } from './scripts/registries';
 
 const sorting = {
   jsPlugins: [
@@ -23,9 +28,28 @@ const sorting = {
   },
 } satisfies OxlintConfig;
 
+const fontDisplayBlock = {
+  enforce: 'pre' as const,
+  name: 'font-display-block',
+  transform(code: string, id: string) {
+    if (!/pretendard-gov|paper-mono/.test(id) || !id.includes('.css')) {
+      return null;
+    }
+    return code.replaceAll(/font-display:\s*swap/g, 'font-display: block');
+  },
+};
+
+const runsInWorker = !process.env['VITEST'] && !process.env['STORYBOOK'];
+
 export default defineConfig({
   fmt: {
-    ignorePatterns: ['bun.lock', 'src/routeTree.gen.ts', 'styled-system/**'],
+    ignorePatterns: [
+      'bun.lock',
+      'src/routeTree.gen.ts',
+      'src/registries.gen.ts',
+      'src/shared/i18n/paraglide/**',
+      'styled-system/**',
+    ],
     printWidth: 100,
     singleQuote: true,
     sortImports: { newlinesBetween: false },
@@ -38,11 +62,14 @@ export default defineConfig({
       ...cloudflareLint.ignorePatterns,
       'dist/**',
       'src/routeTree.gen.ts',
+      'src/registries.gen.ts',
+      'src/shared/i18n/paraglide/**',
       'styled-system/**',
     ],
     jsPlugins: [
       { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
       { name: '@pandacss', specifier: '@pandacss/eslint-plugin/oxlint' },
+      { name: 'paraglide', specifier: '@inlang/paraglide-js/eslint' },
     ],
     overrides: [
       {
@@ -55,7 +82,11 @@ export default defineConfig({
         },
       },
       {
-        files: ['*.config.ts'],
+        files: ['src/shared/lib/temporal/index.ts'],
+        rules: { 'no-restricted-imports': 'off' },
+      },
+      {
+        files: ['*.config.ts', '.storybook/*', 'src/server.ts'],
         rules: { 'import/no-default-export': 'off' },
       },
     ],
@@ -76,17 +107,51 @@ export default defineConfig({
       '@pandacss/prefer-token': 'error',
       '@typescript-eslint/array-type': ['error', { default: 'array' }],
       'import/no-default-export': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              message:
+                '@/shared/lib/temporal 을 거친다. 네이티브 Temporal 이 생기면 그 파일만 고친다.',
+              name: 'temporal-polyfill',
+            },
+          ],
+        },
+      ],
+      'paraglide/no-dynamic-message-access': ['error', { messageModules: ['@/shared/i18n'] }],
       'vite-plus/prefer-vite-plus-imports': 'error',
     },
   },
   plugins: lazyPlugins(() => [
+    fontDisplayBlock,
+    paraglideVitePlugin({ project: './project.inlang' }),
+    registries(),
     pandacss({ transform: true }),
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
-    tanstackStart(),
+    ...(runsInWorker ? [cloudflare({ viteEnvironment: { name: 'ssr' } }), tanstackStart()] : []),
     viteReact(),
+    Icons({ compiler: 'jsx', jsx: 'react' }),
   ]),
   resolve: { tsconfigPaths: true },
   staged: {
     '*': 'vp check --fix',
+  },
+  test: {
+    projects: [
+      { extends: true, test: { include: ['{src,scripts}/**/*.test.ts'], name: 'unit' } },
+      ...(['light', 'dark'] as const).map((theme) => ({
+        extends: true,
+        plugins: [storybookTest({ configDir: '.storybook', initialGlobals: { theme } })],
+        test: {
+          browser: {
+            enabled: true,
+            headless: true,
+            instances: [{ browser: 'chromium' as const }],
+            provider: playwright(),
+          },
+          name: `storybook:${theme}`,
+        },
+      })),
+    ],
   },
 });

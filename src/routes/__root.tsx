@@ -1,14 +1,23 @@
 import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { getLocale } from '@/shared/i18n';
 import globalCss from '@/shared/styles/global.css?url';
+import paperMonoCss from '@fontsource-variable/paper-mono/wght.css?url';
+import pretendardCss from 'pretendard-gov/dist/web/variable/pretendardvariable-gov-dynamic-subset.css?url';
 
 export const Route = createRootRoute({
   head: () => ({
-    links: [{ href: globalCss, rel: 'stylesheet' }],
+    links: [
+      { href: pretendardCss, rel: 'stylesheet' },
+      { href: paperMonoCss, rel: 'stylesheet' },
+      { href: globalCss, rel: 'stylesheet' },
+      { href: '/icons/favicon.png', rel: 'icon', type: 'image/png' },
+      { href: '/icons/apple-touch-icon.png', rel: 'apple-touch-icon' },
+    ],
     meta: [
       { charSet: 'utf8' },
       { content: 'width=device-width, initial-scale=1', name: 'viewport' },
-      { title: 'rhseung' },
+      { title: '류현승' },
     ],
   }),
   shellComponent: RootDocument,
@@ -16,7 +25,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html data-scheme="green" lang="ko">
+    <html lang={getLocale()}>
       <head>
         <HeadContent />
       </head>
