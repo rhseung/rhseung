@@ -155,11 +155,6 @@ async function tokenize(code: string, lang: string | undefined) {
   );
 }
 
-function info(meta: string | undefined) {
-  const title = /title=(?:"([^"]*)"|'([^']*)'|(\S+))/.exec(meta ?? '');
-  return title ? (title[1] ?? title[2] ?? title[3] ?? '') : '';
-}
-
 function lineElement(kind: string, children: ElementContent[]): Element {
   return {
     children,
@@ -171,7 +166,7 @@ function lineElement(kind: string, children: ElementContent[]): Element {
 
 function fileOf(code: Element) {
   const file = code.properties['dataFile'];
-  return typeof file === 'string' ? file : info(code.data?.meta ?? undefined);
+  return typeof file === 'string' ? file : '';
 }
 
 export async function codeBlock(code: string, lang: string | undefined, file: string) {
