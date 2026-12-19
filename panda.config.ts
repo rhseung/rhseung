@@ -771,7 +771,7 @@ export default defineConfig({
         shimmer: { value: 'shimmer 1.8s linear infinite' },
         spin: { value: 'spin 0.8s linear infinite' },
       },
-      blurs: { glass: { value: '24px' } },
+      blurs: { glass: { value: '12px' } },
       borderWidths: {
         hairline: { value: '1px' },
         none: { value: '0' },
