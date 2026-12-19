@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -18,6 +17,7 @@ import {
   research,
   revisions,
 } from '../src/shared/db/schema';
+import { cf } from './cf';
 
 type Row = Record<string, null | number | string>;
 
@@ -31,20 +31,9 @@ function isResult(value: unknown): value is { results: Row[] } {
 }
 
 function readRows(databaseId: string, table: string): Row[] {
-  const profile = process.env['CF_PROFILE'];
-  const output = execFileSync(
-    'bunx',
-    [
-      'cf',
-      'd1',
-      'query',
-      databaseId,
-      '--sql',
-      `select * from "${table}"`,
-      ...(profile ? ['--profile', profile] : []),
-    ],
-    { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
-  );
+  const output = cf(['d1', 'query', databaseId, '--sql', `select * from "${table}"`], {
+    maxBuffer: 256 * 1024 * 1024,
+  });
   const parsed: unknown = JSON.parse(output);
   if (!Array.isArray(parsed) || !isResult(parsed[0])) {
     throw new Error(`unexpected cf d1 query output for ${table}`);
