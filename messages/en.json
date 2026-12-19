@@ -35,8 +35,6 @@
   "period_current": "Present",
   "now": "Now",
   "project_pinned": "Pinned",
-  "project_awards": "Awards",
-  "project_other": "Other projects",
   "previous": "Previous",
   "next": "Next",
   "md_copy_code": "Copy {lang} code",
@@ -267,5 +265,7 @@
   "editor_icon_find": "Find an icon",
   "editor_icon_none": "No matching icons",
   "editor_icon_pick": "Icon for {label}",
-  "nav_section_dial": "Section: {label}. Press to choose another"
+  "nav_section_dial": "Section: {label}. Press to choose another",
+  "project_fold": "Collapse description",
+  "project_unfold": "Expand description"
 }

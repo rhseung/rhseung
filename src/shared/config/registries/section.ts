@@ -13,6 +13,7 @@ export interface SectionEntry {
 
 export interface SectionDefinition {
   entries?: {
+    anchor?: true;
     list: (locale: Locale) => SectionEntry[];
     path: FileRouteTypes['to'];
   };

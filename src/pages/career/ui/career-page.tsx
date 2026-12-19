@@ -45,6 +45,7 @@ const styles = {
     gridTemplateColumns: 'minmax(0, 1fr) auto',
     paddingBlock: 'heading',
     rowGap: 'xs',
+    scrollMarginBlockStart: 'lg',
   }),
   awardMeta: css({ color: 'text.neutral', gridColumn: '1 / -1', textStyle: 'career.note' }),
   awardTitle: css({ color: 'text.neutral.strong', textStyle: 'career.award' }),
@@ -222,7 +223,7 @@ export function CareerPage() {
           {awards.map((award) => {
             const { issuer, summary, title } = award.text[locale];
             return (
-              <div className={styles.award} key={award.slug}>
+              <div className={styles.award} id={`award-${award.slug}`} key={award.slug}>
                 <b className={styles.awardTitle}>{title}</b>
                 <span className={styles.date}>{yearMonthLabel(award.date)}</span>
                 <span className={styles.awardMeta}>

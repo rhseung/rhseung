@@ -35,8 +35,6 @@
   "period_current": "현재",
   "now": "지금",
   "project_pinned": "고정",
-  "project_awards": "수상",
-  "project_other": "다른 프로젝트",
   "previous": "이전",
   "next": "다음",
   "md_copy_code": "{lang} 코드 복사",
@@ -267,5 +265,7 @@
   "editor_icon_find": "아이콘 찾기",
   "editor_icon_none": "맞는 아이콘이 없어요",
   "editor_icon_pick": "{label} 아이콘",
-  "nav_section_dial": "섹션: {label}. 눌러서 다른 섹션 고르기"
+  "nav_section_dial": "섹션: {label}. 눌러서 다른 섹션 고르기",
+  "project_fold": "설명 접기",
+  "project_unfold": "설명 펼치기"
 }

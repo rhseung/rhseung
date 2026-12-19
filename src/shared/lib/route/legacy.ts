@@ -4,6 +4,7 @@ const renamed: [RegExp, (match: RegExpExecArray) => string][] = [
   [/^\/resume(\/print)?\/?$/, () => '/career/resume'],
   [/^\/resume-(ko|en)\.pdf$/, () => '/career/resume'],
   [/^\/research\/[^/]+\/?$/, () => '/research'],
+  [/^\/projects\/([^/]+)\/?$/, (match) => `/projects#${match[1] ?? ''}`],
 ];
 
 export function legacyPath(path: string) {

@@ -104,7 +104,7 @@ function CardLink({ children, entry }: { children: ReactNode; entry: RecentEntry
   }
   if (entry.kind === 'project') {
     return (
-      <Link className={styles.card} params={{ slug: entry.slug }} to="/projects/$slug">
+      <Link className={styles.card} hash={entry.slug} to="/projects">
         {children}
       </Link>
     );

@@ -11,9 +11,14 @@ test('old Astro addresses move to their new names', () => {
   expect(legacyPath('/research/some-paper')).toBe('/research');
 });
 
+test('a project page became its row on the project list', () => {
+  expect(legacyPath('/projects/rhseung-me')).toBe('/projects#rhseung-me');
+  expect(legacyPath('/projects/rhseung-me/')).toBe('/projects#rhseung-me');
+});
+
 test('addresses that kept their name are left alone', () => {
   expect(legacyPath('/')).toBeUndefined();
-  expect(legacyPath('/projects/rhseung-me')).toBeUndefined();
+  expect(legacyPath('/projects')).toBeUndefined();
   expect(legacyPath('/research')).toBeUndefined();
   expect(legacyPath('/career')).toBeUndefined();
 });

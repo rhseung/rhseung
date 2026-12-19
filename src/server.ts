@@ -25,8 +25,9 @@ function legacyRedirect(request: Request) {
     return undefined;
   }
   const locale = prefixLocale ?? legacyLocale(bare);
-  url.pathname = moved ?? bare;
-  const headers = new Headers({ Location: url.toString() });
+  const target = new URL(moved ?? bare, url.origin);
+  target.search = url.search;
+  const headers = new Headers({ Location: target.toString() });
   if (locale && isLocale(locale)) {
     headers.set('Set-Cookie', localeCookie(locale));
   }
