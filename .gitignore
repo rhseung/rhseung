@@ -1,36 +1,19 @@
 node_modules
 .DS_Store
-*.local
-
-# 빌드 산출물
 dist
-.astro
-styled-system
-.wrangler
-
-# 생성물. `bun install` 의 postinstall 과 `bun run build` 가 `bun run gen` 으로 다시 만든다.
-# `src/locales` 는 여기 없다 - 키는 추출기가 만들지만 값(번역문)은 사람이 채운다.
-# 폴더가 아니라 파일 이름으로 막는 이유: 같은 폴더에 손으로 쓴 선언이 같이 산다. 폴더를 막고
-# `!` 로 그것만 빼면, 손으로 쓴 파일 이름이 바뀔 때 조용히 추적에서 빠진다.
-src/types/i18next.d.ts
-src/types/resources.d.ts
-worker/env.d.ts
-
-# 유료 폰트. EULA 가 재배포를 막아 커밋하지 않는다 - `bun run gen:fonts` 가 받아온다.
-public/fonts/monolisa-*.woff2
-
-# env. 시크릿은 fnox 가 1Password 에서 꺼내온다 - .env 는 실수로 생겼을 때의 그물이다.
+dist-ssr
+*.local
 .env
-.env.*
-
-# 테스트 / storybook
-storybook-static
-*storybook.log
-playwright-report
-test-results
-blob-report
-.playwright-mcp
-coverage
-
-# review bot scratch
-.claude-review/
+.nitro
+.tanstack
+.wrangler
+.output
+.vinxi
+__unconfig*
+todos.json
+src/routeTree.gen.ts
+src/registries.gen.ts
+.cloudflare
+styled-system
+project.inlang/cache
+src/shared/styles/numeric-font.gen.css

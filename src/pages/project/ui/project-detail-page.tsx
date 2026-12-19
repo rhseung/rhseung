@@ -1,0 +1,207 @@
+import { Link } from '@tanstack/react-router';
+import { css, cx } from 'styled-system/css';
+import CalendarIcon from '~icons/keyline-icons/calendar';
+import TagIcon from '~icons/keyline-icons/tag';
+import type { ContentLink, Project, SvgIcon } from '@/shared/db';
+import {
+  awards,
+  linkKinds,
+  projectBodies,
+  projectCategories,
+  projects,
+  relatedSlugs,
+  relations,
+} from '@/shared/db';
+import { getLocale, m } from '@/shared/i18n';
+import { mediaUrl } from '@/shared/lib/media';
+import { periodLabel, yearMonthLabel } from '@/shared/lib/period';
+import { Button } from '@/shared/ui/button';
+import { DetailMeta } from '@/shared/ui/detail-meta';
+import { Markdown } from '@/shared/ui/markdown';
+
+const styles = {
+  award: css({
+    alignItems: 'baseline',
+    boxShadow: 'divider.bottom',
+    display: 'flex',
+    gap: 'md',
+    justifyContent: 'space-between',
+    paddingBlock: 'control.inline',
+    smDown: { flexDirection: 'column', gap: 'xs' },
+  }),
+  awardMeta: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
+  awardTitle: css({ color: 'text.neutral.strong', fontWeight: 'semibold' }),
+  body: css({ marginBlockStart: 'detail.block' }),
+  card: css({
+    _hover: { bg: 'bg.neutral.soft' },
+    borderRadius: 'lg',
+    boxShadow: 'ring',
+    color: 'inherit',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'control.gap',
+    minWidth: 'zero',
+    padding: 'detail.card',
+  }),
+  cardLabel: css({ color: 'text.neutral', textStyle: 'meta.c1' }),
+  cardNext: css({ smDown: { textAlign: 'start' }, textAlign: 'end' }),
+  cardOnly: css({ gridColumn: '2', smDown: { gridColumn: 'auto' } }),
+  cardTitle: css({ color: 'text.neutral.strong', textStyle: 'detail.card' }),
+  cover: css({
+    aspectRatio: '16 / 9',
+    bg: 'bg.neutral.soft',
+    borderRadius: 'lg',
+    boxShadow: 'ring',
+    overflow: 'hidden',
+  }),
+  coverFigure: css({ marginBlockStart: 'detail.block', width: 'full' }),
+  coverImage: css({ display: 'block', height: 'full', objectFit: 'cover', width: 'full' }),
+  dot: css({
+    bg: 'bg.scheme.solid',
+    borderRadius: 'full',
+    cornerShape: 'round',
+    display: 'inline-block',
+    flex: 'none',
+    height: 'dot',
+    width: 'dot',
+  }),
+  header: css({ display: 'flex', flexDirection: 'column', gap: 'md' }),
+  links: css({
+    alignItems: 'center',
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 'sm',
+    paddingBlockStart: 'xs',
+  }),
+  nav: css({
+    display: 'grid',
+    gap: 'heading',
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    marginBlockStart: 'detail.back',
+    smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
+  }),
+  subheading: css({ color: 'text.neutral', marginBlockEnd: 'heading', textStyle: 'detail.label' }),
+  summary: css({ textStyle: 'detail.summary' }),
+  title: css({
+    color: 'text.neutral.strong',
+    smDown: { textStyle: 'headline.compact' },
+    textStyle: 'headline.h1',
+  }),
+};
+
+function linkEntries(links: ContentLink[]) {
+  return links.flatMap(({ kind, url }) => {
+    const found = linkKinds.find(({ slug }) => slug === kind);
+    return found ? [{ href: url, kind: found }] : [];
+  });
+}
+
+function IconSvg({ icon }: { icon: SvgIcon }) {
+  return <svg aria-hidden dangerouslySetInnerHTML={{ __html: icon.body }} viewBox={icon.viewBox} />;
+}
+
+export function ProjectDetailPage({ project }: { project: Project }) {
+  const locale = getLocale();
+  const title = project.title[locale];
+  const summary = project.summary[locale];
+  const ongoing = project.progress === 'in-progress';
+  const index = projects.findIndex((item) => item.slug === project.slug);
+  const previous = projects[index + 1];
+  const next = projects[index - 1];
+  const links = linkEntries(project.links);
+  const awardSlugs = relatedSlugs(relations, { slug: project.slug, table: 'projects' }, 'awards');
+  const related = awards.filter((award) => awardSlugs.includes(award.slug));
+  const body = projectBodies[project.slug]?.[locale];
+
+  return (
+    <>
+      <header className={styles.header}>
+        <h1 className={styles.title}>{title}</h1>
+        <p className={styles.summary}>{summary}</p>
+        <DetailMeta
+          items={[
+            {
+              icon: CalendarIcon,
+              id: 'period',
+              label: (
+                <>
+                  {periodLabel(project.start, project.end, {
+                    ongoing,
+                    present: m.period_present(),
+                  })}
+                  {ongoing ? <span className={styles.dot} /> : null}
+                </>
+              ),
+            },
+            {
+              icon: TagIcon,
+              id: 'category',
+              label: projectCategories.find(({ slug }) => slug === project.category)?.label[locale],
+            },
+          ]}
+        />
+        {links.length > 0 ? (
+          <div className={styles.links}>
+            {links.map(({ href, kind }) => (
+              <Button
+                key={href}
+                nativeButton={false}
+                render={<a href={href} rel="noreferrer" target="_blank" />}
+                size="tiny"
+                variant="soft"
+              >
+                <IconSvg icon={kind.icon} />
+                {kind.label[locale]}
+              </Button>
+            ))}
+          </div>
+        ) : null}
+      </header>
+      {project.cover ? (
+        <figure className={styles.coverFigure}>
+          <div className={styles.cover}>
+            <img alt="" className={styles.coverImage} src={mediaUrl(project.cover)} />
+          </div>
+        </figure>
+      ) : null}
+      {body ? (
+        <article className={styles.body}>
+          <Markdown tree={body} />
+        </article>
+      ) : null}
+      {related.length > 0 ? (
+        <section className={styles.body}>
+          <h2 className={styles.subheading}>{m.project_awards()}</h2>
+          {related.map((award) => (
+            <div className={styles.award} key={award.slug}>
+              <span className={styles.awardTitle}>{award.text[locale].title}</span>
+              <span className={styles.awardMeta}>
+                {award.text[locale].issuer}, {yearMonthLabel(award.date)}
+              </span>
+            </div>
+          ))}
+        </section>
+      ) : null}
+      {previous || next ? (
+        <nav aria-label={m.project_other()} className={styles.nav}>
+          {previous ? (
+            <Link className={styles.card} params={{ slug: previous.slug }} to="/projects/$slug">
+              <span className={styles.cardLabel}>{m.previous()}</span>
+              <b className={styles.cardTitle}>{previous.title[locale]}</b>
+            </Link>
+          ) : null}
+          {next ? (
+            <Link
+              className={cx(styles.card, styles.cardNext, !previous && styles.cardOnly)}
+              params={{ slug: next.slug }}
+              to="/projects/$slug"
+            >
+              <span className={styles.cardLabel}>{m.next()}</span>
+              <b className={styles.cardTitle}>{next.title[locale]}</b>
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
+    </>
+  );
+}

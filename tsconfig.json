@@ -1,39 +1,36 @@
 {
   "include": [
-    ".astro/types.d.ts",
-    "src",
-    "e2e",
-    "scripts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".cloudflare/types/**/*.ts",
     ".storybook/**/*.ts",
-    ".storybook/**/*.tsx",
-    "*.ts",
-    "*.js"
+    ".storybook/**/*.tsx"
   ],
+  "exclude": ["node_modules", "dist"],
   "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "target": "ES2024",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "module": "ESNext",
-    "jsx": "react-jsx",
-
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true,
-
-    "skipLibCheck": true,
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
-
-    "types": ["astro/client", "vite/client", "node"],
-
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node", "unplugin-icons/types/react"],
     "paths": {
       "@/*": ["./src/*"],
       "styled-system/*": ["./styled-system/*"]
-    }
+    },
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true
   }
 }

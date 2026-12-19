@@ -1,0 +1,23 @@
+import type { Root } from 'hast';
+import { toString } from 'hast-util-to-string';
+import { visit } from 'unist-util-visit';
+
+export interface Heading {
+  depth: 2 | 3;
+  id: string;
+  text: string;
+}
+
+export function outline(tree: Root) {
+  const headings: Heading[] = [];
+  visit(tree, 'element', (node) => {
+    const id = node.properties['id'];
+    if ((node.tagName === 'h2' || node.tagName === 'h3') && typeof id === 'string') {
+      if (id === 'footnote-label') {
+        return;
+      }
+      headings.push({ depth: node.tagName === 'h2' ? 2 : 3, id, text: toString(node) });
+    }
+  });
+  return headings;
+}

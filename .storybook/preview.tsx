@@ -1,48 +1,50 @@
-import { withThemeByDataAttribute } from '@storybook/addon-themes';
+import addonA11y from '@storybook/addon-a11y';
+import { definePreview } from '@storybook/react-vite';
+import { useLayoutEffect } from 'react';
+import { baseLocale, locales } from '@/shared/i18n';
+import { overwriteGetLocale } from '@/shared/i18n/paraglide/runtime.js';
+import { hues } from '@/shared/styles/palette';
+import '@fontsource-variable/paper-mono/wght.css';
+import 'pretendard-gov/dist/web/variable/pretendardvariable-gov-dynamic-subset.css';
+import '@/shared/styles/global.css';
+import '@/shared/styles/numeric-font.gen.css';
 
-import { withLocale, withQueryClient, withUrlState } from './decorators';
-import { LANGUAGE_SUGGESTION_DISMISSED_KEY } from '../src/common/hooks';
-import { DEFAULT_LANGUAGE, languageName, LANGUAGES } from '../src/common/lib/i18n/languages';
-
-import type { Preview } from '@storybook/react-vite';
-
-import '../src/styles.css';
-
-const preview: Preview = {
+export default definePreview({
+  addons: [addonA11y()],
+  decorators: [
+    (Story, { globals }) => {
+      const dark = globals['theme'] === 'dark';
+      const locale = locales.find((each) => each === globals['locale']) ?? baseLocale;
+      const scheme = hues.find((hue) => hue === globals['scheme']);
+      overwriteGetLocale(() => locale);
+      useLayoutEffect(() => {
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.lang = locale;
+      }, [dark, locale]);
+      return (
+        <div data-scheme={scheme}>
+          <Story />
+        </div>
+      );
+    },
+  ],
   globalTypes: {
     locale: {
-      description: 'i18n locale',
-      toolbar: {
-        icon: 'globe',
-        items: LANGUAGES.map((value) => ({ value, title: languageName(value) })),
-        dynamicTitle: true,
-      },
+      description: '언어',
+      toolbar: { dynamicTitle: true, icon: 'globe', items: [...locales] },
+    },
+    scheme: {
+      description: '영역 색',
+      toolbar: { dynamicTitle: true, icon: 'paintbrush', items: ['neutral', ...hues] },
+    },
+    theme: {
+      description: '테마',
+      toolbar: { dynamicTitle: true, icon: 'mirror', items: ['light', 'dark'] },
     },
   },
-  initialGlobals: { locale: DEFAULT_LANGUAGE },
-
+  initialGlobals: { locale: 'ko', scheme: 'neutral', theme: 'light' },
   parameters: {
-    layout: 'centered',
     a11y: { test: 'error' },
-    controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
+    layout: 'centered',
   },
-
-  loaders: [
-    () => {
-      localStorage.setItem(LANGUAGE_SUGGESTION_DISMISSED_KEY, 'true');
-    },
-  ],
-
-  decorators: [
-    withThemeByDataAttribute({
-      themes: { light: 'light', dark: 'dark' },
-      defaultTheme: 'light',
-      attributeName: 'data-theme',
-    }),
-    withLocale,
-    withQueryClient,
-    withUrlState,
-  ],
-};
-
-export default preview;
+});

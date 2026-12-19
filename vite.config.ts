@@ -1,89 +1,163 @@
-/// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
+import cloudflareLint from '@cloudflare/oxlint-config/vite-plus';
+import { cloudflare } from '@cloudflare/vite-plugin';
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
+import { pandacss } from '@pandacss/vite';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
-import react from '@vitejs/plugin-react';
-import { playwright } from '@vitest/browser-playwright';
-import { defineConfig } from 'vite';
+import { tanstackStart } from '@tanstack/react-start/plugin/vite';
+import viteReact from '@vitejs/plugin-react';
+import Icons from 'unplugin-icons/vite';
+import { defineConfig, lazyPlugins } from 'vite-plus';
+import type { OxlintConfig } from 'vite-plus/lint';
+import { playwright } from 'vite-plus/test/browser-playwright';
+import { content } from './build/content-plugin';
+import { registries } from './scripts/registries';
 
-const dirname = path.dirname(fileURLToPath(import.meta.url));
-
-const FAVICON = /^\/api\/favicon\/([^/?]+)/;
-const NO_FAVICON_HOST = 'example.com';
-
-const faviconStub = () => {
-  const middleware = (
-    request: { url?: string },
-    response: {
-      statusCode: number;
-      setHeader: (name: string, value: string) => void;
-      end: (chunk?: Buffer) => void;
+const sorting = {
+  jsPlugins: [
+    {
+      name: 'perfectionist',
+      specifier: import.meta.resolve('eslint-plugin-perfectionist'),
     },
-    next: () => void,
-  ) => {
-    const match = FAVICON.exec(request.url ?? '');
+  ],
+  rules: {
+    'perfectionist/sort-enums': ['error', { partitionByComment: true, sortByValue: 'always' }],
+    'perfectionist/sort-heritage-clauses': 'error',
+    'perfectionist/sort-interfaces': 'error',
+    'perfectionist/sort-jsx-props': 'error',
+    'perfectionist/sort-object-types': 'error',
+    'perfectionist/sort-objects': ['error', { partitionByComment: true }],
+  },
+} satisfies OxlintConfig;
 
-    if (match === null) return next();
-
-    if (decodeURIComponent(match[1]) === NO_FAVICON_HOST) {
-      response.statusCode = 404;
-      response.end();
-      return;
+const fontDisplayBlock = {
+  enforce: 'pre' as const,
+  name: 'font-display-block',
+  transform(code: string, id: string) {
+    if (!/pretendard-gov|paper-mono/.test(id) || !id.includes('.css')) {
+      return null;
     }
-
-    response.statusCode = 200;
-    response.setHeader('content-type', 'image/png');
-    response.end(readFileSync(path.join(dirname, 'public/icons/favicon.png')));
-  };
-
-  type Server = { middlewares: { use: (fn: typeof middleware) => void } };
-
-  return {
-    name: 'favicon-stub',
-    configureServer(server: Server) {
-      server.middlewares.use(middleware);
-    },
-  };
+    return code.replaceAll(/font-display:\s*swap/g, 'font-display: block');
+  },
 };
 
-export default defineConfig({
-  plugins: [react(), faviconStub()],
+const runsInWorker = !process.env['VITEST'] && !process.env['STORYBOOK'];
 
-  resolve: {
-    alias: {
-      '@': path.resolve(dirname, './src'),
-      'styled-system': path.resolve(dirname, './styled-system'),
+export default defineConfig({
+  fmt: {
+    ignorePatterns: [
+      'bun.lock',
+      'drizzle/**',
+      'src/routeTree.gen.ts',
+      'src/registries.gen.ts',
+      'src/shared/i18n/paraglide/**',
+      'styled-system/**',
+    ],
+    printWidth: 100,
+    singleQuote: true,
+    sortImports: { newlinesBetween: false },
+    sortPackageJson: { sortScripts: true },
+  },
+  lint: {
+    env: cloudflareLint.env,
+    extends: [cloudflareLint, sorting],
+    ignorePatterns: [
+      ...cloudflareLint.ignorePatterns,
+      'dist/**',
+      'src/routeTree.gen.ts',
+      'src/registries.gen.ts',
+      'src/shared/i18n/paraglide/**',
+      'styled-system/**',
+    ],
+    jsPlugins: [
+      { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
+      { name: '@pandacss', specifier: '@pandacss/eslint-plugin/oxlint' },
+      { name: 'paraglide', specifier: '@inlang/paraglide-js/eslint' },
+    ],
+    overrides: [
+      {
+        files: ['**/*.tsx'],
+        rules: {
+          '@typescript-eslint/no-misused-promises': [
+            'error',
+            { checksVoidReturn: { attributes: false } },
+          ],
+        },
+      },
+      {
+        files: ['src/shared/lib/temporal/index.ts'],
+        rules: { 'no-restricted-imports': 'off' },
+      },
+      {
+        files: ['*.config.ts', '.storybook/*', 'src/server.ts'],
+        rules: { 'import/no-default-export': 'off' },
+      },
+    ],
+    rules: {
+      '@pandacss/extraction-diagnostics': 'error',
+      '@pandacss/file-not-included': 'error',
+      '@pandacss/no-debug': 'error',
+      '@pandacss/no-deprecated': 'error',
+      '@pandacss/no-dynamic-styling': 'error',
+      '@pandacss/no-important': 'error',
+      '@pandacss/no-invalid-nesting': 'error',
+      '@pandacss/no-invalid-token-paths': 'error',
+      '@pandacss/no-physical-properties': 'error',
+      '@pandacss/no-primitive-token': 'error',
+      '@pandacss/no-shorthand-longhand-mix': 'error',
+      '@pandacss/no-unsafe-token-fn-usage': 'error',
+      '@pandacss/prefer-text-style': 'error',
+      '@pandacss/prefer-token': 'error',
+      '@typescript-eslint/array-type': ['error', { default: 'array' }],
+      'import/no-default-export': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              message:
+                '@/shared/lib/temporal 을 거친다. 네이티브 Temporal 이 생기면 그 파일만 고친다.',
+              name: 'temporal-polyfill',
+            },
+          ],
+        },
+      ],
+      'paraglide/no-dynamic-message-access': ['error', { messageModules: ['@/shared/i18n'] }],
+      'vite-plus/prefer-vite-plus-imports': 'error',
     },
   },
-
-  optimizeDeps: { include: ['@testing-library/dom'] },
-
+  plugins: lazyPlugins(() => [
+    fontDisplayBlock,
+    paraglideVitePlugin({ project: './project.inlang' }),
+    registries(),
+    content(),
+    pandacss({ transform: true }),
+    ...(runsInWorker ? [cloudflare({ viteEnvironment: { name: 'ssr' } }), tanstackStart()] : []),
+    viteReact(),
+    Icons({ compiler: 'jsx', jsx: 'react' }),
+  ]),
+  resolve: { tsconfigPaths: true },
+  staged: {
+    '*': 'vp check --fix',
+  },
   test: {
     projects: [
       {
         extends: true,
-        plugins: [storybookTest({ configDir: path.join(dirname, '.storybook') })],
+        test: { include: ['*.test.ts', '{build,src,scripts}/**/*.test.ts'], name: 'unit' },
+      },
+      ...(['light', 'dark'] as const).map((theme) => ({
+        extends: true,
+        plugins: [storybookTest({ configDir: '.storybook', initialGlobals: { theme } })],
         test: {
-          name: 'storybook',
-          testTimeout: 15_000,
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright({}),
-            instances: [{ browser: 'chromium' }],
+            instances: [{ browser: 'chromium' as const }],
+            provider: playwright(),
           },
+          name: `storybook:${theme}`,
         },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit',
-          environment: 'jsdom',
-          include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'worker/**/*.test.ts'],
-        },
-      },
+      })),
     ],
   },
 });

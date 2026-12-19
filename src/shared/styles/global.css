@@ -1,0 +1,20 @@
+@layer reset, base, tokens, recipes, utilities;
+@import 'temml/dist/Temml-Local.css' layer(base);
+
+@font-face {
+  font-display: swap;
+  font-family: 'New Computer Modern Math';
+  src: url('./fonts/new-computer-modern-math.woff2') format('woff2');
+}
+
+@layer base {
+  math {
+    -webkit-font-smoothing: auto;
+    font-family: 'New Computer Modern Math', math;
+  }
+}
+
+@page {
+  margin: 0;
+  size: A4;
+}
