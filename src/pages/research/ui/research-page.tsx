@@ -10,7 +10,6 @@ import { SectionHeading } from '@/shared/ui/section-heading';
 import { section } from '../section';
 
 const styles = {
-  count: css({ color: 'text.neutral.subtle' }),
   head: css({ alignItems: 'baseline', display: 'flex', gap: 'heading' }),
   item: css({
     _last: { boxShadow: 'none' },
@@ -32,8 +31,7 @@ export function ResearchPage() {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <SectionHeading section={section} />
-        <span className={styles.count}>{research.length}</span>
+        <SectionHeading count={research.length} section={section} />
       </header>
       {research.length === 0 ? (
         <EmptyState icon={section.icon}>{m.research_empty()}</EmptyState>
