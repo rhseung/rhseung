@@ -6,7 +6,7 @@ import type { Position, YearMonth } from '@/shared/db';
 import { awards, positions } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
 import { mediaUrl } from '@/shared/lib/media';
-import { periodLabel, yearMonthLabel } from '@/shared/lib/period';
+import { isOngoing, periodLabel, yearMonthLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { SectionHeading } from '@/shared/ui/section-heading';
@@ -140,8 +140,14 @@ function Org({ logo, org }: { logo: string | null; org: string }) {
 function When({ end, live, start }: { end: YearMonth | null; live: boolean; start: YearMonth }) {
   return (
     <span className={styles.when}>
-      {live && !end ? <span aria-label={m.now()} className={styles.dot} role="img" /> : null}
-      {periodLabel(start, end, { ongoing: true, present: m.period_current() })}
+      {live && isOngoing(end) ? (
+        <span aria-label={m.now()} className={styles.dot} role="img" />
+      ) : null}
+      {periodLabel(start, end, {
+        ongoing: true,
+        planned: m.period_planned(),
+        present: m.period_current(),
+      })}
     </span>
   );
 }

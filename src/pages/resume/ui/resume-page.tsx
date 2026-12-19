@@ -4,7 +4,7 @@ import type { YearMonth } from '@/shared/db';
 import { awards, positions, projects } from '@/shared/db';
 import type { Locale } from '@/shared/i18n';
 import { getLocale, locales, m } from '@/shared/i18n';
-import { yearMonthLabel } from '@/shared/lib/period';
+import { isOngoing, yearMonthLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
 import { Segmented } from '@/shared/ui/segmented';
 
@@ -111,7 +111,11 @@ const styles = {
 };
 
 function span(start: YearMonth, end: YearMonth | null, locale: Locale) {
-  return `${yearMonthLabel(start)} - ${end ? yearMonthLabel(end) : m.resume_present({}, { locale })}`;
+  if (!end) {
+    return `${yearMonthLabel(start)} - ${m.resume_present({}, { locale })}`;
+  }
+  const planned = isOngoing(end) ? ` ${m.period_planned({}, { locale })}` : '';
+  return `${yearMonthLabel(start)} - ${yearMonthLabel(end)}${planned}`;
 }
 
 export function ResumePage() {
