@@ -502,7 +502,7 @@ export function MetaFields({
         </>
       )}
       <Slug
-        moved={published && entry.slug !== original}
+        moved={(published || (entry.kind === 'projects' && !entry.wip)) && entry.slug !== original}
         onChange={(slug) => onChange({ slug })}
         original={original}
         prefix={entry.kind === 'projects' ? '/projects#' : `/${entry.kind}/`}

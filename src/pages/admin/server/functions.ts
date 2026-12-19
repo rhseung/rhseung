@@ -182,10 +182,16 @@ export const saveAdminEntry = createServerFn({ method: 'POST' })
       }
     }
     if (data.kind === 'projects') {
-      if (!(await getProjectEntry(db, original))) {
+      const existing = await getProjectEntry(db, original);
+      if (!existing) {
         throw notFoundError();
       }
-      await db.batch(projectWrites(db, original, data.input));
+      await db.batch([
+        ...projectWrites(db, original, data.input),
+        ...(input.slug !== original && !existing.wip
+          ? movedWrites(db, 'projects', original, input.slug)
+          : []),
+      ]);
       return { publishedAt: null };
     }
     checkDocument(data.input.body);

@@ -1,4 +1,5 @@
 import handler from '@tanstack/react-start/server-entry';
+import { movedSlug, redirects } from '@/shared/db';
 import type { Locale } from '@/shared/i18n';
 import { cookieName, isLocale } from '@/shared/i18n';
 import { paraglideMiddleware } from '@/shared/i18n/index.server';
@@ -27,6 +28,11 @@ function legacyRedirect(request: Request) {
   const locale = prefixLocale ?? legacyLocale(bare);
   const target = new URL(moved ?? bare, url.origin);
   target.search = url.search;
+  const renamed =
+    target.pathname === '/projects' && movedSlug(redirects, 'projects', target.hash.slice(1));
+  if (renamed) {
+    target.hash = renamed;
+  }
   const headers = new Headers({ Location: target.toString() });
   if (locale && isLocale(locale)) {
     headers.set('Set-Cookie', localeCookie(locale));
