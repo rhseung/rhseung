@@ -4,7 +4,7 @@ import SquarePenIcon from '~icons/keyline-icons/square-pen';
 import { m } from '@/shared/i18n';
 import { dayLabel } from '@/shared/lib/period';
 import { Temporal } from '@/shared/lib/temporal';
-import { adminKindIds, adminKinds } from '../model/kinds';
+import { adminKindOrder, adminKinds } from '../model/kinds';
 import type { AdminOverview, DeployState } from '../model/rows';
 import { DeployBar } from './deploy-bar';
 
@@ -112,7 +112,7 @@ export function AdminHomePage({ overview }: { overview: AdminOverview & { deploy
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>{m.admin_content()}</h2>
         <div className={styles.grid}>
-          {adminKindIds.map((kind) => {
+          {adminKindOrder.map((kind) => {
             const { hue, icon: Icon, label } = adminKinds[kind];
             return (
               <Link

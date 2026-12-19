@@ -11,7 +11,7 @@ import { SectionDial } from '@/shared/ui/section-dial';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import { Tooltip, TooltipProvider } from '@/shared/ui/tooltip';
 import type { AdminKindId } from '../model/kinds';
-import { adminKindIds, adminKinds, isAdminKind } from '../model/kinds';
+import { adminKindOrder, adminKinds, isAdminKind } from '../model/kinds';
 
 const styles = {
   actions: css({ alignItems: 'center', display: 'inline-flex', marginInlineEnd: '-sm' }),
@@ -69,7 +69,7 @@ function crumbOf(data: unknown) {
 
 const dialItems: DialItem[] = [
   { icon: SquarePenIcon, id: 'overview', label: m.admin_overview, path: '/admin' },
-  ...adminKindIds.map((kind) => ({ ...adminKinds[kind], id: kind, path: `/admin/${kind}` })),
+  ...adminKindOrder.map((kind) => ({ ...adminKinds[kind], id: kind, path: `/admin/${kind}` })),
 ];
 
 function publicPath(kind: AdminKindId | undefined, slug: string | undefined) {

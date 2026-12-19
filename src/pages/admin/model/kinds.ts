@@ -6,6 +6,7 @@ export interface AdminKind {
   hue?: Hue;
   icon: Icon;
   label: () => string;
+  order: number;
 }
 
 function fromSection(section: (typeof sections)[keyof typeof sections]): AdminKind {
@@ -13,6 +14,7 @@ function fromSection(section: (typeof sections)[keyof typeof sections]): AdminKi
     ...('hue' in section ? { hue: section.hue } : null),
     icon: section.icon,
     label: section.label,
+    order: section.order,
   };
 }
 
@@ -27,6 +29,10 @@ export const adminKinds: Record<AdminKindId, AdminKind> = {
   projects: fromSection(sections.project),
   research: fromSection(sections.research),
 };
+
+export const adminKindOrder: AdminKindId[] = adminKindIds.toSorted(
+  (a, b) => adminKinds[a].order - adminKinds[b].order,
+);
 
 export function isAdminKind(value: string): value is AdminKindId {
   return adminKindIds.some((id) => id === value);
