@@ -95,6 +95,18 @@ test('removing an entry also drops its revisions and links', async () => {
   expect((await db.select().from(relations)).map((row) => row.toSlug)).toEqual(['other']);
 });
 
+test('renaming an entry carries its links to the new slug', async () => {
+  await db.insert(relations).values([
+    { fromSlug: 'hello', fromTable: 'posts', toSlug: 'graph', toTable: 'notes' },
+    { fromSlug: 'pingpong', fromTable: 'projects', toSlug: 'hello', toTable: 'posts' },
+    { fromSlug: 'hello', fromTable: 'notes', toSlug: 'other', toTable: 'notes' },
+  ]);
+  await save(input({ slug: 'renamed' }));
+  expect(
+    (await db.select().from(relations)).map((row) => `${row.fromSlug}>${row.toSlug}`).toSorted(),
+  ).toEqual(['hello>other', 'pingpong>renamed', 'renamed>graph']);
+});
+
 async function move(from: string, to: string) {
   for (const write of movedWrites(db, 'posts', from, to)) {
     await write;

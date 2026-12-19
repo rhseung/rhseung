@@ -22,6 +22,7 @@ import {
   listAdminContent,
   listRevisions,
   movedWrites,
+  relinkWrites,
   openD1,
   positionUpdate,
   projectWrites,
@@ -341,25 +342,32 @@ export const saveAdminRecord = createServerFn({ method: 'POST' })
     if (data.input.slug !== data.original && (await getRecord(db, data.table, data.input.slug))) {
       throw new Error('slug taken');
     }
+    const relinked = relinkWrites(db, data.table, data.original, data.input.slug);
     switch (data.table) {
       case 'awards': {
         const { en, ko } = data.input.text;
-        await awardUpdate(db, data.original, {
-          ...data.input,
-          text: { en: withoutBlank(en), ko: withoutBlank(ko) },
-        });
+        await db.batch([
+          awardUpdate(db, data.original, {
+            ...data.input,
+            text: { en: withoutBlank(en), ko: withoutBlank(ko) },
+          }),
+          ...relinked,
+        ]);
         break;
       }
       case 'positions': {
         const { en, ko } = data.input.text;
-        await positionUpdate(db, data.original, {
-          ...data.input,
-          text: { en: withoutBlank(en), ko: withoutBlank(ko) },
-        });
+        await db.batch([
+          positionUpdate(db, data.original, {
+            ...data.input,
+            text: { en: withoutBlank(en), ko: withoutBlank(ko) },
+          }),
+          ...relinked,
+        ]);
         break;
       }
       case 'research': {
-        await researchUpdate(db, data.original, data.input);
+        await db.batch([researchUpdate(db, data.original, data.input), ...relinked]);
         break;
       }
     }

@@ -39,6 +39,7 @@ export {
   freeSlug,
   linkKindWrites,
   movedWrites,
+  relinkWrites,
   positionUpdate,
   projectWrites,
   removeRecordWrites,

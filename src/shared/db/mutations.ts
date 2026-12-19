@@ -3,7 +3,7 @@ import { and, desc, eq, notInArray, or } from 'drizzle-orm';
 import { Temporal } from '../lib/temporal';
 import type { Localized, YearMonth } from './columns';
 import type { Database } from './database';
-import type { ContentLink, projectProgress } from './schema';
+import type { ContentLink, contentTables, projectProgress } from './schema';
 import {
   awards,
   linkKinds,
@@ -102,6 +102,26 @@ function revisionWrites(
   ];
 }
 
+export function relinkWrites(
+  db: Database,
+  table: (typeof contentTables)[number],
+  from: string,
+  to: string,
+) {
+  return from === to
+    ? []
+    : [
+        db
+          .update(relations)
+          .set({ fromSlug: to })
+          .where(and(eq(relations.fromTable, table), eq(relations.fromSlug, from))),
+        db
+          .update(relations)
+          .set({ toSlug: to })
+          .where(and(eq(relations.toTable, table), eq(relations.toSlug, from))),
+      ];
+}
+
 export function documentWrites(
   db: Database,
   table: DocumentTable,
@@ -118,6 +138,7 @@ export function documentWrites(
       .set({ ...input, publishedAt })
       .where(eq(target.slug, original)),
     ...revisionWrites(db, table, original, input.slug, JSON.stringify(input.body), latest, now),
+    ...relinkWrites(db, table, original, input.slug),
   ] as const;
 }
 
@@ -139,6 +160,7 @@ export function projectWrites(
       latest,
       now,
     ),
+    ...relinkWrites(db, 'projects', original, input.slug),
   ] as const;
 }
 
