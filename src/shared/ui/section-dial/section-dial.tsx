@@ -39,13 +39,13 @@ const shell = cva({
     overflow: 'hidden',
     position: 'absolute',
     touchAction: 'none',
-    transitionProperty: 'inset, width, height, border-radius, corner-shape, box-shadow, filter',
+    transitionProperty: 'inset, width, height, border-radius, corner-shape, box-shadow',
     width: 'full',
     zIndex: 'popup',
   },
   variants: {
     open: {
-      false: { _hover: { filter: '[brightness(0.92)]' } },
+      false: {},
       true: {
         borderRadius: 'panel',
         boxShadow: 'popup',
@@ -115,7 +115,6 @@ const styles = {
   }),
   dial: css({
     '&:not([data-open]):has(:focus-visible) [data-shell]': {
-      filter: '[brightness(0.92)]',
       outline: '1px solid {colors.border.neutral.strong}',
       outlineOffset: 'ring',
     },
@@ -129,6 +128,8 @@ const styles = {
   icon: css({ flex: 'none', height: 'icon', width: 'icon' }),
   list: css({
     ...motion,
+    '[data-dial]:not([data-open]) [data-shell]:hover &, [data-dial]:not([data-open]):has(:focus-visible) &':
+      { filter: '[brightness(0.92)]' },
     '[data-dial][data-open] &': { width: 'full' },
     alignItems: 'stretch',
     display: 'flex',
@@ -137,7 +138,7 @@ const styles = {
     insetInlineStart: 'none',
     padding: 'xs',
     position: 'absolute',
-    transitionProperty: 'transform, width',
+    transitionProperty: 'transform, width, filter',
     width: '[calc(100% + 2 * var(--spacing-xs))]',
   }),
 };
