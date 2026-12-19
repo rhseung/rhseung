@@ -6,6 +6,7 @@ import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
 import PinIcon from '~icons/keyline-icons/pin';
 import SearchIcon from '~icons/keyline-icons/search';
 import SearchXIcon from '~icons/keyline-icons/search-x';
+import { sections } from '@/registries.gen';
 import type { ContentLink, Project, SvgIcon } from '@/shared/db';
 import {
   awards,
@@ -29,6 +30,27 @@ import { section } from '../section';
 const all = 'all';
 
 const styles = {
+  award: css({
+    _hover: {
+      textDecorationColor: 'border.neutral.strong',
+      textDecorationLine: 'underline',
+      textUnderlineOffset: '3px',
+    },
+    '& > svg': {
+      color: 'text.scheme',
+      flex: 'none',
+      height: 'icon.tiny',
+      marginBlockStart: '[calc((1lh - token(sizes.icon.tiny)) / 2)]',
+      width: 'icon.tiny',
+    },
+    alignItems: 'flex-start',
+    color: 'text.neutral',
+    display: 'inline-flex',
+    gap: 'control.gap',
+    textStyle: 'body.b3',
+    width: 'fit',
+  }),
+  awards: css({ display: 'flex', flexDirection: 'column', gap: 'xs' }),
   cover: css({
     aspectRatio: '4 / 3',
     bg: 'bg.neutral.soft',
@@ -68,16 +90,16 @@ const styles = {
     whiteSpace: 'nowrap',
   }),
   row: css({
-    bg: 'bg.card',
-    borderRadius: '3xl',
+    boxShadow: 'divider.bottom',
     color: 'inherit',
     display: 'grid',
     gap: 'lg',
     gridTemplateColumns: 'minmax(0, 1fr)',
-    padding: 'row',
+    paddingBlock: 'post.row',
     scrollMarginBlockStart: 'lg',
-    smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
+    smDown: { gridTemplateColumns: 'minmax(0, 1fr)', paddingBlock: 'post.rowCompact' },
   }),
+  rows: css({ boxShadow: 'divider.top' }),
   rowText: css({ display: 'flex', flexDirection: 'column', gap: 'sm', minWidth: 'zero' }),
   rowTop: css({
     alignItems: 'baseline',
@@ -93,6 +115,11 @@ const styles = {
   search: css({ smDown: { width: 'full' }, width: 'input' }),
   segmentCount: css({ color: 'text.neutral.subtle' }),
   summary: css({
+    '[data-long] > &': {
+      '&[data-folded]': {
+        maskImage: '[linear-gradient(to bottom, #000 calc(100% - 1lh), transparent)]',
+      },
+    },
     '&[data-folded]': { lineClamp: '2' },
     lineHeight: 'comfortable',
     overflow: 'hidden',
@@ -133,8 +160,6 @@ const styles = {
     color: 'text.neutral',
     display: 'flex',
     gap: 'control.gap',
-    marginBlockEnd: 'xs',
-    paddingInline: 'row',
     textStyle: 'list.year',
   }),
   yearGroup: css({ display: 'flex', flexDirection: 'column', gap: 'stack' }),
@@ -209,7 +234,23 @@ function ProjectRow({ project }: { project: Project }) {
           </span>
         </div>
         {summary ? <Description text={summary} /> : null}
-        {links.length > 0 || won.length > 0 ? (
+        {won.length > 0 ? (
+          <div className={styles.awards}>
+            {won.map((award) => (
+              <Link
+                className={styles.award}
+                data-scheme={sections.career.hue}
+                hash={`award-${award.slug}`}
+                key={award.slug}
+                to="/career"
+              >
+                <AwardIcon aria-hidden />
+                {award.text[locale].title}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        {links.length > 0 ? (
           <div className={styles.links}>
             {links.map(({ href, kind }) => (
               <Button
@@ -221,18 +262,6 @@ function ProjectRow({ project }: { project: Project }) {
               >
                 <IconSvg icon={kind.icon} />
                 {kind.label[locale]}
-              </Button>
-            ))}
-            {won.map((award) => (
-              <Button
-                key={award.slug}
-                nativeButton={false}
-                render={<Link hash={`award-${award.slug}`} to="/career" />}
-                size="tiny"
-                variant="soft"
-              >
-                <AwardIcon aria-hidden />
-                {award.text[locale].title}
               </Button>
             ))}
           </div>
@@ -335,9 +364,11 @@ export function ProjectListPage({
                 group.year
               )}
             </h2>
-            {group.items.map((project) => (
-              <ProjectRow key={project.slug} project={project} />
-            ))}
+            <div className={styles.rows}>
+              {group.items.map((project) => (
+                <ProjectRow key={project.slug} project={project} />
+              ))}
+            </div>
           </section>
         ))
       )}
