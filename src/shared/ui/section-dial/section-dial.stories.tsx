@@ -51,10 +51,10 @@ export const Default = meta.story({});
 export const PicksFromTheUnfoldedList = meta.story({
   play: async ({ canvas, userEvent }) => {
     const dial = await canvas.findByRole('combobox', { name: /프로젝트/ });
-    await userEvent.click(dial);
+    const shell = dial.nextElementSibling ?? dial;
+    await userEvent.click(shell);
     await waitFor(() => expect(dial).toHaveAttribute('aria-expanded', 'true'));
-    const list = await screen.findByRole('listbox');
-    await Promise.all(list.getAnimations().map(async (each) => each.finished));
+    await Promise.all(shell.getAnimations({ subtree: true }).map(async (each) => each.finished));
     await userEvent.click(screen.getByRole('option', { name: '노트' }));
     await waitFor(() => expect(canvas.getByTestId('path')).toHaveTextContent('/notes'));
     await waitFor(() => expect(dial).toHaveAttribute('aria-expanded', 'false'));
