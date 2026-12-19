@@ -97,8 +97,9 @@ const styles = {
   }),
   dial: css({
     '&:not([data-open]):has(:focus-visible) [data-shell]': {
-      outline: '2px solid {colors.bg.scheme.solid}',
-      outlineOffset: 'focus',
+      filter: '[brightness(0.92)]',
+      outline: '1px solid {colors.border.neutral.strong}',
+      outlineOffset: 'ring',
     },
     '&[data-open]': { viewTransitionName: 'none' },
     display: 'inline-flex',

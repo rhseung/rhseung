@@ -149,8 +149,8 @@ export default defineConfig({
     {
       '::selection': { bg: 'border.scheme', color: 'text.neutral.strong' },
       ':focus-visible': {
-        outline: '2px solid {colors.bg.scheme.solid}',
-        outlineOffset: '{spacing.focus}',
+        outline: '1px solid {colors.border.neutral.strong}',
+        outlineOffset: '{spacing.ring}',
       },
       ':where(:focus-visible)': { borderRadius: 'xs' },
       '@media print': {
@@ -1082,6 +1082,7 @@ export default defineConfig({
           paper: { value: '64px' },
           row: { value: '7px' },
         },
+        ring: { value: '-1px' },
         row: { value: '20px' },
         scroll: { inset: { value: '2px' } },
         search: {
@@ -1121,8 +1122,8 @@ export default defineConfig({
         transform() {
           return {
             '&:focus-visible': {
-              outline: '2px solid {colors.bg.scheme.solid}',
-              outlineOffset: '{spacing.focus}',
+              outline: '1px solid {colors.border.neutral.strong}',
+              outlineOffset: '{spacing.ring}',
             },
           };
         },
