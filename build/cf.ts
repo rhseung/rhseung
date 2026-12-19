@@ -1,8 +1,8 @@
 import type { ExecFileSyncOptionsWithStringEncoding } from 'node:child_process';
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const bin = join(process.cwd(), 'node_modules', 'cf', 'bin', 'cf');
+const bin = fileURLToPath(new URL('../node_modules/cf/bin/cf', import.meta.url));
 
 export function cf(
   args: string[],
