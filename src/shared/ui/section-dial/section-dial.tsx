@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import type { ComponentType, CSSProperties, PointerEvent, SVGProps } from 'react';
+import type { ComponentType, PointerEvent, SVGProps } from 'react';
 import { useId, useRef, useState } from 'react';
 import { css, cva } from 'styled-system/css';
 import { m } from '@/shared/i18n';
@@ -14,54 +14,8 @@ export interface DialItem {
   path: string;
 }
 
-type DialStyle = CSSProperties &
-  Record<'--dial-count', number> &
-  Record<'--dial-top' | '--dial-width', string>;
-
 const tap = 4;
 const hold = 350;
-const margin = 4;
-
-const motion = {
-  _motionReduce: { transitionDuration: 'instant' },
-  transitionDuration: 'roll',
-  transitionTimingFunction: 'settle',
-} as const;
-
-const shell = cva({
-  base: {
-    ...motion,
-    backdropBlur: 'glass',
-    backdropFilter: 'auto',
-    bg: 'bg.glass',
-    borderRadius: 'control',
-    cornerShape: 'round',
-    cursor: 'pointer',
-    height: 'control',
-    insetBlockStart: 'none',
-    insetInlineStart: 'none',
-    overflow: 'hidden',
-    position: 'absolute',
-    touchAction: 'none',
-    transitionProperty: 'inset, width, height, border-radius, box-shadow, filter',
-    width: 'full',
-    zIndex: 'popup',
-  },
-  variants: {
-    open: {
-      false: { _hover: { filter: '[brightness(1.08)]' } },
-      true: {
-        borderRadius: 'panel',
-        boxShadow: 'popup',
-        cornerShape: 'squircle',
-        height: '[calc(var(--dial-count) * var(--sizes-control) + 2 * var(--spacing-xs))]',
-        insetBlockStart: 'var(--dial-top)',
-        insetInlineStart: '-xs',
-        width: 'var(--dial-width)',
-      },
-    },
-  },
-});
 
 const item = cva({
   base: {
@@ -74,7 +28,7 @@ const item = cva({
     height: 'control',
     paddingInline: 'control.inline.tiny',
     transitionDuration: 'fast',
-    transitionProperty: 'background-color, color',
+    transitionProperty: 'background-color, color, filter',
     transitionTimingFunction: 'out',
     whiteSpace: 'nowrap',
   },
@@ -84,43 +38,55 @@ const item = cva({
       neutral: { bg: 'bg.neutral.soft', color: 'text.neutral.strong' },
       tinted: { bg: 'bg.scheme.deep', color: 'text.on.scheme.deep' },
     },
+    pill: {
+      false: {},
+      true: {
+        '&:hover:not([data-open] *)': { filter: '[brightness(1.08)]' },
+        borderRadius: 'control',
+        cornerShape: 'round',
+        cursor: 'pointer',
+      },
+    },
   },
 });
 
 const styles = {
-  combo: css({
-    alignItems: 'center',
-    color: 'transparent',
-    display: 'flex',
-    gap: 'sm',
-    height: 'control',
-    outline: 'none',
-    paddingInline: 'control.inline.tiny',
-    whiteSpace: 'nowrap',
-  }),
   dial: css({
-    '&:not([data-open]):has(:focus-visible) [data-shell]': {
-      outline: '2px solid {colors.bg.scheme.solid}',
-      outlineOffset: 'focus',
-    },
     '&[data-open]': { viewTransitionName: 'none' },
     display: 'inline-flex',
     position: 'relative',
     textStyle: 'nav.section',
+    touchAction: 'none',
     userSelect: 'none',
     viewTransitionName: 'site-section',
   }),
   icon: css({ flex: 'none', height: 'icon', width: 'icon' }),
   list: css({
-    ...motion,
-    alignItems: 'stretch',
+    _motionReduce: { transitionDuration: 'instant' },
+    '[data-dial]:not([data-open]) &': {
+      opacity: 'hidden',
+      pointerEvents: 'none',
+      transform: 'scale(0.96)',
+      visibility: 'hidden',
+    },
+    backdropBlur: 'glass',
+    backdropFilter: 'auto',
+    bg: 'bg.glass',
+    borderRadius: 'panel',
+    boxShadow: 'popup',
+    cornerShape: 'squircle',
     display: 'flex',
     flexDirection: 'column',
-    insetBlockStart: 'none',
-    insetInlineStart: 'none',
+    insetBlockStart: 'dial.drop',
+    insetInlineStart: '-xs',
+    minWidth: '[calc(100% + 2 * var(--spacing-xs))]',
     padding: 'xs',
     position: 'absolute',
-    transitionProperty: 'transform',
+    transformOrigin: 'top left',
+    transitionDuration: 'fast',
+    transitionProperty: 'opacity, transform, visibility',
+    transitionTimingFunction: 'out',
+    zIndex: 'popup',
   }),
 };
 
@@ -145,15 +111,12 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
   const [seen, setSeen] = useState(current);
   const [open, setOpen] = useState(false);
   const [lit, setLit] = useState(current);
-  const [frame, setFrame] = useState({ top: 0, width: 0 });
   if (seen !== current) {
     setSeen(current);
     setShown(current);
     setLit(current);
   }
-  const at = open ? lit : shown;
   const section = sections[shown] ?? sections[0];
-  const dial = useRef<HTMLSpanElement>(null);
   const combo = useRef<HTMLSpanElement>(null);
   const list = useRef<HTMLSpanElement>(null);
   const press = useRef<{
@@ -169,14 +132,6 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
     setLit(shown);
   };
   const expand = () => {
-    const rows = [...(list.current?.children ?? [])];
-    const pad = list.current ? Number.parseFloat(getComputedStyle(list.current).paddingLeft) : 0;
-    const top = dial.current?.getBoundingClientRect().top ?? 0;
-    const row = rows[shown]?.getBoundingClientRect().height ?? 0;
-    setFrame({
-      top: Math.max(-(pad + shown * row), margin - top),
-      width: Math.max(...rows.map((row) => row.getBoundingClientRect().width)) + pad * 2,
-    });
     setLit(shown);
     setOpen(true);
   };
@@ -190,28 +145,22 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
       void navigate({ href: target.path, viewTransition: { types } });
     }
   };
+  const rows = () => [...(list.current?.children ?? [])];
   const under = (event: PointerEvent) => {
     const path = event.nativeEvent.composedPath();
-    const index = [...(list.current?.children ?? [])].findIndex((row) => path.includes(row));
+    const index = rows().findIndex((row) => path.includes(row));
     return index === -1 ? undefined : index;
   };
   const pick = (event: PointerEvent) => {
-    const rows = [...(list.current?.children ?? [])];
-    const bounds = list.current?.parentElement?.getBoundingClientRect();
+    const bounds = list.current?.getBoundingClientRect();
     if (!bounds || event.clientX < bounds.left || event.clientX > bounds.right) {
       return undefined;
     }
-    const index = rows.findIndex((row) => {
+    const index = rows().findIndex((row) => {
       const rect = row.getBoundingClientRect();
       return event.clientY >= rect.top && event.clientY < rect.bottom;
     });
     return index === -1 ? undefined : index;
-  };
-
-  const vars: DialStyle = {
-    '--dial-count': sections.length,
-    '--dial-top': `${String(frame.top)}px`,
-    '--dial-width': `${String(frame.width)}px`,
   };
 
   if (!section) {
@@ -223,9 +172,55 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
       className={styles.dial}
       data-dial=""
       data-open={open ? '' : undefined}
-      data-scheme={section.hue ?? 'neutral'}
-      ref={dial}
-      style={vars}
+      onLostPointerCapture={() => {
+        press.current = undefined;
+      }}
+      onPointerDown={(event) => {
+        if (event.button !== 0) {
+          return;
+        }
+        event.preventDefault();
+        combo.current?.focus({ focusVisible: false, preventScroll: true });
+        event.currentTarget.setPointerCapture(event.pointerId);
+        press.current = {
+          hit: open ? under(event) : undefined,
+          moved: false,
+          opened: !open,
+          t: performance.now(),
+          y: event.clientY,
+        };
+        if (!open) {
+          expand();
+        }
+      }}
+      onPointerMove={(event) => {
+        if (!open) {
+          return;
+        }
+        const held = press.current;
+        if (held && event.buttons === 0) {
+          press.current = undefined;
+        } else if (held && Math.abs(event.clientY - held.y) > tap) {
+          held.moved = true;
+        }
+        const index = pick(event);
+        if (index !== undefined) {
+          setLit(index);
+        }
+      }}
+      onPointerUp={(event) => {
+        const held = press.current;
+        press.current = undefined;
+        if (!held || (held.opened && !held.moved && performance.now() - held.t < hold)) {
+          return;
+        }
+        const index = held.moved ? pick(event) : (held.hit ?? pick(event));
+        if (index === undefined) {
+          close();
+        } else {
+          select(index);
+        }
+      }}
     >
       <span
         aria-activedescendant={open ? `${id}-${String(lit)}` : undefined}
@@ -233,7 +228,8 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={m.nav_section_dial({ label: section.label() })}
-        className={styles.combo}
+        className={item({ lit: section.hue === undefined ? 'neutral' : 'tinted', pill: true })}
+        data-scheme={section.hue ?? 'neutral'}
         onBlur={close}
         onKeyDown={(event) => {
           const { key } = event;
@@ -261,86 +257,21 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
       >
         <Face section={section} />
       </span>
-      <span
-        className={shell({ open })}
-        data-shell=""
-        onLostPointerCapture={() => {
-          press.current = undefined;
-        }}
-        onPointerDown={(event) => {
-          if (event.button !== 0) {
-            return;
-          }
-          event.preventDefault();
-          combo.current?.focus({ focusVisible: false, preventScroll: true });
-          event.currentTarget.setPointerCapture(event.pointerId);
-          press.current = {
-            hit: open ? under(event) : undefined,
-            moved: false,
-            opened: !open,
-            t: performance.now(),
-            y: event.clientY,
-          };
-          if (!open) {
-            expand();
-          }
-        }}
-        onPointerMove={(event) => {
-          if (!open) {
-            return;
-          }
-          const held = press.current;
-          if (held && event.buttons === 0) {
-            press.current = undefined;
-          } else if (held && Math.abs(event.clientY - held.y) > tap) {
-            held.moved = true;
-          }
-          const index = pick(event);
-          if (index !== undefined) {
-            setLit(index);
-          }
-        }}
-        onPointerUp={(event) => {
-          const held = press.current;
-          press.current = undefined;
-          if (!held || (held.opened && !held.moved && performance.now() - held.t < hold)) {
-            return;
-          }
-          const index = held.moved ? pick(event) : (held.hit ?? pick(event));
-          if (index === undefined) {
-            close();
-          } else {
-            select(index);
-          }
-        }}
-      >
-        <span
-          aria-hidden={!open}
-          className={styles.list}
-          id={`${id}-list`}
-          ref={list}
-          role="listbox"
-          style={{
-            transform: open
-              ? 'none'
-              : `translate(calc(-1 * var(--spacing-xs)), calc(-1 * (var(--spacing-xs) + var(--sizes-control) * ${String(shown)})))`,
-          }}
-        >
-          {sections.map((each, index) => (
-            <span
-              aria-selected={index === at}
-              className={item({
-                lit: index === at ? (each.hue === undefined ? 'neutral' : 'tinted') : false,
-              })}
-              data-scheme={each.hue ?? 'neutral'}
-              id={`${id}-${String(index)}`}
-              key={each.id}
-              role="option"
-            >
-              <Face section={each} />
-            </span>
-          ))}
-        </span>
+      <span aria-hidden={!open} className={styles.list} id={`${id}-list`} ref={list} role="listbox">
+        {sections.map((each, index) => (
+          <span
+            aria-selected={index === lit}
+            className={item({
+              lit: index === lit ? (each.hue === undefined ? 'neutral' : 'tinted') : false,
+            })}
+            data-scheme={each.hue ?? 'neutral'}
+            id={`${id}-${String(index)}`}
+            key={each.id}
+            role="option"
+          >
+            <Face section={each} />
+          </span>
+        ))}
       </span>
     </span>
   );

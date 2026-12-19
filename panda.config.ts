@@ -1038,6 +1038,7 @@ export default defineConfig({
           inline: { DEFAULT: { value: '14px' }, tiny: { value: '10px' } },
         },
         detail: { back: { value: '40px' }, block: { value: '48px' }, card: { value: '18px' } },
+        dial: { drop: { value: 'calc({sizes.control} + {spacing.xs})' } },
         dialog: { actions: { value: '16px' }, inset: { value: '24px' } },
         dot: { value: '7px' },
         field: {
