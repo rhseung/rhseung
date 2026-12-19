@@ -2,23 +2,18 @@ import { Combobox } from '@base-ui/react/combobox';
 import type { ReactNodeViewProps } from '@tiptap/react';
 import { NodeViewContent, NodeViewWrapper } from '@tiptap/react';
 import { useState } from 'react';
-import { bundledLanguagesInfo } from 'shiki';
 import { css } from 'styled-system/css';
 import CheckIcon from '~icons/keyline-icons/check';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
 import { m } from '@/shared/i18n';
+import type { CodeLanguage } from '@/shared/lib/markdown';
+import { codeLanguages } from '@/shared/lib/markdown';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { useDraftField } from './draft-field';
 
-interface Language {
-  aliases: readonly string[];
-  id: string;
-  name: string;
-}
-
-const languages: Language[] = bundledLanguagesInfo
-  .map(({ aliases, id, name }) => ({ aliases: aliases ?? [], id, name }))
-  .toSorted((a, b) => a.name.localeCompare(b.name));
+const languages: readonly CodeLanguage[] = codeLanguages.toSorted((a, b) =>
+  a.name.localeCompare(b.name),
+);
 
 const styles = {
   caption: css({
@@ -137,7 +132,7 @@ export function CodeBlockView(props: ReactNodeViewProps) {
           spellCheck={false}
         />
         <Combobox.Root
-          filter={(item: Language, input: string) => {
+          filter={(item: CodeLanguage, input: string) => {
             const words = input.trim().toLowerCase();
             return [item.id, item.name, ...item.aliases].some((name) =>
               name.toLowerCase().includes(words),
@@ -145,14 +140,14 @@ export function CodeBlockView(props: ReactNodeViewProps) {
           }}
           inputValue={query}
           items={languages}
-          itemToStringLabel={(item: Language) => item.name}
+          itemToStringLabel={(item: CodeLanguage) => item.name}
           onInputValueChange={setQuery}
           onOpenChange={(open) => {
             if (!open) {
               setQuery('');
             }
           }}
-          onValueChange={(item: Language | null) =>
+          onValueChange={(item: CodeLanguage | null) =>
             props.updateAttributes({ language: item?.id ?? null })
           }
           value={languages.find((item) => item.id === language) ?? null}
@@ -172,7 +167,7 @@ export function CodeBlockView(props: ReactNodeViewProps) {
                 />
                 <ScrollArea className={styles.scroll}>
                   <Combobox.List>
-                    {(item: Language) => (
+                    {(item: CodeLanguage) => (
                       <Combobox.Item className={styles.item} key={item.id} value={item}>
                         {item.name}
                         <span className={styles.itemId}>{item.id}</span>

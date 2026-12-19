@@ -1,8 +1,10 @@
 import type { Element, ElementContent, Root } from 'hast';
 import { toString } from 'hast-util-to-string';
-import type { BundledLanguage, Highlighter, ThemeRegistration } from 'shiki';
-import { bundledLanguages, createHighlighter } from 'shiki';
+import type { HighlighterCore, ThemeRegistration } from 'shiki/core';
+import { createHighlighterCore } from 'shiki/core';
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import { visit } from 'unist-util-visit';
+import { codeLanguage } from './languages';
 
 const roles = {
   comment: '#000001',
@@ -98,29 +100,27 @@ const theme: ThemeRegistration = {
 
 const shellLanguages = new Set(['bash', 'console', 'sh', 'shell', 'shellscript', 'zsh']);
 
-const aliases: Record<string, string> = { console: 'shellscript', zsh: 'shellscript' };
-
-let highlighter: Promise<Highlighter> | undefined;
+let highlighter: Promise<HighlighterCore> | undefined;
 
 function getHighlighter() {
-  highlighter ??= createHighlighter({ langs: [], themes: [theme] });
+  highlighter ??= createHighlighterCore({
+    engine: createJavaScriptRegexEngine({ forgiving: true }),
+    langs: [],
+    themes: [theme],
+  });
   return highlighter;
 }
 
-function isBundled(name: string): name is BundledLanguage {
-  return Object.hasOwn(bundledLanguages, name);
-}
-
 async function grammar(lang: string) {
-  const name = aliases[lang] ?? lang;
-  if (!isBundled(name)) {
+  const found = codeLanguage(lang);
+  if (!found) {
     return undefined;
   }
   const loaded = await getHighlighter();
-  if (!loaded.getLoadedLanguages().includes(name)) {
-    await loaded.loadLanguage(name);
+  if (!loaded.getLoadedLanguages().includes(found.id)) {
+    await loaded.loadLanguage(found.load);
   }
-  return name;
+  return found.id;
 }
 
 function span(role: Role | undefined, text: string): ElementContent {
