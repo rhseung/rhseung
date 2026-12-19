@@ -1,8 +1,8 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { databases } from '../cloudflare.config';
 import { snapshotPath } from '../src/shared/db/local.server';
+import { cf } from './cf';
 import { localDatabaseFile } from './local-d1-file';
 
 const target = process.argv[2] ?? 'local';
@@ -51,18 +51,7 @@ if (target === 'local') {
   writeLocal(snapshotPath);
   writeLocal(localDatabaseFile());
 } else {
-  const profile = process.env['CF_PROFILE'];
-  execFileSync(
-    'bunx',
-    [
-      'cf',
-      'd1',
-      'query',
-      databases[target].id,
-      '--batch',
-      JSON.stringify(batch),
-      ...(profile ? ['--profile', profile] : []),
-    ],
-    { stdio: 'inherit' },
-  );
+  cf(['d1', 'query', databases[target].id, '--batch', JSON.stringify(batch)], {
+    stdio: 'inherit',
+  });
 }
