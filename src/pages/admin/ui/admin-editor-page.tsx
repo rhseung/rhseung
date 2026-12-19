@@ -34,10 +34,14 @@ type Locale = 'en' | 'ko';
 
 const styles = {
   fields: css({
+    borderBlockEndStyle: 'solid',
+    borderBlockEndWidth: 'hairline',
+    borderColor: 'border.neutral',
     display: 'flex',
     flexDirection: 'column',
     gap: 'field.stack',
     marginBlockEnd: 'detail.block',
+    paddingBlockEnd: 'xl',
   }),
   header: css({
     display: 'flex',
