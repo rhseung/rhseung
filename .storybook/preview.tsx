@@ -7,6 +7,7 @@ import { hues } from '@/shared/styles/palette';
 import '@fontsource-variable/paper-mono/wght.css';
 import 'pretendard-gov/dist/web/variable/pretendardvariable-gov-dynamic-subset.css';
 import '@/shared/styles/global.css';
+import '@/shared/styles/numeric-font.gen.css';
 
 export default definePreview({
   addons: [addonA11y()],

@@ -1,9 +1,10 @@
 import { expect, fn, screen, waitFor } from 'storybook/test';
+import { css } from 'styled-system/css';
 import BinIcon from '~icons/keyline-icons/bin';
 import MoreIcon from '~icons/keyline-icons/more-horizontal';
 import preview from '#.storybook/preview';
 import { IconButton } from '@/shared/ui/button';
-import { Menu } from '.';
+import { ContextMenu, Menu } from '.';
 
 const onRemove = fn();
 
@@ -39,4 +40,29 @@ export const Opens = meta.story({
     await expect(onRemove).toHaveBeenCalledOnce();
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   },
+});
+
+function Area() {
+  return (
+    <ContextMenu.Root>
+      <ContextMenu.Trigger className={css({ padding: 'xl' })}>오른쪽 클릭</ContextMenu.Trigger>
+      <ContextMenu.Popup>
+        <ContextMenu.Item>복사</ContextMenu.Item>
+        <ContextMenu.SubmenuRoot>
+          <ContextMenu.SubmenuTrigger>바꾸기</ContextMenu.SubmenuTrigger>
+          <Menu.Popup>
+            <Menu.Item>제목</Menu.Item>
+          </Menu.Popup>
+        </ContextMenu.SubmenuRoot>
+      </ContextMenu.Popup>
+    </ContextMenu.Root>
+  );
+}
+
+export const Context = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.pointer({ keys: '[MouseRight]', target: canvas.getByText('오른쪽 클릭') });
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: '복사' })).toBeVisible());
+  },
+  render: () => <Area />,
 });

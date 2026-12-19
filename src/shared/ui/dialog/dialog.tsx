@@ -1,6 +1,6 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import type { ComponentProps } from 'react';
-import { css } from 'styled-system/css';
+import { css, cva } from 'styled-system/css';
 
 const backdrop = css({
   _ending: { opacity: 'hidden' },
@@ -23,22 +23,28 @@ const viewport = css({
   zIndex: 'overlay',
 });
 
-const popup = css({
-  _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
-  _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
-  bg: 'bg.surface',
-  borderRadius: 'card',
-  boxShadow: 'popup',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 'sm',
-  maxWidth: 'dialog',
-  outline: 'none',
-  padding: 'lg',
-  transitionDuration: 'normal',
-  transitionProperty: 'opacity, transform',
-  transitionTimingFunction: 'out',
-  width: 'full',
+const popup = cva({
+  base: {
+    _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
+    _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
+    bg: 'bg.surface',
+    borderRadius: '3xl',
+    boxShadow: 'popup',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'stack',
+    maxHeight: 'full',
+    maxWidth: 'dialog',
+    outline: 'none',
+    overflow: 'hidden',
+    padding: 'dialog.inset',
+    transitionDuration: 'normal',
+    transitionProperty: 'opacity, transform',
+    transitionTimingFunction: 'out',
+    width: 'full',
+  },
+  defaultVariants: { size: 'base' },
+  variants: { size: { base: {}, form: { gap: 'field.stack', maxWidth: 'dialog.form' } } },
 });
 
 const title = css({ color: 'text.neutral.strong', textStyle: 'headline.h6' });
@@ -46,20 +52,29 @@ const title = css({ color: 'text.neutral.strong', textStyle: 'headline.h6' });
 const description = css({ textStyle: 'body.b3' });
 
 const actions = css({
+  bg: 'bg.block',
+  boxShadow: 'divider.top',
   display: 'flex',
+  flex: 'none',
   gap: 'sm',
   justifyContent: 'flex-end',
-  paddingBlockStart: 'sm',
+  marginBlockEnd: '-dialog.inset',
+  marginBlockStart: 'xs',
+  marginInline: '-dialog.inset',
+  paddingBlock: 'dialog.actions',
+  paddingInline: 'dialog.inset',
 });
 
-type PopupProps = Omit<ComponentProps<typeof BaseDialog.Popup>, 'className'>;
+type PopupProps = Omit<ComponentProps<typeof BaseDialog.Popup>, 'className'> & {
+  size?: 'base' | 'form';
+};
 
-function DialogPopup(props: PopupProps) {
+function DialogPopup({ size, ...props }: PopupProps) {
   return (
     <BaseDialog.Portal>
       <BaseDialog.Backdrop className={backdrop} />
       <BaseDialog.Viewport className={viewport}>
-        <BaseDialog.Popup {...props} className={popup} />
+        <BaseDialog.Popup {...props} className={popup({ size })} />
       </BaseDialog.Viewport>
     </BaseDialog.Portal>
   );

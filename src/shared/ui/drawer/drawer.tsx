@@ -20,15 +20,16 @@ const popup = css({
   _swiping: { transitionDuration: 'instant' },
   '&[data-swipe-direction=down]': {
     '--drawer-hidden': 'translateY(100%)',
-    borderTopRadius: 'sheet',
+    borderTopRadius: 'xl',
+    boxShadow: 'sheet',
     insetBlockEnd: 'none',
     insetInline: 'none',
-    paddingBlockEnd: 'lg',
+    paddingBlockEnd: 'sheet.end',
     transform: 'translateY(var(--drawer-swipe-movement-y, 0px))',
   },
   '&[data-swipe-direction=right]': {
     '--drawer-hidden': 'translateX(calc(100% + {spacing.sm}))',
-    borderRadius: 'container',
+    borderRadius: 'lg',
     insetBlock: 'sm',
     insetInlineEnd: 'sm',
     maxWidth: 'drawer.max',
@@ -51,10 +52,11 @@ const popup = css({
 const grab = css({
   '[data-swipe-direction=right] &': { display: 'none' },
   bg: 'border.neutral.strong',
-  borderRadius: 'full',
+  borderRadius: 'grab',
   flex: 'none',
   height: 'grab.height',
-  marginBlock: 'xs',
+  marginBlockEnd: 'sheet.grab',
+  marginBlockStart: 'xs',
   marginInline: 'auto',
   width: 'grab.width',
 });

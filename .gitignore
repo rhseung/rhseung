@@ -16,3 +16,4 @@ src/registries.gen.ts
 .cloudflare
 styled-system
 project.inlang/cache
+src/shared/styles/numeric-font.gen.css

@@ -1,57 +1,12 @@
+import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ComponentProps } from 'react';
 import type { RecipeVariantProps } from 'styled-system/css';
-import { css, cva } from 'styled-system/css';
+import { css, cx } from 'styled-system/css';
+import ChevronRightIcon from '~icons/keyline-icons/chevron-right';
+import { option, panel, separator } from '../panel';
 
-const popup = css({
-  _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
-  _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
-  bg: 'bg.surface',
-  borderRadius: 'container',
-  boxShadow: 'popup',
-  display: 'flex',
-  flexDirection: 'column',
-  minWidth: 'var(--anchor-width)',
-  outline: 'none',
-  padding: 'xs',
-  transformOrigin: 'var(--transform-origin)',
-  transitionDuration: 'fast',
-  transitionProperty: 'opacity, transform',
-  transitionTimingFunction: 'out',
-});
-
-const item = cva({
-  base: {
-    '& svg': { color: 'text.neutral', flex: 'none', height: 'icon', width: 'icon' },
-    alignItems: 'center',
-    borderRadius: 'standard',
-    color: 'text.neutral.strong',
-    cursor: 'pointer',
-    display: 'flex',
-    gap: 'sm',
-    minHeight: 'option',
-    outline: 'none',
-    paddingInline: 'control.inline.tiny',
-    stateLayer: 'base',
-    textStyle: 'body.b3',
-    userSelect: 'none',
-  },
-  defaultVariants: { tone: 'neutral' },
-  variants: {
-    tone: {
-      danger: { '& svg': { color: 'text.danger' }, color: 'text.danger' },
-      neutral: {},
-    },
-  },
-});
-
-const separator = css({
-  borderBlockStartStyle: 'solid',
-  borderBlockStartWidth: '1px',
-  borderColor: 'border.neutral',
-  marginBlock: 'xs',
-  marginInline: 'control.inline.tiny',
-});
+const popup = cx(panel, css({ minWidth: 'var(--anchor-width)' }));
 
 type PopupProps = Omit<ComponentProps<typeof BaseMenu.Popup>, 'className'> &
   Pick<ComponentProps<typeof BaseMenu.Positioner>, 'align' | 'side' | 'sideOffset'>;
@@ -72,14 +27,38 @@ function MenuPopup({ align = 'start', side, sideOffset = 6, ...props }: PopupPro
 }
 
 type ItemProps = Omit<ComponentProps<typeof BaseMenu.Item>, 'className'> &
-  RecipeVariantProps<typeof item>;
+  RecipeVariantProps<typeof option>;
 
 function MenuItem({ tone, ...props }: ItemProps) {
-  return <BaseMenu.Item {...props} className={item({ tone })} />;
+  return <BaseMenu.Item {...props} className={option({ tone })} />;
 }
 
 function MenuSeparator() {
   return <BaseMenu.Separator className={separator} />;
+}
+
+const chevron = css({ marginInlineStart: 'auto' });
+
+function SubmenuTrigger({
+  children,
+  ...props
+}: Omit<ComponentProps<typeof BaseMenu.SubmenuTrigger>, 'className'>) {
+  return (
+    <BaseMenu.SubmenuTrigger {...props} className={option()}>
+      {children}
+      <ChevronRightIcon aria-hidden className={chevron} />
+    </BaseMenu.SubmenuTrigger>
+  );
+}
+
+function ContextMenuPopup(props: Omit<ComponentProps<typeof BaseContextMenu.Popup>, 'className'>) {
+  return (
+    <BaseContextMenu.Portal>
+      <BaseContextMenu.Positioner className={css({ zIndex: 'popup' })}>
+        <BaseContextMenu.Popup {...props} className={popup} />
+      </BaseContextMenu.Positioner>
+    </BaseContextMenu.Portal>
+  );
 }
 
 export const Menu = {
@@ -87,5 +66,17 @@ export const Menu = {
   Popup: MenuPopup,
   Root: BaseMenu.Root,
   Separator: MenuSeparator,
+  SubmenuRoot: BaseMenu.SubmenuRoot,
+  SubmenuTrigger,
   Trigger: BaseMenu.Trigger,
+};
+
+export const ContextMenu = {
+  Item: MenuItem,
+  Popup: ContextMenuPopup,
+  Root: BaseContextMenu.Root,
+  Separator: MenuSeparator,
+  SubmenuRoot: BaseContextMenu.SubmenuRoot,
+  SubmenuTrigger,
+  Trigger: BaseContextMenu.Trigger,
 };

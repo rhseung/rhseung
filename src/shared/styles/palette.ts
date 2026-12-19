@@ -15,6 +15,7 @@ export type Hue = (typeof hues)[number];
 interface HueValues {
   angle: number;
   dark: { chroma: number; lightness: number };
+  deep?: { angle: number; chroma: number; lightness: number };
   light: { chroma: number; lightness: number };
   onSolid: 'ink' | 'white';
   solid: { chroma: number; lightness: number };
@@ -52,7 +53,7 @@ export const palette: Record<Hue, HueValues> = {
   red: {
     angle: 25,
     dark: { chroma: 0.165, lightness: 0.76 },
-    light: { chroma: 0.258, lightness: 0.594 },
+    light: { chroma: 0.19, lightness: 0.56 },
     onSolid: 'white',
     solid: { chroma: 0.266, lightness: 0.601 },
   },
@@ -80,6 +81,7 @@ export const palette: Record<Hue, HueValues> = {
   yellow: {
     angle: 88,
     dark: { chroma: 0.17, lightness: 0.8 },
+    deep: { angle: 68, chroma: 0.165, lightness: 0.63 },
     light: { chroma: 0.126, lightness: 0.564 },
     onSolid: 'ink',
     solid: { chroma: 0.197, lightness: 0.86 },
