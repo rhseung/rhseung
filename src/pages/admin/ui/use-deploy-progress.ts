@@ -39,6 +39,23 @@ function settle(build: TrackedBuild, expected: null | number): DeployPhase {
   return { build, kind: buildStage(build) === 'succeeded' ? 'succeeded' : 'failed' };
 }
 
+type Progress = Awaited<ReturnType<typeof getDeployProgress>>;
+
+function advance(current: DeployPhase, progress: Progress, now: number): DeployPhase {
+  const latest = progress?.latest;
+  if (current.kind === 'waiting') {
+    if (latest && latest.created >= current.since - clockSkew) {
+      return settle(latest, progress.expected);
+    }
+    return now - current.since > giveUpAfter ? { kind: 'untracked' } : current;
+  }
+  if (current.kind === 'active' && latest) {
+    const expected = latest.id === current.build.id ? current.expected : null;
+    return settle(latest, expected ?? progress.expected);
+  }
+  return current;
+}
+
 export function useDeployProgress(tracked: boolean) {
   const router = useRouter();
   const [phase, setPhase] = useState<DeployPhase>({ kind: 'idle' });
@@ -67,22 +84,8 @@ export function useDeployProgress(tracked: boolean) {
     }
     const timer = setInterval(() => {
       getDeployProgress()
-        .then((progress) => {
-          setPhase((current) => {
-            const latest = progress?.latest;
-            if (current.kind === 'waiting') {
-              if (latest && latest.created >= current.since - clockSkew) {
-                return settle(latest, progress.expected);
-              }
-              return Date.now() - current.since > giveUpAfter ? { kind: 'untracked' } : current;
-            }
-            if (current.kind === 'active' && latest?.id === current.build.id) {
-              return settle(latest, current.expected ?? progress?.expected ?? null);
-            }
-            return current;
-          });
-        })
-        .catch(() => undefined);
+        .then((progress) => setPhase((current) => advance(current, progress, Date.now())))
+        .catch(() => setPhase((current) => advance(current, null, Date.now())));
     }, pollEvery);
     return () => clearInterval(timer);
   }, [polling]);
