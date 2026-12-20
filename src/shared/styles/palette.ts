@@ -87,3 +87,47 @@ export const palette: Record<Hue, HueValues> = {
     solid: { chroma: 0.197, lightness: 0.86 },
   },
 };
+
+export const ink = '#18181b';
+export const white = '#ffffff';
+
+export const neutral = {
+  dark: [
+    '#0c0c0e',
+    '#151518',
+    '#18181b',
+    '#1b1b1f',
+    '#f4f4f51c',
+    '#f4f4f52b',
+    '#4a4a52',
+    '#b1b1ba',
+    '#f4f4f5',
+  ],
+  light: [
+    '#fcfcfc',
+    white,
+    '#f8f8f9',
+    '#f2f2f4',
+    '#18181b17',
+    '#18181b24',
+    '#a8a8b0',
+    '#5f5f68',
+    ink,
+  ],
+} as const;
+
+export const activity = {
+  dark: ['#1c1c20', '#2b2b31', '#43434b', '#6a6a74', '#b4b4bc'],
+  light: ['#ececef', '#d9d9de', '#b3b3ba', '#85858e', '#5a5a63'],
+} as const;
+
+export function oklch(lightness: number, chroma: number, angle: number) {
+  return `oklch(${String(lightness)} ${String(chroma)} ${String(angle)})`;
+}
+
+export function deepColor(hue: Hue) {
+  const { angle, deep, solid } = palette[hue];
+  return deep
+    ? oklch(deep.lightness, deep.chroma, deep.angle)
+    : oklch(Math.min(solid.lightness, 0.56), solid.chroma, angle);
+}

@@ -3,7 +3,16 @@ import presetBase from '@pandacss/preset-base';
 import { pageWidth } from './src/shared/styles/layout';
 import { pageTransitionCss, pageTransitionKeyframes } from './src/shared/styles/page-transition';
 import type { Hue } from './src/shared/styles/palette';
-import { hues, palette } from './src/shared/styles/palette';
+import {
+  activity,
+  deepColor,
+  hues,
+  ink,
+  neutral,
+  oklch,
+  palette,
+  white,
+} from './src/shared/styles/palette';
 import { proseMirrorCss, proseMirrorKeyframes } from './src/shared/styles/prose-mirror';
 
 type Value = Record<string, string> | string;
@@ -16,45 +25,8 @@ interface TokenTree {
   [key: string]: Token | TokenTree;
 }
 
-const ink = '#18181b';
-const white = '#ffffff';
-
-const neutral = {
-  dark: [
-    '#0c0c0e',
-    '#151518',
-    '#18181b',
-    '#1b1b1f',
-    '#f4f4f51c',
-    '#f4f4f52b',
-    '#4a4a52',
-    '#b1b1ba',
-    '#f4f4f5',
-  ],
-  light: [
-    '#fcfcfc',
-    white,
-    '#f8f8f9',
-    '#f2f2f4',
-    '#18181b17',
-    '#18181b24',
-    '#a8a8b0',
-    '#5f5f68',
-    ink,
-  ],
-};
-
-const activity = {
-  dark: ['#1c1c20', '#2b2b31', '#43434b', '#6a6a74', '#b4b4bc'],
-  light: ['#ececef', '#d9d9de', '#b3b3ba', '#85858e', '#5a5a63'],
-};
-
 function themed(light: string, dark: string): Token {
   return { value: { _dark: dark, base: light } };
-}
-
-function oklch(lightness: number, chroma: number, angle: number) {
-  return `oklch(${lightness} ${chroma} ${angle})`;
 }
 
 function translucent(lightness: number, chroma: number, angle: number, alpha: number) {
@@ -69,7 +41,7 @@ function capitalize(word: string) {
   return `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
 }
 
-function scale(values: { dark: string[]; light: string[] }) {
+function scale(values: { readonly dark: readonly string[]; readonly light: readonly string[] }) {
   const tree: TokenTree = {};
   for (const [index, light] of values.light.entries()) {
     tree[String(index + 1)] = themed(light, values.dark[index] ?? light);
@@ -108,11 +80,7 @@ function hueSteps(hue: Hue): TokenTree {
       oklch(dark.lightness, dark.chroma, angle),
     ),
     code: themed(mixWithInk(`{colors.${hue}.8}`, 82), `{colors.${hue}.8}`),
-    deep: {
-      value: deep
-        ? oklch(deep.lightness, deep.chroma, deep.angle)
-        : oklch(Math.min(solid.lightness, 0.56), solid.chroma, angle),
-    },
+    deep: { value: deepColor(hue) },
     ink: themed(mixWithInk(`{colors.${hue}.8}`, 88), `{colors.${hue}.8}`),
   };
 }
