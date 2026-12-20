@@ -44,7 +44,9 @@
 - Panda lint 규칙 가운데 Panda 파일인지 따지는 것은 `build/` 에 걸지 않는다. Panda 는 `src/` 만 읽는다.
 - 비밀 값은 저장소 secret 세 개다. `README_GITHUB_TOKEN` 은 통계를 읽는 GitHub 토큰이고,
   `R2_ACCESS_KEY_ID` 와 `R2_SECRET_ACCESS_KEY` 는 `rhseung-media` 버킷에만 쓸 수 있는 R2 토큰의 S3 키다.
-- 올릴 때 `Cache-Control: public, max-age=3600` 을 붙인다.
+- 올릴 때 `Cache-Control: public, max-age=3600` 을 붙인다. 사진은 edge 와 브라우저에서 1년 캐시하므로(0001),
+  `/readme/` 는 그 캐시 규칙에서 빼고 원본의 `Cache-Control` 을 따르는 규칙을 따로 둔다. 그래서 edge 와
+  브라우저는 카드를 길어야 1시간 들고 있는다.
 - 그리거나 올리다 실패하면 워크플로가 실패하고, R2 에는 전날 카드가 그대로 남는다.
 
 ## 결과
