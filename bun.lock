@@ -72,6 +72,7 @@
         "cf": "^1.1.0",
         "drizzle-kit": "1.0.0-rc.6",
         "eslint-plugin-perfectionist": "^5.14.0",
+        "harfbuzzjs": "1.6.4",
         "playwright": "1.66.0",
         "storybook": "11.0.6",
         "subset-font": "2.10.0",

@@ -10,6 +10,7 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
 import { playwright } from 'vite-plus/test/browser-playwright';
 import { content } from './build/content-plugin';
+import { readme } from './build/readme/plugin';
 import { registries } from './scripts/registries';
 
 const sorting = {
@@ -84,6 +85,14 @@ export default defineConfig({
         },
       },
       {
+        files: ['build/**'],
+        rules: {
+          '@pandacss/extraction-diagnostics': 'off',
+          '@pandacss/file-not-included': 'off',
+          '@pandacss/prefer-token': 'off',
+        },
+      },
+      {
         files: ['src/shared/lib/temporal/index.ts'],
         rules: { 'no-restricted-imports': 'off' },
       },
@@ -130,6 +139,7 @@ export default defineConfig({
     paraglideVitePlugin({ project: './project.inlang' }),
     registries(),
     content(),
+    readme(),
     pandacss({ transform: true }),
     ...(runsInWorker ? [cloudflare({ viteEnvironment: { name: 'ssr' } }), tanstackStart()] : []),
     viteReact(),
