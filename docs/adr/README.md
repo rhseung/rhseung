@@ -43,7 +43,7 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. 재작�
 | [0022](0022-staging-as-rewrite-branch.md)     | 재작성 동안 staging 이 통합 브랜치    | 확정                    |
 | [0023](0023-repository-tooling.md)            | Bun, cloudflare/oxlint-config         | lint 확정, 나머지 제안  |
 | [0024](0024-squircle-corners.md)              | 모든 모서리는 squircle                | 확정                    |
-| [0025](0025-profile-readme.md)                | 프로필 README 는 사이트 컴포넌트로    | 확정                    |
+| [0025](0025-profile-readme.md)                | 프로필 README 는 사이트 컴포넌트로    | 대체됨: 0040            |
 | [0026](0026-no-note-graph.md)                 | 노트 그래프는 넣지 않는다             | 확정                    |
 | [0027](0027-paper-mono-and-blocking-fonts.md) | 고정폭은 Paper Mono, 글꼴은 block     | 확정                    |
 | [0028](0028-section-scheme.md)                | 영역 색은 data-scheme, 기본은 무채색  | 확정                    |
@@ -58,6 +58,7 @@ rhseung.me 를 다시 지으면서 내린 결정을 하나씩 적는다. 재작�
 | [0037](0037-radius-scale.md)                  | 반지름은 요소 높이로 고른다           | 확정                    |
 | [0038](0038-tiptap-documents.md)              | 본문은 Tiptap JSON 으로 저장한다      | 확정                    |
 | [0039](0039-numeric-display-font.md)          | 숫자만 있는 큰 글자는 Allo            | 확정                    |
+| [0040](0040-profile-readme-cards.md)          | 프로필 README 는 통계 카드 두 장      | 확정                    |
 
 ## 형식
 
