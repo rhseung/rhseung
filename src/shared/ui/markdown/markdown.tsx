@@ -324,7 +324,9 @@ function ProseLink({ children, href, ...props }: ComponentProps<'a'>) {
   }
   return (
     <a href={href} rel="noreferrer" target="_blank" {...props}>
-      <ExternalLinkContent host={host}>{children}</ExternalLinkContent>
+      <ExternalLinkContent host={host} key={host}>
+        {children}
+      </ExternalLinkContent>
     </a>
   );
 }
