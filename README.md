@@ -8,7 +8,7 @@
   </picture>
 </p>
 
-## GitHub
+---
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://rhseung.me/readme/activity-dark.svg">
