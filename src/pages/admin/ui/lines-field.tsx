@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { css, cx } from 'styled-system/css';
+import { css, cva, cx } from 'styled-system/css';
 import BinIcon from '~icons/keyline-icons/bin';
 import { m } from '@/shared/i18n';
 import { IconButton } from '@/shared/ui/button';
@@ -9,7 +9,10 @@ import { control } from '@/shared/ui/form/surface';
 const styles = {
   area: css({ fieldSizing: 'content', paddingBlock: 'sm', resize: 'none' }),
   body: css({ display: 'flex', flexDirection: 'column', gap: 'sm' }),
-  foot: css({ display: 'flex', paddingInlineStart: 'sortable.handle' }),
+  foot: cva({
+    base: { display: 'flex' },
+    variants: { indent: { false: {}, true: { paddingInlineStart: 'sortable.handle' } } },
+  }),
   row: css({ alignItems: 'center', display: 'flex', flex: '1', gap: 'xs', minWidth: 'zero' }),
   text: css({
     '&:has(textarea:focus)': { boxShadow: 'control.outline' },
@@ -101,7 +104,7 @@ export function LinesField({
           </div>
         )}
       />
-      <div className={styles.foot}>
+      <div className={styles.foot({ indent: lines.length > 0 })}>
         <AddRow onClick={() => replace(lines.length, 0, [''], lines.length)}>
           {m.editor_line_add()}
         </AddRow>
