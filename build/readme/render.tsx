@@ -3,6 +3,7 @@ import { ActivityCard, activityCardIcons } from './cards/activity/activity-card'
 import { cardSize } from './cards/frame';
 import { LanguageCard, languageCardIcon } from './cards/language/language-card';
 import type { Profile } from './github/types';
+import { drawLogo } from './logo/logo';
 import { sumActivity } from './stats/activity';
 import { keepLeading, voteByRepository } from './stats/languages';
 import { loadIcons } from './svg/icon';
@@ -13,11 +14,7 @@ import { colors, schemes } from './theme/colors';
 
 const cardNames = ['activity', 'languages'] as const;
 
-export type ReadmeFile = `${(typeof cardNames)[number]}-${Scheme}.svg`;
-
-export const readmeFiles: ReadmeFile[] = cardNames.flatMap((card) =>
-  schemes.map((scheme) => `${card}-${scheme}.svg` as const),
-);
+export type ReadmeFile = `${(typeof cardNames)[number] | 'logo'}-${Scheme}.svg`;
 
 const languageLimit = { limit: 5, minimum: 0.03 } as const;
 
@@ -46,5 +43,11 @@ export async function renderReadme(profile: Profile) {
       }),
     ),
   );
-  return new Map<ReadmeFile, string>(files);
+  const logos = await Promise.all(
+    schemes.map(
+      async (scheme) =>
+        [`logo-${scheme}.svg` as const, await drawLogo(colors(scheme).strong)] as const,
+    ),
+  );
+  return new Map<ReadmeFile, string>([...logos, ...files]);
 }
