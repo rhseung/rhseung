@@ -52,6 +52,7 @@ export function ResearchPage() {
                       id: 'period',
                       label: periodLabel(item.start, item.end, {
                         ongoing: !item.end,
+                        planned: m.period_planned(),
                         present: m.period_present(),
                       }),
                     },

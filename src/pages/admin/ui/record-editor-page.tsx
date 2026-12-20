@@ -433,11 +433,10 @@ export function RecordEditorPage({
                       change(
                         'start' in patch
                           ? { ...current, start: patch.start }
-                          : { ...current, end: patch.ongoing ? null : patch.end },
+                          : { ...current, end: patch.end },
                       );
                     }
                   }}
-                  ongoing={record.end === null}
                   start={record.start}
                 />
               )}

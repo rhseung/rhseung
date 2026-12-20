@@ -34,7 +34,11 @@ function published(instant: Temporal.Instant | null) {
 
 function career(content: AdminContent): AdminRow[] {
   const positions = content.positions.map((item) => ({
-    date: periodLabel(item.start, item.end, { ongoing: !item.end, present: m.period_current() }),
+    date: periodLabel(item.start, item.end, {
+      ongoing: !item.end,
+      planned: m.period_planned(),
+      present: m.period_current(),
+    }),
     draft: item.wip,
     meta: item.kind === 'education' ? m.admin_education() : m.admin_experience(),
     slug: item.slug,
@@ -96,6 +100,7 @@ export function adminRows(kind: AdminKindId, content: AdminContent): AdminRow[] 
       return content.research.map((item) => ({
         date: periodLabel(item.start, item.end, {
           ongoing: !item.end,
+          planned: m.period_planned(),
           present: m.period_current(),
         }),
         draft: item.wip,
