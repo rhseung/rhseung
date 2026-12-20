@@ -269,5 +269,13 @@
   "editor_icon_pick": "Icon for {label}",
   "nav_section_dial": "Section: {label}. Press to choose another",
   "project_fold": "Collapse description",
-  "project_unfold": "Expand description"
+  "project_unfold": "Expand description",
+  "admin_redeploy": "Redeploy",
+  "admin_deploy_preparing": "Preparing",
+  "admin_deploy_building": "Building",
+  "admin_deploy_done": "Deployed",
+  "admin_deploy_build_failed": "Build failed",
+  "admin_deploy_took": "took {duration}",
+  "admin_deploy_expected": "about {duration}",
+  "admin_deploy_log": "Log"
 }

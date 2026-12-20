@@ -240,7 +240,7 @@
   "editor_award": "수상",
   "admin_new_position": "경력과 학력",
   "admin_new_award": "수상",
-  "admin_deploy": "배포하기",
+  "admin_deploy": "배포",
   "admin_deploy_title": "사이트 배포",
   "admin_deploy_pending": "아직 사이트에 없는 변경",
   "admin_deploy_clean": "사이트가 최신이에요",
@@ -269,5 +269,13 @@
   "editor_icon_pick": "{label} 아이콘",
   "nav_section_dial": "섹션: {label}. 눌러서 다른 섹션 고르기",
   "project_fold": "설명 접기",
-  "project_unfold": "설명 펼치기"
+  "project_unfold": "설명 펼치기",
+  "admin_redeploy": "재배포",
+  "admin_deploy_preparing": "준비하고 있어요",
+  "admin_deploy_building": "빌드하고 있어요",
+  "admin_deploy_done": "배포를 마쳤어요",
+  "admin_deploy_build_failed": "빌드에 실패했어요",
+  "admin_deploy_took": "{duration} 걸림",
+  "admin_deploy_expected": "약 {duration}",
+  "admin_deploy_log": "로그"
 }
