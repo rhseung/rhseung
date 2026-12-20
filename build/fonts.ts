@@ -6,4 +6,5 @@ export const allo = {
 
 export const pretendard = {
   source: 'node_modules/pretendard-gov/dist/web/variable/woff2/PretendardGOVVariable.woff2',
+  weights: '45 920',
 } as const;

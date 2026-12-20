@@ -63,7 +63,8 @@ export async function createTypesetter(): Promise<Typesetter> {
       targetFormat: 'woff2',
       ...(family === 'numeric' && { variationAxes: allo.axes }),
     });
-    return `@font-face{font-family:'${families[family]}';src:url(data:font/woff2;base64,${subset.toString('base64')}) format('woff2')}`;
+    const weight = family === 'numeric' ? String(allo.axes.wght) : pretendard.weights;
+    return `@font-face{font-family:'${families[family]}';font-weight:${weight};src:url(data:font/woff2;base64,${subset.toString('base64')}) format('woff2')}`;
   }
 
   async function fontFaces(glyphs: Glyphs) {
