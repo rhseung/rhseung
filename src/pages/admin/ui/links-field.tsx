@@ -17,7 +17,10 @@ const styles = {
       hang: { false: {}, true: { marginInlineStart: '-sortable.handle' } },
     },
   }),
-  foot: css({ display: 'flex', gap: 'sm', paddingInlineStart: 'sortable.handle' }),
+  foot: cva({
+    base: { display: 'flex', gap: 'sm' },
+    variants: { indent: { false: {}, true: { paddingInlineStart: 'sortable.handle' } } },
+  }),
   kind: css({
     '@container (min-width: 420px)': { minWidth: 'link.kind' },
     gridArea: 'kind',
@@ -57,6 +60,7 @@ export function LinksField({
   taxonomy: TaxonomyItem[];
 }) {
   const [editing, setEditing] = useState(false);
+  const hang = orientation === 'horizontal';
   const replace = (index: number, patch: Partial<ContentLink>) =>
     onChange(links.map((link, at) => (at === index ? { ...link, ...patch } : link)));
   const items = kinds.map((kind) => ({
@@ -68,7 +72,7 @@ export function LinksField({
     kinds.find((kind) => kind.slug === link.kind)?.label ?? link.kind;
   return (
     <Fieldset legend={m.editor_links()} orientation={orientation}>
-      <div className={styles.body({ hang: orientation === 'horizontal' })}>
+      <div className={styles.body({ hang })}>
         <SortableList
           handleLabel={(index) =>
             m.editor_reorder({ label: links[index] ? label(links[index]) : '' })
@@ -123,7 +127,7 @@ export function LinksField({
             </div>
           )}
         />
-        <div className={styles.foot}>
+        <div className={styles.foot({ indent: hang || links.length > 0 })}>
           <AddRow onClick={() => onChange([...links, { kind: kinds[0]?.slug ?? 'site', url: '' }])}>
             {m.editor_link_add()}
           </AddRow>
