@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { css } from 'styled-system/css';
 import { m } from '@/shared/i18n';
-import { mediaUrl } from '@/shared/lib/media';
 import { Fieldset, FileCard, FileDrop } from '@/shared/ui/form';
 import { uploadImage } from './upload-image';
 
@@ -27,7 +26,7 @@ export function ImageField({
         <FileCard
           name={value.split('/').at(-1) ?? value}
           onRemove={() => onChange(null)}
-          preview={<img alt="" className={image} src={mediaUrl(value)} />}
+          preview={<img alt="" className={image} src={value} />}
           removeLabel={m.editor_image_clear()}
         />
       ) : (

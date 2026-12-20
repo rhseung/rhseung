@@ -93,6 +93,8 @@
   - $1 budget alert 가 과금을 바로 알린다 (email, 켜져 있음).
 - 사진은 새 bucket `rhseung-media` 에 둔다 (APAC, 2026-12-18 생성). `rhseung-assets` 에는 공개하면 안 되는 유료
   글꼴이 있다.
+- 재작성 전부터 있던 사진(프로젝트 커버, 이력 로고, 글 사진)도 2026-12-20 에 같은 hash 키로 R2 에 올리고
+  D1 이 R2 주소를 가리키게 바꿨다. 저장소의 `public/media` 는 지웠다. 이제 모든 사진 값은 완전한 주소다.
 - 그래서 R2 Paid 구독은 해지하지 않는다. 전환 때는 `rhseung-assets` bucket 만 비우고 지운다.
 - binding 허용 목록 테스트는 R2 를 사진 bucket 하나에만 허용하도록 바꾼다.
 
