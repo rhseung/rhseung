@@ -220,6 +220,7 @@ export default defineConfig({
             solid: { value: '{colors.neutral.9}' },
           },
           paper: { value: '{colors.paper}' },
+          progress: { value: '{colors.mix.progress}' },
           scheme: {
             deep: byScheme((hue) => `{colors.bg.${hue}.deep}`, '{colors.neutral.9}'),
             soft: byScheme((hue) => `{colors.bg.${hue}.soft}`, '{colors.neutral.4}'),
@@ -286,6 +287,7 @@ export default defineConfig({
           },
           placeholder: { value: '{colors.mix.placeholder}' },
           scheme: byScheme((hue) => `{colors.text.${hue}}`, '{colors.neutral.9}'),
+          success: { value: '{colors.text.green}' },
           ...perHue((hue) => ({ value: `{colors.${hue}.8}` })),
         },
         ...perHue(hueSteps),
@@ -788,6 +790,7 @@ export default defineConfig({
           placeholder: {
             value: 'color-mix(in oklab, {colors.neutral.8} 42%, {colors.neutral.1})',
           },
+          progress: { value: 'color-mix(in oklab, {colors.neutral.9} 6%, {colors.neutral.3})' },
           subtle: { value: 'color-mix(in oklab, {colors.neutral.8} 65%, {colors.neutral.1})' },
         },
         paper: {

@@ -123,6 +123,7 @@ export interface AdminOverview {
 export interface DeployState {
   pending: number;
   ready: boolean;
+  tracked: boolean;
 }
 
 export function changedSince(content: AdminContent, since: Temporal.Instant) {

@@ -33,6 +33,7 @@ import {
 import { documentExtensions } from '@/shared/lib/document/schema';
 import { notFoundError } from '@/shared/lib/route';
 import { Temporal } from '@/shared/lib/temporal';
+import { typicalDuration } from '../model/deploy';
 import type { AdminEntry, EditorContext } from '../model/entry';
 import { documentInput, documentKinds, editableKinds, saveInput } from '../model/entry';
 import { adminKindIds } from '../model/kinds';
@@ -41,6 +42,7 @@ import { recordSave, recordTables } from '../model/record';
 import { adminOverview, adminRows, changedSince } from '../model/rows';
 import { removedSlugs, taxonomySave } from '../model/taxonomy';
 import { adminOnly } from './access';
+import { buildLogUrl, buildsConfigured, listBuilds } from './builds';
 
 const schema = getSchema(documentExtensions);
 
@@ -82,7 +84,11 @@ export const getAdminOverview = createServerFn({ method: 'GET' })
     const content = await listAdminContent(openD1(env.DB));
     return {
       ...adminOverview(content),
-      deploy: { pending: changedSince(content, builtAt), ready: Boolean(env.DEPLOY_HOOK) },
+      deploy: {
+        pending: changedSince(content, builtAt),
+        ready: Boolean(env.DEPLOY_HOOK),
+        tracked: buildsConfigured(),
+      },
     };
   });
 
@@ -97,6 +103,20 @@ export const deploySite = createServerFn({ method: 'POST' })
       throw new Error(`deploy hook answered ${String(response.status)}`);
     }
     return { requested: true };
+  });
+
+export const getDeployProgress = createServerFn({ method: 'GET' })
+  .middleware([adminOnly])
+  .handler(async () => {
+    if (!buildsConfigured()) {
+      return null;
+    }
+    const builds = await listBuilds();
+    const latest = builds[0] ?? null;
+    return {
+      expected: typicalDuration(builds),
+      latest: latest ? { ...latest, log: buildLogUrl(latest.id) } : null,
+    };
   });
 
 export const getAdminRows = createServerFn({ method: 'GET' })
