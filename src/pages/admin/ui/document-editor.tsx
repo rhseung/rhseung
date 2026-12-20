@@ -150,7 +150,7 @@ const surface = css({
   },
   '& [data-type=footnoteDefinition] + [data-type=footnoteDefinition]': { marginBlockStart: 'xs' },
   '& [data-type=footnoteDefinition] > p': { flex: '1', marginBlock: 'none' },
-  '& img:not(.ProseMirror-separator)': {
+  '& img:not(.ProseMirror-separator, [data-favicon])': {
     borderRadius: 'lg',
     display: 'block',
     maxWidth: 'full',

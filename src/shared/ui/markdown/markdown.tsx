@@ -2,10 +2,11 @@ import { PreviewCard } from '@base-ui/react/preview-card';
 import type { Root } from 'hast';
 import type { Components } from 'hast-util-to-jsx-runtime';
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
-import type { ComponentProps, ReactElement } from 'react';
-import { createContext, useContext, useMemo } from 'react';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { css } from 'styled-system/css';
+import ArrowUpRightIcon from '~icons/keyline-icons/arrow-up-right';
 import { footnoteNotes, isFootnoteHref } from '@/shared/lib/document';
 import { faviconHost, faviconPath } from '@/shared/lib/favicon';
 import { Kbd } from '@/shared/ui/kbd';
@@ -186,7 +187,12 @@ export const prose = css({
   '& h2': { textStyle: 'prose.h2' },
   '& h3': { textStyle: 'prose.h3' },
   '& h4': { textStyle: 'prose.h4' },
-  '& img': { borderRadius: 'lg', display: 'block', height: 'auto', maxWidth: 'full' },
+  '& img:not([data-favicon])': {
+    borderRadius: 'lg',
+    display: 'block',
+    height: 'auto',
+    maxWidth: 'full',
+  },
   '& mark': { bg: 'bg.orange.soft', borderRadius: 'xs', color: 'text.on.orange.soft' },
   '& mark[data-hue=blue]': { bg: 'bg.blue.soft', color: 'text.on.blue.soft' },
   '& mark[data-hue=green]': { bg: 'bg.green.soft', color: 'text.on.green.soft' },
@@ -227,6 +233,16 @@ export const favicon = css({
   pointerEvents: 'none',
   verticalAlign: '[-0.15em]',
   width: '[1em]',
+});
+
+export const externalArrow = css({
+  color: 'text.neutral.subtle',
+  display: 'inline-block',
+  height: '[0.8em]',
+  marginInlineStart: 'anchor.gap',
+  pointerEvents: 'none',
+  verticalAlign: '[-0.05em]',
+  width: '[0.8em]',
 });
 
 const together = css({ whiteSpace: 'nowrap' });
@@ -306,35 +322,79 @@ function ProseLink({ children, href, ...props }: ComponentProps<'a'>) {
       </a>
     );
   }
-  const icon = (
-    <object
-      aria-hidden
-      aria-label={host}
-      className={favicon}
-      data={faviconPath(host)}
-      tabIndex={-1}
-      type="image/png"
-    />
-  );
-  const [, first = '', rest = ''] =
-    typeof children === 'string' ? (/^(\S*)(.*)$/s.exec(children) ?? []) : [];
   return (
     <a href={href} rel="noreferrer" target="_blank" {...props}>
-      {typeof children === 'string' ? (
-        <>
-          <span className={together}>
-            {icon}
-            {first}
-          </span>
-          {rest}
-        </>
-      ) : (
-        <>
-          {icon}
-          {children}
-        </>
-      )}
+      <ExternalLinkContent host={host} key={host}>
+        {children}
+      </ExternalLinkContent>
     </a>
+  );
+}
+
+function useFaviconMissing() {
+  const ref = useRef<HTMLImageElement>(null);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    const image = ref.current;
+    if (image?.complete && image.naturalWidth === 0) {
+      setMissing(true);
+    }
+  }, []);
+  return { missing, onError: () => setMissing(true), ref };
+}
+
+function ExternalLinkContent({ children, host }: { children: ReactNode; host: string }) {
+  const { missing, onError, ref } = useFaviconMissing();
+  const text = typeof children === 'string' ? children : undefined;
+  if (missing) {
+    const arrow = <ArrowUpRightIcon aria-hidden className={externalArrow} />;
+    if (text === undefined) {
+      return (
+        <>
+          {children}
+          {arrow}
+        </>
+      );
+    }
+    const [, head = '', last = ''] = /^(.*?)(\S*)$/s.exec(text) ?? [];
+    return (
+      <>
+        {head}
+        <span className={together}>
+          {last}
+          {arrow}
+        </span>
+      </>
+    );
+  }
+  const icon = (
+    <img
+      alt=""
+      aria-hidden
+      className={favicon}
+      data-favicon=""
+      onError={onError}
+      ref={ref}
+      src={faviconPath(host)}
+    />
+  );
+  if (text === undefined) {
+    return (
+      <>
+        {icon}
+        {children}
+      </>
+    );
+  }
+  const [, first = '', rest = ''] = /^(\S*)(.*)$/s.exec(text) ?? [];
+  return (
+    <>
+      <span className={together}>
+        {icon}
+        {first}
+      </span>
+      {rest}
+    </>
   );
 }
 
