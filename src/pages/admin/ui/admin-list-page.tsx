@@ -7,7 +7,6 @@ import PlusIcon from '~icons/keyline-icons/plus';
 import SearchIcon from '~icons/keyline-icons/search';
 import SearchXIcon from '~icons/keyline-icons/search-x';
 import { m } from '@/shared/i18n';
-import { mediaUrl } from '@/shared/lib/media';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { TextField } from '@/shared/ui/form';
 import { Menu } from '@/shared/ui/menu';
@@ -169,7 +168,7 @@ function Row({ kind, row }: { kind: AdminKindId; row: AdminRow }) {
       </div>
       {row.cover ? (
         <div className={styles.cover}>
-          <img alt="" className={styles.coverImage} loading="lazy" src={mediaUrl(row.cover)} />
+          <img alt="" className={styles.coverImage} loading="lazy" src={row.cover} />
         </div>
       ) : null}
     </>
