@@ -10,7 +10,6 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
 import { playwright } from 'vite-plus/test/browser-playwright';
 import { content } from './build/content-plugin';
-import { readme } from './build/readme/plugin';
 import { registries } from './scripts/registries';
 
 const sorting = {
@@ -139,7 +138,6 @@ export default defineConfig({
     paraglideVitePlugin({ project: './project.inlang' }),
     registries(),
     content(),
-    readme(),
     pandacss({ transform: true }),
     ...(runsInWorker ? [cloudflare({ viteEnvironment: { name: 'ssr' } }), tanstackStart()] : []),
     viteReact(),
