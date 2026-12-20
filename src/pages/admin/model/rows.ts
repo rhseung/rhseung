@@ -100,6 +100,7 @@ export function adminRows(kind: AdminKindId, content: AdminContent): AdminRow[] 
       return content.research.map((item) => ({
         date: periodLabel(item.start, item.end, {
           ongoing: !item.end,
+          planned: m.period_planned(),
           present: m.period_current(),
         }),
         draft: item.wip,
