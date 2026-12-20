@@ -5,10 +5,14 @@ export const databases = {
   staging: { id: '974b12b0-17d8-44c0-a950-bf02eb6df85f', name: 'rhseung-staging' },
 };
 
+export const cloudflareAccount = '2f2687151f4968222cf4ad7c59ff0d68';
+
 export const mediaBucket = 'rhseung-media';
 
+export const mediaOrigin = 'https://media.rhseung.me';
+
 export const workersBuilds = {
-  account: '2f2687151f4968222cf4ad7c59ff0d68',
+  account: cloudflareAccount,
   worker: '0bf5aa0c8bb84f5d92fbb1132e5f1700',
 };
 
@@ -33,7 +37,7 @@ export default defineConfig(({ mode }) => ({
       DB: bindings.d1(mode === 'staging' ? databases.staging : databases.production),
       DEPLOY_HOOK: bindings.secret(),
       MEDIA: bindings.r2({ name: mediaBucket }),
-      MEDIA_ORIGIN: bindings.text('https://media.rhseung.me'),
+      MEDIA_ORIGIN: bindings.text(mediaOrigin),
     },
     name: mode === 'staging' ? 'rhseung-staging' : 'rhseung',
     previewUrls: false,
