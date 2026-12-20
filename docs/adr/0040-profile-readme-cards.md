@@ -29,9 +29,12 @@
 
 ## 구현
 
-- 사이트를 빌드할 때 Vite 플러그인(`build/readme/`)이 GitHub GraphQL 로 숫자를 받아
-  `https://rhseung.me/readme/*.svg` 로 내보낸다. 사이트 앱이 아니라 빌드 단계이므로 `src/` 가 아니라
-  `build/` 에 둔다 (0020).
+- GitHub Actions 워크플로 `readme` 가 매일 00:00 (KST) 에 `bun run readme` (`build/readme/publish.ts`) 를
+  실행한다. GitHub GraphQL 로 숫자를 받아 카드를 그리고, R2 `rhseung-media` 의 `readme/` 에 올린다. README 는
+  `https://media.rhseung.me/readme/*.svg` 를 띄운다. 손으로 다시 그리려면 워크플로를 직접 실행한다.
+- 사이트 빌드와 떼어 놓는다. 사이트 빌드에 넣으면 카드를 갱신할 때마다 사이트를 다시 배포해야 하고, 그러면
+  어드민에서 아직 배포하지 않은 변경까지 함께 공개된다.
+- 사이트 앱이 아니라 빌드 스크립트이므로 `src/` 가 아니라 `build/` 에 둔다 (0020).
 - 카드는 React 컴포넌트로 쓰고 `renderToStaticMarkup` 으로 SVG 를 만든다.
 - 글자 폭은 harfbuzz 로 실제 글꼴에서 재고, 쓴 글자만 자른 글꼴을 SVG 안에 넣는다. 글자를 도형으로
   바꾸지 않는다.
@@ -39,10 +42,12 @@
   투명도는 Panda 가 만든 `styled-system/tokens` 에서 읽는다. Panda 의 클래스는 `<img>` 로 띄우는 SVG 에
   쓸 수 없어서 토큰 값만 가져온다.
 - Panda lint 규칙 가운데 Panda 파일인지 따지는 것은 `build/` 에 걸지 않는다. Panda 는 `src/` 만 읽는다.
-- 토큰은 Workers Builds 의 빌드 변수 `GITHUB_TOKEN` (읽기 전용) 이다. 토큰이 없거나 요청이 실패하면 이미
-  올라간 SVG 를 다시 내보낸다.
+- 비밀 값은 저장소 secret 세 개다. `README_GITHUB_TOKEN` 은 통계를 읽는 GitHub 토큰이고,
+  `R2_ACCESS_KEY_ID` 와 `R2_SECRET_ACCESS_KEY` 는 `rhseung-media` 버킷에만 쓸 수 있는 R2 토큰의 S3 키다.
+- 올릴 때 `Cache-Control: public, max-age=3600` 을 붙인다.
+- 그리거나 올리다 실패하면 워크플로가 실패하고, R2 에는 전날 카드가 그대로 남는다.
 
 ## 결과
 
-- 사이트의 색이나 토큰을 바꾸면 다음 빌드에 카드도 바뀐다.
-- 숫자는 배포할 때만 바뀐다.
+- 숫자는 하루에 한 번 바뀐다.
+- 사이트의 색이나 토큰을 바꾸면 그다음 워크플로 실행에 카드도 바뀐다.
