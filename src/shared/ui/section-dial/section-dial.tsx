@@ -296,6 +296,9 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
         onLostPointerCapture={() => {
           press.current = undefined;
         }}
+        onMouseDown={(event) => {
+          event.preventDefault();
+        }}
         onPointerDown={(event) => {
           if (event.button !== 0) {
             return;
