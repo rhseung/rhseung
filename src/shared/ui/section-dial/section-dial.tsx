@@ -18,7 +18,7 @@ type DialStyle = CSSProperties &
   Record<'--dial-count', number> &
   Partial<Record<'--dial-width', string>>;
 
-const tap = 4;
+const tap = { mouse: 4, touch: 10 };
 const hold = 350;
 
 const motion = {
@@ -179,6 +179,7 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
     moved: boolean;
     opened: boolean;
     t: number;
+    touch: boolean;
     y: number;
   }>(undefined);
 
@@ -307,6 +308,7 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
             moved: false,
             opened: !open,
             t: performance.now(),
+            touch: event.pointerType !== 'mouse',
             y: event.clientY,
           };
           if (!open) {
@@ -320,7 +322,10 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
           const held = press.current;
           if (held && event.buttons === 0) {
             press.current = undefined;
-          } else if (held && Math.abs(event.clientY - held.y) > tap) {
+          } else if (
+            held &&
+            Math.abs(event.clientY - held.y) > tap[held.touch ? 'touch' : 'mouse']
+          ) {
             held.moved = true;
           }
           const index = pick(event);
@@ -331,7 +336,11 @@ export function SectionDial({ active, sections }: { active: string; sections: Di
         onPointerUp={(event) => {
           const held = press.current;
           press.current = undefined;
-          if (!held || (held.opened && !held.moved && performance.now() - held.t < hold)) {
+          if (!held) {
+            return;
+          }
+          const tapped = held.touch || performance.now() - held.t < hold;
+          if (held.opened && !held.moved && tapped) {
             return;
           }
           const index = held.moved ? pick(event) : (held.hit ?? pick(event));
