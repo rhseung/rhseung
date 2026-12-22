@@ -16,6 +16,7 @@
     "deploy": "cf deploy",
     "dev": "vp dev --port 4321",
     "gen": "paraglide-js compile --silent && tsr generate && bun scripts/registries.ts && cf workers types && panda codegen --silent && bun build/numeric-font.ts",
+    "post": "bun build/post/index.ts",
     "postinstall": "bun run gen",
     "preview": "vp preview",
     "readme": "bun build/readme/publish.ts",
