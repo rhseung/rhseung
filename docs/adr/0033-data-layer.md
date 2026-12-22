@@ -26,6 +26,8 @@
   폴더 구조를 `--pattern` 으로 알려 준다. 적용 기록은 `d1_migrations` 표에 남는다.
 - 빌드 스냅샷은 `bun run db:snapshot` 이다. 로컬 마이그레이션으로 빈 SQLite 파일을 만들고, 표마다
   `cf d1 query` 로 행을 읽어 채운다. 결과는 `.cloudflare/content.sqlite` 이고 커밋하지 않는다.
+- 글을 파일로 고칠 때는 `bun run post` 를 쓴다. `pull` 이 `.cloudflare/posts/<slug>/` 에 글을 내려받고, `diff` 와
+  `preview` 로 확인한 뒤 `push` 가 D1 에 저장한다. `pull` 뒤에 다른 곳에서 저장된 글에는 쓰지 않는다.
 - 옛 사이트 콘텐츠(프로토타입 `content.json` 과 글 Markdown)는 2026-12-16 에 한 번 가져왔다. 이후의
   원본은 D1 이다. 예시 연구 항목은 가져오지 않았다.
 - Worker binding 은 ADR 0001 의 허용 목록을 테스트(`cloudflare.config.test.ts`)가 확인한다.
