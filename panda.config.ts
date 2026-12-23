@@ -307,7 +307,7 @@ export default defineConfig({
           value: { fontFamily: 'mono', fontSize: 'b3', letterSpacing: 'none', lineHeight: 'block' },
         },
         code: {
-          value: { fontFamily: 'mono', fontSize: 'b2', letterSpacing: 'none', lineHeight: 'block' },
+          value: { fontFamily: 'mono', fontSize: 'b3', letterSpacing: 'none', lineHeight: 'block' },
         },
         copy: {
           value: { fontFamily: 'mono', fontSize: 'c1', letterSpacing: 'none', lineHeight: 'none' },
@@ -579,7 +579,7 @@ export default defineConfig({
         code: {
           value: {
             fontFamily: 'mono',
-            fontSize: '0.88em',
+            fontSize: '0.85em',
             fontVariantLigatures: 'none',
             fontWeight: '450',
             letterSpacing: '-0.01em',
