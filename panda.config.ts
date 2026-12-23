@@ -194,7 +194,7 @@ export default defineConfig({
             soft: byScheme((hue) => `{colors.bg.${hue}.soft}`, '{colors.neutral.4}'),
             solid: byScheme((hue) => `{colors.bg.${hue}.solid}`, '{colors.neutral.9}'),
           },
-          segment: themed('{colors.neutral.2}', '{colors.neutral.5}'),
+          segment: { value: '{colors.neutral.5}' },
           surface: { value: '{colors.neutral.2}' },
           ...perHue((hue) => ({
             deep: { value: `{colors.${hue}.deep}` },
@@ -291,10 +291,6 @@ export default defineConfig({
         ),
         rest: themed('0 1px 2px #18181b14', '0 0 0 0 #0000'),
         ring: { value: 'inset 0 0 0 1px {colors.border.neutral}' },
-        segment: themed(
-          '0 1px 2px #18181b14, inset 0 0 0 1px {colors.border.neutral}',
-          '0 0 0 0 #0000',
-        ),
         sheet: themed(
           'inset 0 1px 0 {colors.border.neutral}, 0 1px 2px #18181b0f, 0 12px 28px -8px #18181b29',
           'inset 0 1px 0 {colors.border.neutral}, 0 1px 2px #00000066, 0 14px 32px -10px #000000b3',
