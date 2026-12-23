@@ -86,7 +86,7 @@ const styles = {
     '& [data-line]::before': { insetInlineStart: 'md', position: 'absolute' },
     '& [data-line=add]': { bg: 'bg.green.soft' },
     '& [data-line=add]::before': { color: 'text.on.green.soft', content: '"+"' },
-    '& [data-line=command]::before': { color: 'text.neutral', content: '"$"' },
+    '& [data-line=command]::before': { color: 'text.neutral.subtle', content: '"$"' },
     '& [data-line=del]': { bg: 'bg.red.soft' },
     '& [data-line=del]::before': { color: 'text.on.red.soft', content: '"-"' },
     '& [data-token=comment], & [data-token=punctuation]': { color: 'text.neutral' },
