@@ -169,6 +169,10 @@ export const prose = css({
     paddingInlineStart: 'md',
   },
   '& figcaption': { color: 'text.neutral', textStyle: 'block.dense' },
+  '& figure:not([data-code], [data-align])': {
+    '& img': { marginInline: 'auto' },
+    textAlign: 'center',
+  },
   '& figure:not([data-code])': { display: 'flex', flexDirection: 'column', gap: 'sm' },
   '& figure[data-align=left]': {
     float: 'left',
