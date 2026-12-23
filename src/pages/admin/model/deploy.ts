@@ -1,3 +1,13 @@
+import { m } from '@/shared/i18n';
+import { dayLabel, minuteLabel } from '@/shared/lib/period';
+import { Temporal } from '@/shared/lib/temporal';
+
+export interface DeployState {
+  built: number;
+  pending: number;
+  ready: boolean;
+}
+
 export interface Build {
   created: number;
   id: string;
@@ -6,7 +16,7 @@ export interface Build {
   stopped: null | number;
 }
 
-export type BuildStage = 'building' | 'failed' | 'preparing' | 'succeeded';
+export type BuildStage = 'active' | 'failed' | 'succeeded';
 
 export const fillLimit = 0.97;
 
@@ -14,11 +24,16 @@ export function buildStage(build: Build): BuildStage {
   if (build.stopped !== null) {
     return build.outcome === 'success' ? 'succeeded' : 'failed';
   }
-  return build.running === null ? 'preparing' : 'building';
+  return 'active';
 }
 
 export function isActive(build: Build) {
   return build.stopped === null;
+}
+
+export function lastDuration(builds: readonly Build[]) {
+  const last = builds.find((build) => build.stopped !== null && build.outcome === 'success');
+  return last?.stopped ? last.stopped - last.created : null;
 }
 
 export function typicalDuration(builds: readonly Build[], sample = 10) {
@@ -47,4 +62,11 @@ export function fillRatio(elapsed: number, expected: null | number) {
 export function clock(milliseconds: number) {
   const seconds = Math.max(0, Math.round(milliseconds / 1000));
   return `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+export function deployedLabel(built: Temporal.Instant, now = Temporal.Now.instant()) {
+  const day = dayLabel(built);
+  return day === dayLabel(now)
+    ? m.admin_deploy_today({ time: minuteLabel(built).slice(day.length + 1) })
+    : day;
 }

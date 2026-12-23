@@ -3,13 +3,14 @@ import { Dialog } from '@base-ui/react/dialog';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import type { ComponentType, SVGProps } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { css } from 'styled-system/css';
+import { css, cx } from 'styled-system/css';
 import SearchIcon from '~icons/keyline-icons/search';
 import type { FileRouteTypes } from '@/routeTree.gen';
 import { m } from '@/shared/i18n';
 import { IconButton } from '@/shared/ui/button';
 import { Kbd } from '@/shared/ui/kbd';
 import { Tooltip } from '@/shared/ui/tooltip';
+import { backdrop } from '../backdrop';
 
 export interface SearchEntry {
   hash?: string;
@@ -29,18 +30,7 @@ export type SearchGroup = {
 };
 
 const styles = {
-  backdrop: css({
-    _ending: { opacity: 'hidden' },
-    _starting: { opacity: 'hidden' },
-    bg: 'bg.backdrop',
-    inset: 'none',
-    position: 'fixed',
-    smDown: { display: 'none' },
-    transitionDuration: 'normal',
-    transitionProperty: 'opacity',
-    transitionTimingFunction: 'out',
-    zIndex: 'overlay',
-  }),
+  backdrop: cx(backdrop, css({ smDown: { display: 'none' } })),
   cancel: css({
     color: 'text.neutral.strong',
     cursor: 'pointer',

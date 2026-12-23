@@ -10,17 +10,36 @@ const slide = {
   transitionTimingFunction: 'out',
 } as const;
 
-const group = css({
-  bg: 'bg.neutral.soft',
-  borderRadius: 'full',
-  cornerShape: 'round',
-  display: 'inline-flex',
-  gap: 'segment.gap',
-  maxWidth: 'full',
-  overflowX: 'auto',
-  padding: 'segment.inset',
-  position: 'relative',
-  scrollbarWidth: 'none',
+const group = cva({
+  base: {
+    display: 'inline-flex',
+    gap: 'segment.gap',
+    margin: '-segment.inset',
+    maxWidth: '[calc(100% + 2 * token(spacing.segment.inset))]',
+    overflowX: 'auto',
+    padding: 'segment.inset',
+    position: 'relative',
+    scrollbarWidth: 'none',
+  },
+  variants: {
+    bleed: {
+      false: {},
+      true: {
+        smDown: {
+          '--segment-block': '6px',
+          '--segment-inline': '24px',
+          marginBlock: '-chip.inset',
+          marginInline: '-page.side',
+          maskImage:
+            '[linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 48px), transparent)]',
+          maxWidth: '[calc(100% + 2 * token(spacing.page.side))]',
+          paddingBlock: 'var(--segment-block)',
+          paddingInline: 'var(--segment-inline)',
+          scrollPaddingInline: 'xxl',
+        },
+      },
+    },
+  },
 });
 
 const thumb = css({
@@ -28,9 +47,8 @@ const thumb = css({
   '[data-still] > &': { transitionDuration: 'instant' },
   bg: 'bg.segment',
   borderRadius: 'full',
-  boxShadow: 'segment',
   cornerShape: 'round',
-  insetBlock: 'segment.inset',
+  insetBlock: 'var(--segment-block, token(spacing.segment.inset))',
   insetInlineStart: 'var(--segment-left)',
   pointerEvents: 'none',
   position: 'absolute',
@@ -38,26 +56,10 @@ const thumb = css({
   width: 'var(--segment-width)',
 });
 
-const ink = css({
-  ...slide,
-  '[data-still] > &': { transitionDuration: 'instant' },
-  clipPath:
-    'inset(0 calc(100% - var(--segment-left) - var(--segment-width)) 0 var(--segment-left) round 9999px)',
-  display: 'flex',
-  gap: 'segment.gap',
-  insetBlock: 'none',
-  insetInlineStart: 'none',
-  padding: 'segment.inset',
-  pointerEvents: 'none',
-  position: 'absolute',
-  transitionProperty: 'clip-path',
-  width: 'max',
-});
-
 const segment = cva({
   base: {
-    _focusVisible: { color: 'text.neutral.strong', zIndex: 'raised' },
-    _hover: { color: 'text.neutral.strong' },
+    ...slide,
+    _focusVisible: { zIndex: 'raised' },
     alignItems: 'center',
     bg: 'transparent',
     borderRadius: 'full',
@@ -68,16 +70,30 @@ const segment = cva({
     display: 'inline-flex',
     flex: 'none',
     gap: 'control.gap',
-    height: 'control.tiny',
+    height: 'control',
     paddingInline: 'segment.inline',
-    position: 'relative',
+    stateLayer: 'base',
     textStyle: 'control.base',
+    transitionProperty: 'color',
     whiteSpace: 'nowrap',
   },
   variants: {
+    bleed: {
+      false: {},
+      true: {
+        smDown: {
+          _after: {
+            content: '""',
+            insetBlock: '-chip.inset',
+            insetInline: 'none',
+            position: 'absolute',
+          },
+        },
+      },
+    },
     tone: {
-      ink: { color: 'text.neutral.strong' },
-      pressed: { bg: 'bg.segment', boxShadow: 'segment', color: 'text.neutral.strong' },
+      filled: { bg: 'bg.segment', color: 'text.neutral.strong' },
+      pressed: { color: 'text.neutral.strong' },
       rest: {},
     },
   },
@@ -90,6 +106,7 @@ export interface SegmentedItem<Value extends string> {
 
 export interface SegmentedProps<Value extends string> {
   'aria-label': string;
+  bleed?: boolean;
   items: readonly SegmentedItem<Value>[];
   onValueChange: (value: Value) => void;
   value: Value;
@@ -121,7 +138,15 @@ function useSpan(root: React.RefObject<HTMLDivElement | null>, value: string) {
   return span;
 }
 
+function toneOf(pressed: boolean, span: Span | undefined) {
+  if (!pressed) {
+    return 'rest';
+  }
+  return span ? 'pressed' : 'filled';
+}
+
 export function Segmented<Value extends string>({
+  bleed = false,
   items,
   onValueChange,
   value,
@@ -146,7 +171,7 @@ export function Segmented<Value extends string>({
   return (
     <ToggleGroup<Value>
       {...props}
-      className={group}
+      className={group({ bleed })}
       data-still={still ? '' : undefined}
       onValueChange={([picked]) => picked !== undefined && onValueChange(picked)}
       ref={root}
@@ -156,22 +181,13 @@ export function Segmented<Value extends string>({
       {span ? <span aria-hidden className={thumb} /> : null}
       {items.map((item) => (
         <Toggle<Value>
-          className={(state) => segment({ tone: state.pressed && !span ? 'pressed' : 'rest' })}
+          className={({ pressed }) => segment({ bleed, tone: toneOf(pressed, span) })}
           key={item.value}
           value={item.value}
         >
           {item.label}
         </Toggle>
       ))}
-      {span ? (
-        <span aria-hidden className={ink}>
-          {items.map((item) => (
-            <span className={segment({ tone: 'ink' })} key={item.value}>
-              {item.label}
-            </span>
-          ))}
-        </span>
-      ) : null}
     </ToggleGroup>
   );
 }

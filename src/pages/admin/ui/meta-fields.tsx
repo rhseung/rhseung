@@ -1,11 +1,9 @@
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { useState } from 'react';
-import { css, cva, cx } from 'styled-system/css';
+import { css, cx } from 'styled-system/css';
 import BinIcon from '~icons/keyline-icons/bin';
 import CalendarIcon from '~icons/keyline-icons/calendar';
 import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
-import EyeIcon from '~icons/keyline-icons/eye';
-import EyeOffIcon from '~icons/keyline-icons/eye-off';
 import FolderIcon from '~icons/keyline-icons/folder';
 import LinkIcon from '~icons/keyline-icons/link';
 import PenIcon from '~icons/keyline-icons/pen';
@@ -23,8 +21,11 @@ import { Menu } from '@/shared/ui/menu';
 import { Tooltip } from '@/shared/ui/tooltip';
 import type { AdminEntry, DocumentEntry, EditorContext, ProjectEntry } from '../model/entry';
 import { adminKinds } from '../model/kinds';
+import { IconGlyph } from './icon/icon-glyph';
+import { metaItem } from './meta-item';
 import { MonthPicker, pickerFoot, PickerTrigger, TagPicker } from './pickers';
-import { TaxonomyDialog } from './taxonomy-dialog';
+import { TaxonomyDialog } from './taxonomy/taxonomy-dialog';
+import { VisibilityField } from './visibility-field';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -79,38 +80,6 @@ const styles = {
   strong: css({ color: 'text.scheme' }),
 };
 
-export const metaItem = cva({
-  base: {
-    '&[data-popup-open]': { bg: 'bg.neutral.soft' },
-    '& > svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
-    alignItems: 'center',
-    borderRadius: 'field.tiny',
-    color: 'inherit',
-    display: 'inline-flex',
-    focusRing: 'visible',
-    gap: 'control.gap',
-    height: 'field.tiny',
-    outline: 'none',
-    paddingInline: 'sm',
-    stateLayer: 'base',
-  },
-  variants: {
-    as: {
-      control: { cursor: 'pointer' },
-      field: { '&:has(input:focus)': { boxShadow: 'control.outline' }, cursor: 'text' },
-    },
-    invalid: {
-      false: {},
-      true: {
-        _focusWithin: { bg: 'bg.danger.soft' },
-        bg: 'bg.danger.soft',
-        color: 'text.on.danger.soft',
-      },
-    },
-    tight: { false: {}, true: { paddingInlineStart: 'none' } },
-  },
-});
-
 export function Remove({ onRemove, title }: { onRemove: () => Promise<void>; title: string }) {
   const [pending, setPending] = useState(false);
   return (
@@ -144,21 +113,18 @@ export function Remove({ onRemove, title }: { onRemove: () => Promise<void>; tit
 }
 
 export function Toggle({
-  icon,
+  icon: Glyph,
   off,
-  offIcon,
   on,
   onChange,
   value,
 }: {
   icon: Icon;
   off: string;
-  offIcon?: Icon;
   on: string;
   onChange: (value: boolean) => void;
   value: boolean;
 }) {
-  const Glyph = value ? icon : (offIcon ?? icon);
   return (
     <button
       aria-pressed={value}
@@ -177,29 +143,29 @@ function dotted(value: { toString: () => string }) {
 }
 
 function Category({
-  categories,
   onChange,
   taxonomy,
   value,
 }: {
-  categories: EditorContext['categories'];
   onChange: (value: string) => void;
   taxonomy: EditorContext['taxonomy']['categories'];
   value: string;
 }) {
   const [editing, setEditing] = useState(false);
+  const chosen = taxonomy.find((category) => category.slug === value);
   return (
     <>
       <Menu.Root>
         <Menu.Trigger className={metaItem({ as: 'control' })}>
-          <FolderIcon aria-hidden />
-          {categories.find((category) => category.slug === value)?.label ?? value}
+          {chosen ? <IconGlyph hue={chosen.hue} id={chosen.icon} /> : <FolderIcon aria-hidden />}
+          {chosen?.label.ko ?? value}
           <ChevronDownIcon aria-hidden />
         </Menu.Trigger>
         <Menu.Popup>
-          {categories.map((category) => (
+          {taxonomy.map((category) => (
             <Menu.Item key={category.slug} onClick={() => onChange(category.slug)}>
-              {category.label}
+              <IconGlyph hue={category.hue} id={category.icon} />
+              {category.label.ko}
             </Menu.Item>
           ))}
           <Menu.Separator />
@@ -209,7 +175,18 @@ function Category({
           </Menu.Item>
         </Menu.Popup>
       </Menu.Root>
-      <TaxonomyDialog items={taxonomy} kind="categories" onOpenChange={setEditing} open={editing} />
+      <TaxonomyDialog
+        items={taxonomy}
+        kind="categories"
+        onOpenChange={setEditing}
+        onSaved={(moves) => {
+          const moved = moves[value];
+          if (moved) {
+            onChange(moved);
+          }
+        }}
+        open={editing}
+      />
     </>
   );
 }
@@ -483,18 +460,10 @@ export function MetaFields({
   const published = entry.kind !== 'projects' && entry.publishedAt !== null;
   return (
     <div className={styles.row}>
-      <Toggle
-        icon={EyeIcon}
-        off={m.editor_draft()}
-        offIcon={EyeOffIcon}
-        on={m.editor_public()}
-        onChange={(visible) => onChange({ wip: !visible })}
-        value={!entry.wip}
-      />
+      <VisibilityField onChange={(wip) => onChange({ wip })} wip={entry.wip} />
       {entry.kind === 'projects' ? (
         <>
           <Category
-            categories={context.categories}
             onChange={(category) => onChange({ category })}
             taxonomy={context.taxonomy.categories}
             value={entry.category}

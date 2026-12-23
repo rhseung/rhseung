@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { css } from 'styled-system/css';
+import { css, cva, cx } from 'styled-system/css';
 import GripVerticalIcon from '~icons/keyline-icons/grip-vertical';
 import PlusIcon from '~icons/keyline-icons/plus';
+import { touchTarget } from '../touch-target';
 
 const styles = {
   add: css({
@@ -38,13 +39,24 @@ const styles = {
     width: 'control',
   }),
   list: css({ display: 'flex', flexDirection: 'column', gap: 'sm' }),
-  row: css({
-    '&[data-dragging]': { opacity: 'dragging' },
-    '&[data-over=after]': { boxShadow: 'drop.after' },
-    '&[data-over=before]': { boxShadow: 'drop.before' },
-    alignItems: 'center',
-    display: 'flex',
-    gap: 'sm',
+  row: cva({
+    base: {
+      '&[data-dragging]': { opacity: 'dragging' },
+      '&[data-over=after]': { boxShadow: 'drop.after' },
+      '&[data-over=before]': { boxShadow: 'drop.before' },
+      alignItems: 'center',
+      display: 'flex',
+      gap: 'sm',
+    },
+    variants: {
+      stacked: {
+        false: {},
+        true: {
+          '& > [data-handle]': { smDown: { marginBlockStart: 'xs' } },
+          smDown: { alignItems: 'flex-start' },
+        },
+      },
+    },
   }),
 };
 
@@ -54,12 +66,14 @@ export function SortableList<T>({
   items,
   onMove,
   renderItem,
+  stacked = false,
 }: {
   handleLabel: (index: number) => string;
   itemKey: (item: T, index: number) => string;
   items: T[];
   onMove: (from: number, to: number) => void;
   renderItem: (item: T, index: number) => ReactNode;
+  stacked?: boolean;
 }) {
   const rows = useRef(new Map<string, HTMLDivElement>());
   const [dragging, setDragging] = useState<number>();
@@ -89,7 +103,7 @@ export function SortableList<T>({
         const key = itemKey(item, index);
         return (
           <div
-            className={styles.row}
+            className={styles.row({ stacked })}
             data-dragging={dragging === index ? '' : undefined}
             data-over={
               over?.index === index && dragging !== undefined
@@ -120,7 +134,7 @@ export function SortableList<T>({
           >
             <button
               aria-label={handleLabel(index)}
-              className={styles.handle}
+              className={cx(styles.handle, touchTarget)}
               data-handle=""
               draggable
               onDragEnd={() => {

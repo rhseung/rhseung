@@ -110,20 +110,13 @@ function saveRequest(entry: AdminEntry, original: string) {
 }
 
 interface ProjectFieldsProps {
-  linkKinds: EditorContext['linkKinds'];
   onChange: (patch: Partial<ProjectEntry>) => void;
   onUploadError: () => void;
   project: ProjectEntry;
   taxonomy: EditorContext['taxonomy']['linkKinds'];
 }
 
-function ProjectFields({
-  linkKinds,
-  onChange,
-  onUploadError,
-  project,
-  taxonomy,
-}: ProjectFieldsProps) {
+function ProjectFields({ onChange, onUploadError, project, taxonomy }: ProjectFieldsProps) {
   return (
     <>
       <ImageField
@@ -134,7 +127,6 @@ function ProjectFields({
         value={project.cover}
       />
       <LinksField
-        kinds={linkKinds}
         links={project.links}
         onChange={(links) => onChange({ links })}
         orientation="horizontal"
@@ -279,7 +271,6 @@ export function AdminEditorPage({
   const fields =
     entry.kind === 'projects' ? (
       <ProjectFields
-        linkKinds={context.linkKinds}
         onChange={patchProject}
         onUploadError={() => setStatus('uploadFailed')}
         project={entry}

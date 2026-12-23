@@ -1,18 +1,7 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import type { ComponentProps } from 'react';
 import { css, cva } from 'styled-system/css';
-
-const backdrop = css({
-  _ending: { opacity: 'hidden' },
-  _starting: { opacity: 'hidden' },
-  bg: 'bg.backdrop',
-  inset: 'none',
-  position: 'fixed',
-  transitionDuration: 'normal',
-  transitionProperty: 'opacity',
-  transitionTimingFunction: 'out',
-  zIndex: 'overlay',
-});
+import { backdrop } from '../backdrop';
 
 const viewport = css({
   display: 'grid',
@@ -27,6 +16,20 @@ const popup = cva({
   base: {
     _ending: { opacity: 'hidden', transform: 'scale(0.96)' },
     _starting: { opacity: 'hidden', transform: 'scale(0.96)' },
+    '&::after': {
+      bg: 'bg.backdrop',
+      borderRadius: 'inherit',
+      content: '""',
+      cornerShape: 'inherit',
+      inset: 'none',
+      opacity: 'hidden',
+      pointerEvents: 'none',
+      position: 'absolute',
+      transitionDuration: 'normal',
+      transitionProperty: 'opacity',
+      transitionTimingFunction: 'out',
+    },
+    '&[data-nested-dialog-open]::after': { opacity: 'visible' },
     bg: 'bg.surface',
     borderRadius: '3xl',
     boxShadow: 'popup',
@@ -38,6 +41,7 @@ const popup = cva({
     outline: 'none',
     overflow: 'hidden',
     padding: 'dialog.inset',
+    position: 'relative',
     transitionDuration: 'normal',
     transitionProperty: 'opacity, transform',
     transitionTimingFunction: 'out',

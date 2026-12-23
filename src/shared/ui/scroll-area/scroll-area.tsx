@@ -1,8 +1,8 @@
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { css, cx } from 'styled-system/css';
 
-const fade = '16px';
+const fade = 'var(--scroll-fade, 16px)';
 
 const styles = {
   bar: css({
@@ -27,10 +27,20 @@ const styles = {
   }),
 };
 
-export function ScrollArea({ children, className }: { children: ReactNode; className?: string }) {
+export function ScrollArea({
+  children,
+  className,
+  viewportRef,
+}: {
+  children: ReactNode;
+  className?: string;
+  viewportRef?: Ref<HTMLDivElement>;
+}) {
   return (
     <BaseScrollArea.Root className={cx(styles.root, className)}>
-      <BaseScrollArea.Viewport className={styles.viewport}>{children}</BaseScrollArea.Viewport>
+      <BaseScrollArea.Viewport className={styles.viewport} ref={viewportRef}>
+        {children}
+      </BaseScrollArea.Viewport>
       <BaseScrollArea.Scrollbar className={styles.bar} orientation="vertical">
         <BaseScrollArea.Thumb className={styles.thumb} />
       </BaseScrollArea.Scrollbar>

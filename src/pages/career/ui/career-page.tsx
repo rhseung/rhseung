@@ -1,13 +1,15 @@
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { css, cx } from 'styled-system/css';
+import { css } from 'styled-system/css';
 import FileTextIcon from '~icons/keyline-icons/file-text';
 import type { Position, YearMonth } from '@/shared/db';
 import { awards, positions } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
+import { splitOrg } from '@/shared/lib/org';
 import { isOngoing, periodLabel, yearMonthLabel } from '@/shared/lib/period';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { OrgAvatar } from '@/shared/ui/org-avatar';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { section } from '../section';
 
@@ -18,23 +20,6 @@ const styles = {
     smDown: { display: 'block', marginBlockStart: 'segment.gap', marginInlineStart: 'none' },
     textStyle: 'career.alias',
   }),
-  avatar: css({
-    alignItems: 'center',
-    bg: 'bg.neutral.soft',
-    borderRadius: 'full',
-    boxShadow: 'ring',
-    color: 'text.neutral',
-    cornerShape: 'round',
-    display: 'inline-grid',
-    flex: 'none',
-    height: 'avatar',
-    justifyItems: 'center',
-    overflow: 'hidden',
-    textStyle: 'career.initial',
-    width: 'avatar',
-  }),
-  avatarImage: css({ height: 'full', objectFit: 'contain', width: 'full' }),
-  avatarPaper: css({ bg: 'bg.paper' }),
   award: css({
     _first: { paddingBlockStart: 'none' },
     _last: { boxShadow: 'none' },
@@ -112,22 +97,11 @@ const styles = {
   }),
 };
 
-function splitOrg(org: string) {
-  const match = /^(.*?) \((.*)\)$/.exec(org);
-  return match?.[1] ? { alias: match[2], name: match[1] } : { alias: undefined, name: org };
-}
-
 function Org({ logo, org }: { logo: string | null; org: string }) {
   const { alias, name } = splitOrg(org);
   return (
     <div className={styles.org}>
-      <span aria-hidden className={logo ? cx(styles.avatar, styles.avatarPaper) : styles.avatar}>
-        {logo ? (
-          <img alt="" className={styles.avatarImage} src={logo} />
-        ) : (
-          name.replace(/^GIST\s*/, '').slice(0, 1)
-        )}
-      </span>
+      <OrgAvatar logo={logo} name={name} />
       <h3 className={styles.orgName}>
         {name}
         {alias ? <small className={styles.alias}>{alias}</small> : null}

@@ -133,7 +133,7 @@ export function ResumePage() {
           onValueChange={setLocale}
           value={locale}
         />
-        <Button onClick={() => window.print()} size="tiny" variant="soft">
+        <Button onClick={() => window.print()} variant="soft">
           {m.resume_print()}
         </Button>
       </div>

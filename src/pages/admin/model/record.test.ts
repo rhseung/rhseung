@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test';
-import { recordSave, recordTableOf } from './record';
+import { careerTypes, recordSave, recordSearch, recordTableOf, tableOfType } from './record';
 
 const award = {
   date: { month: 5, year: 2025 },
@@ -14,6 +14,12 @@ test('a record needs a Korean title before it can be saved', () => {
   expect(recordSave.safeParse({ input: untitled, original: 'x', table: 'awards' }).success).toBe(
     false,
   );
+});
+
+test('every career type opens the table its records are stored in', () => {
+  for (const type of careerTypes) {
+    expect(recordTableOf('career', recordSearch(type).type)).toBe(tableOfType(type));
+  }
 });
 
 test('career rows open positions unless they are awards', () => {

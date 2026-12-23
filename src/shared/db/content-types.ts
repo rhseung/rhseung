@@ -42,7 +42,10 @@ export interface RenderedBody {
   tree: Root;
 }
 export type Position = Awaited<ReturnType<typeof listPositions>>[number];
-export type ProjectCategory = Awaited<ReturnType<typeof listProjectCategories>>[number];
+export type ProjectCategory = Omit<
+  Awaited<ReturnType<typeof listProjectCategories>>[number],
+  'icon'
+> & { icon: SvgIcon };
 export type Research = Awaited<ReturnType<typeof listResearch>>[number];
 export type Redirect = Awaited<ReturnType<typeof listRedirects>>[number];
 export type Relation = Awaited<ReturnType<typeof listRelations>>[number];

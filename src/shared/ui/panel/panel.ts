@@ -19,6 +19,11 @@ export const panel = css({
 export const option = cva({
   base: {
     '& [data-check]': { color: 'text.scheme', marginInlineStart: 'auto' },
+    '&[data-disabled]': {
+      '& *': { color: 'inherit' },
+      color: 'text.placeholder',
+      cursor: 'default',
+    },
     '& svg': { color: 'text.neutral', flex: 'none', height: 'icon', width: 'icon' },
     '& svg[data-scheme]': { color: 'text.scheme' },
     alignItems: 'center',
@@ -27,6 +32,7 @@ export const option = cva({
     cursor: 'pointer',
     display: 'flex',
     gap: 'option.gap',
+    lineHeight: 'dense',
     minHeight: 'option',
     outline: 'none',
     paddingInline: 'control.inline.tiny',

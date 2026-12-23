@@ -5,6 +5,16 @@ import { slugPattern } from './entry';
 export const recordTables = ['research', 'positions', 'awards'] as const;
 export type RecordTable = (typeof recordTables)[number];
 
+export const careerTypes = ['experience', 'education', 'awards'] as const;
+export type CareerType = (typeof careerTypes)[number];
+
+export const recordTypes = ['research', ...careerTypes] as const;
+export type RecordType = (typeof recordTypes)[number];
+
+export function tableOfType(type: RecordType): RecordTable {
+  return type === 'education' || type === 'experience' ? 'positions' : type;
+}
+
 const yearMonth = z.custom<YearMonth>(
   (value) =>
     typeof value === 'object' &&
@@ -94,6 +104,10 @@ export type RecordKind = (typeof recordKinds)[number];
 
 export function isRecordKind(kind: string): kind is RecordKind {
   return recordKinds.some((each) => each === kind);
+}
+
+export function recordSearch(type: string | undefined): { type?: string } {
+  return type === 'awards' ? { type: 'award' } : {};
 }
 
 export function recordTableOf(kind: RecordKind, type: string | undefined): RecordTable {

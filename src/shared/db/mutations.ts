@@ -1,6 +1,7 @@
 import type { JSONContent } from '@tiptap/core';
 import { and, desc, eq, notInArray, or } from 'drizzle-orm';
 import { Temporal } from '../lib/temporal';
+import type { Hue } from '../styles/palette';
 import type { Localized, YearMonth } from './columns';
 import type { Database } from './database';
 import type { ContentLink, contentTables, projectProgress } from './schema';
@@ -214,35 +215,74 @@ export function removeWrites(db: Database, table: 'notes' | 'posts' | 'projects'
 }
 
 export interface TaxonomyInput {
-  icon?: string | undefined;
+  hue: Hue | null;
+  icon: string;
   label: Localized<string>;
   slug: string;
 }
 
-export function categoryWrites(db: Database, items: TaxonomyInput[], removed: string[]) {
+type Moves = Record<string, string>;
+
+export function categoryWrites(
+  db: Database,
+  items: TaxonomyInput[],
+  removed: string[],
+  moves: Moves,
+) {
   const now = Temporal.Now.instant();
   return [
-    ...items.map(({ label, slug }, order) =>
+    ...items.map(({ slug, ...rest }, order) =>
       db
         .insert(projectCategories)
-        .values({ label, order, slug })
+        .values({ ...rest, order, slug })
         .onConflictDoUpdate({
-          set: { label, order, updatedAt: now },
+          set: { ...rest, order, updatedAt: now },
           target: projectCategories.slug,
         }),
+    ),
+    ...Object.entries(moves).map(([from, category]) =>
+      db.update(projects).set({ category }).where(eq(projects.category, from)),
     ),
     ...removed.map((slug) => db.delete(projectCategories).where(eq(projectCategories.slug, slug))),
   ];
 }
 
-export function linkKindWrites(db: Database, items: TaxonomyInput[], removed: string[]) {
+interface Linked {
+  links: ContentLink[];
+  slug: string;
+}
+
+function movedLinks(rows: Linked[], moves: Moves): Linked[] {
+  return rows.flatMap(({ links, slug }) =>
+    links.some(({ kind }) => moves[kind])
+      ? [{ links: links.map((link) => ({ ...link, kind: moves[link.kind] ?? link.kind })), slug }]
+      : [],
+  );
+}
+
+export function linkKindWrites(
+  db: Database,
+  items: TaxonomyInput[],
+  removed: string[],
+  moves: Moves,
+  linked: Record<'positions' | 'projects' | 'research', Linked[]>,
+) {
   const now = Temporal.Now.instant();
   return [
-    ...items.map(({ icon = 'keyline-icons:arrow-up-right', label, slug }) =>
+    ...items.map(({ slug, ...rest }) =>
       db
         .insert(linkKinds)
-        .values({ icon, label, slug })
-        .onConflictDoUpdate({ set: { icon, label, updatedAt: now }, target: linkKinds.slug }),
+        .values({ ...rest, slug })
+        .onConflictDoUpdate({ set: { ...rest, updatedAt: now }, target: linkKinds.slug }),
+    ),
+    ...movedLinks(linked.positions, moves).map(({ links, slug }) =>
+      db.update(positions).set({ links }).where(eq(positions.slug, slug)),
+    ),
+    ...movedLinks(linked.projects, moves).map(({ links, slug }) =>
+      db.update(projects).set({ links }).where(eq(projects.slug, slug)),
+    ),
+    ...movedLinks(linked.research, moves).map(({ links, slug }) =>
+      db.update(research).set({ links }).where(eq(research.slug, slug)),
     ),
     ...removed.map((slug) => db.delete(linkKinds).where(eq(linkKinds.slug, slug))),
   ];
@@ -270,19 +310,20 @@ const emptyAward = { issuer: '', title: '' };
 
 export function createRecord(
   db: Database,
-  table: 'awards' | 'positions' | 'research',
+  type: 'awards' | 'education' | 'experience' | 'research',
   slug: string,
   month: YearMonth,
 ) {
-  switch (table) {
+  switch (type) {
     case 'awards': {
       return db
         .insert(awards)
         .values({ date: month, slug, text: { en: emptyAward, ko: emptyAward }, wip: true });
     }
-    case 'positions': {
+    case 'education':
+    case 'experience': {
       return db.insert(positions).values({
-        kind: 'experience',
+        kind: type,
         slug,
         start: month,
         text: { en: emptyPosition, ko: emptyPosition },

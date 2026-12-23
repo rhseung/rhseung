@@ -18,6 +18,7 @@ import {
 } from '@/shared/db';
 import { getLocale, m } from '@/shared/i18n';
 import { periodLabel } from '@/shared/lib/period';
+import type { Hue } from '@/shared/styles/palette';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { TextField } from '@/shared/ui/form';
@@ -50,6 +51,16 @@ const styles = {
     width: 'fit',
   }),
   awards: css({ display: 'flex', flexDirection: 'column', gap: 'xs' }),
+  category: css({
+    '& > svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
+    '& > svg[data-scheme]': { color: 'text.scheme' },
+    alignItems: 'center',
+    color: 'text.neutral',
+    display: 'inline-flex',
+    gap: 'control.gap',
+    textStyle: 'meta.c1',
+    whiteSpace: 'nowrap',
+  }),
   cover: css({
     aspectRatio: '4 / 3',
     bg: 'bg.neutral.soft',
@@ -69,8 +80,15 @@ const styles = {
     width: 'dot',
   }),
   head: css({ alignItems: 'baseline', display: 'flex', gap: 'heading' }),
-  links: css({ display: 'flex', flexWrap: 'wrap', gap: 'sm', marginBlockStart: 'xs' }),
+  links: css({
+    '& svg[data-scheme]': { color: 'text.scheme' },
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 'sm',
+    marginBlockStart: 'xs',
+  }),
   list: css({ display: 'flex', flexDirection: 'column', gap: 'xl' }),
+  meta: css({ alignItems: 'center', display: 'inline-flex', gap: 'mosaic.pad' }),
   more: css({
     '&[data-long]': { _hover: { color: 'text.neutral.strong' }, cursor: 'pointer' },
     alignItems: 'flex-start',
@@ -111,7 +129,17 @@ const styles = {
     gridTemplateColumns: 'minmax(0, 1fr) token(sizes.thumb)',
     smDown: { gridTemplateColumns: 'minmax(0, 1fr)' },
   }),
-  search: css({ smDown: { width: 'full' }, width: 'input' }),
+  search: css({
+    flex: '1',
+    maxWidth: 'input',
+    minWidth: '[180px]',
+    smDown: { flex: 'none', maxWidth: 'none', width: 'full' },
+  }),
+  segment: css({
+    '& > svg': { flex: 'none', height: 'icon.tiny', width: 'icon.tiny' },
+    '& > svg[data-scheme]': { color: 'text.scheme' },
+    display: 'contents',
+  }),
   segmentCount: css({ color: 'text.neutral.subtle' }),
   summary: css({
     '[data-long] > &': {
@@ -171,8 +199,15 @@ function linkEntries(links: ContentLink[]) {
   });
 }
 
-function IconSvg({ icon }: { icon: SvgIcon }) {
-  return <svg aria-hidden dangerouslySetInnerHTML={{ __html: icon.body }} viewBox={icon.viewBox} />;
+function IconSvg({ hue, icon }: { hue: Hue | null; icon: SvgIcon }) {
+  return (
+    <svg
+      aria-hidden
+      dangerouslySetInnerHTML={{ __html: icon.body }}
+      data-scheme={hue ?? undefined}
+      viewBox={icon.viewBox}
+    />
+  );
 }
 
 function Description({ text }: { text: string }) {
@@ -214,12 +249,15 @@ function Description({ text }: { text: string }) {
   );
 }
 
-function ProjectRow({ project }: { project: Project }) {
+function ProjectRow({ project, withCategory }: { project: Project; withCategory: boolean }) {
   const locale = getLocale();
   const title = project.title[locale];
   const summary = project.summary[locale];
   const ongoing = project.progress === 'in-progress';
   const links = linkEntries(project.links);
+  const category = withCategory
+    ? projectCategories.find(({ slug }) => slug === project.category)
+    : undefined;
   const awardSlugs = relatedSlugs(relations, { slug: project.slug, table: 'projects' }, 'awards');
   const won = awards.filter((award) => awardSlugs.includes(award.slug));
   return (
@@ -227,9 +265,17 @@ function ProjectRow({ project }: { project: Project }) {
       <div className={styles.rowText}>
         <div className={styles.rowTop}>
           <h3 className={styles.title}>{title}</h3>
-          <span className={styles.period}>
-            {ongoing ? <span className={styles.dot} /> : null}
-            {periodLabel(project.start, project.end, { ongoing, present: m.period_present() })}
+          <span className={styles.meta}>
+            {category ? (
+              <span className={styles.category}>
+                <IconSvg hue={category.hue} icon={category.icon} />
+                {category.label[locale]}
+              </span>
+            ) : null}
+            <span className={styles.period}>
+              {ongoing ? <span className={styles.dot} /> : null}
+              {periodLabel(project.start, project.end, { ongoing, present: m.period_present() })}
+            </span>
           </span>
         </div>
         {summary ? <Description text={summary} /> : null}
@@ -259,7 +305,7 @@ function ProjectRow({ project }: { project: Project }) {
                 size="tiny"
                 variant="soft"
               >
-                <IconSvg icon={kind.icon} />
+                <IconSvg hue={kind.hue} icon={kind.icon} />
                 {kind.label[locale]}
               </Button>
             ))}
@@ -290,8 +336,12 @@ export function ProjectListPage({
 }) {
   const locale = getLocale();
   const categories = [
-    { label: m.project_category_all(), value: all },
-    ...projectCategories.map(({ label, slug }) => ({ label: label[locale], value: slug })),
+    { icon: null, label: m.project_category_all(), value: all },
+    ...projectCategories.map(({ hue, icon, label, slug }) => ({
+      icon: <IconSvg hue={hue} icon={icon} />,
+      label: label[locale],
+      value: slug,
+    })),
   ];
   const searched = projects.filter((project) => matchesQuery(project, query, locale));
   const visible = searched.filter((project) => !category || project.category === category);
@@ -309,11 +359,13 @@ export function ProjectListPage({
         <div className={styles.tools}>
           <Segmented
             aria-label={m.project_categories()}
-            items={categories.map(({ label, value }) => ({
+            bleed
+            items={categories.map(({ icon, label, value }) => ({
               label: (
-                <>
+                <span className={styles.segment}>
+                  {icon}
                   {label} <span className={styles.segmentCount}>{countOf(value)}</span>
-                </>
+                </span>
               ),
               value,
             }))}
@@ -365,7 +417,7 @@ export function ProjectListPage({
             </h2>
             <div className={styles.rows}>
               {group.items.map((project) => (
-                <ProjectRow key={project.slug} project={project} />
+                <ProjectRow key={project.slug} project={project} withCategory={!category} />
               ))}
             </div>
           </section>

@@ -1,18 +1,7 @@
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer';
 import type { ComponentProps } from 'react';
 import { css } from 'styled-system/css';
-
-const backdrop = css({
-  _ending: { opacity: 'hidden' },
-  _starting: { opacity: 'hidden' },
-  bg: 'bg.backdrop',
-  inset: 'none',
-  position: 'fixed',
-  transitionDuration: 'normal',
-  transitionProperty: 'opacity',
-  transitionTimingFunction: 'out',
-  zIndex: 'overlay',
-});
+import { backdrop } from '../backdrop';
 
 const popup = css({
   _ending: { transform: 'var(--drawer-hidden)' },

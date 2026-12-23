@@ -6,9 +6,9 @@ import type { ContentLink } from '@/shared/db';
 import { m } from '@/shared/i18n';
 import { IconButton } from '@/shared/ui/button';
 import { AddRow, Fieldset, Select, SortableList, TextField } from '@/shared/ui/form';
-import type { TaxonomyItem } from '../model/taxonomy';
-import { IconPreview } from './icon-picker';
-import { TaxonomyDialog } from './taxonomy-dialog';
+import type { TaxonomyItem } from '../model/taxonomy/item';
+import { IconGlyph } from './icon/icon-glyph';
+import { TaxonomyDialog } from './taxonomy/taxonomy-dialog';
 
 const styles = {
   body: cva({
@@ -47,13 +47,11 @@ function validUrl(url: string) {
 }
 
 export function LinksField({
-  kinds,
   links,
   onChange,
   orientation,
   taxonomy,
 }: {
-  kinds: { icon: string; label: string; slug: string }[];
   links: ContentLink[];
   onChange: (links: ContentLink[]) => void;
   orientation?: 'horizontal' | 'vertical';
@@ -63,13 +61,13 @@ export function LinksField({
   const hang = orientation === 'horizontal';
   const replace = (index: number, patch: Partial<ContentLink>) =>
     onChange(links.map((link, at) => (at === index ? { ...link, ...patch } : link)));
-  const items = kinds.map((kind) => ({
-    icon: <IconPreview name={kind.icon} />,
-    label: kind.label,
+  const items = taxonomy.map((kind) => ({
+    icon: <IconGlyph hue={kind.hue} id={kind.icon} />,
+    label: kind.label.ko,
     value: kind.slug,
   }));
   const label = (link: ContentLink) =>
-    kinds.find((kind) => kind.slug === link.kind)?.label ?? link.kind;
+    taxonomy.find((kind) => kind.slug === link.kind)?.label.ko ?? link.kind;
   return (
     <Fieldset legend={m.editor_links()} orientation={orientation}>
       <div className={styles.body({ hang })}>
@@ -128,12 +126,24 @@ export function LinksField({
           )}
         />
         <div className={styles.foot({ indent: hang || links.length > 0 })}>
-          <AddRow onClick={() => onChange([...links, { kind: kinds[0]?.slug ?? 'site', url: '' }])}>
+          <AddRow
+            onClick={() => onChange([...links, { kind: taxonomy[0]?.slug ?? 'site', url: '' }])}
+          >
             {m.editor_link_add()}
           </AddRow>
         </div>
       </div>
-      <TaxonomyDialog items={taxonomy} kind="linkKinds" onOpenChange={setEditing} open={editing} />
+      <TaxonomyDialog
+        items={taxonomy}
+        kind="linkKinds"
+        onOpenChange={setEditing}
+        onSaved={(moves) => {
+          if (links.some(({ kind }) => moves[kind])) {
+            onChange(links.map((link) => ({ ...link, kind: moves[link.kind] ?? link.kind })));
+          }
+        }}
+        open={editing}
+      />
     </Fieldset>
   );
 }

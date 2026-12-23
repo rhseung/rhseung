@@ -1,4 +1,5 @@
 import { index, primaryKey, snakeCase } from 'drizzle-orm/sqlite-core';
+import { hues } from '../styles/palette';
 import type { Localized } from './columns';
 import {
   document,
@@ -29,6 +30,7 @@ export interface ContentLink {
 }
 
 export const linkKinds = snakeCase.table('link_kinds', {
+  hue: text({ enum: hues }),
   icon: text().notNull(),
   label: json<Localized<string>>().notNull(),
   slug: text().primaryKey(),
@@ -36,6 +38,8 @@ export const linkKinds = snakeCase.table('link_kinds', {
 });
 
 export const projectCategories = snakeCase.table('project_categories', {
+  hue: text({ enum: hues }),
+  icon: text().notNull().default('keyline-icons:shapes'),
   label: json<Localized<string>>().notNull(),
   order: integer().notNull().default(0),
   slug: text().primaryKey(),

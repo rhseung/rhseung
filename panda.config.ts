@@ -194,7 +194,7 @@ export default defineConfig({
             soft: byScheme((hue) => `{colors.bg.${hue}.soft}`, '{colors.neutral.4}'),
             solid: byScheme((hue) => `{colors.bg.${hue}.solid}`, '{colors.neutral.9}'),
           },
-          segment: themed('{colors.neutral.2}', '{colors.neutral.5}'),
+          segment: { value: '{colors.neutral.5}' },
           surface: { value: '{colors.neutral.2}' },
           ...perHue((hue) => ({
             deep: { value: `{colors.${hue}.deep}` },
@@ -291,10 +291,6 @@ export default defineConfig({
         ),
         rest: themed('0 1px 2px #18181b14', '0 0 0 0 #0000'),
         ring: { value: 'inset 0 0 0 1px {colors.border.neutral}' },
-        segment: themed(
-          '0 1px 2px #18181b14, inset 0 0 0 1px {colors.border.neutral}',
-          '0 0 0 0 #0000',
-        ),
         sheet: themed(
           'inset 0 1px 0 {colors.border.neutral}, 0 1px 2px #18181b0f, 0 12px 28px -8px #18181b29',
           'inset 0 1px 0 {colors.border.neutral}, 0 1px 2px #00000066, 0 14px 32px -10px #000000b3',
@@ -493,6 +489,23 @@ export default defineConfig({
         },
       },
       list: {
+        note: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'b3',
+            fontWeight: 'regular',
+            letterSpacing: 'none',
+            lineHeight: 'normal',
+          },
+        },
+        row: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'b2',
+            fontWeight: 'semibold',
+            lineHeight: 'normal',
+          },
+        },
         title: {
           value: {
             fontFamily: 'sans',
@@ -741,7 +754,7 @@ export default defineConfig({
         shimmer: { value: 'shimmer 1.8s linear infinite' },
         spin: { value: 'spin 0.8s linear infinite' },
       },
-      blurs: { glass: { value: '12px' } },
+      blurs: { backdrop: { value: '4px' }, glass: { value: '12px' } },
       borderWidths: {
         hairline: { value: '1px' },
         none: { value: '0' },
@@ -758,7 +771,7 @@ export default defineConfig({
           placeholder: {
             value: 'color-mix(in oklab, {colors.neutral.8} 42%, {colors.neutral.1})',
           },
-          progress: { value: 'color-mix(in oklab, {colors.neutral.9} 6%, {colors.neutral.3})' },
+          progress: { value: 'color-mix(in oklab, {colors.neutral.9} 13%, {colors.neutral.4})' },
           subtle: { value: 'color-mix(in oklab, {colors.neutral.8} 65%, {colors.neutral.1})' },
         },
         paper: {
@@ -841,6 +854,7 @@ export default defineConfig({
         comfortable: { value: '1.7' },
         compact: { value: '1.3' },
         dense: { value: '20px' },
+        denseMeta: { value: '16px' },
         field: { value: '1.5' },
         h1: { value: '1.12' },
         h2: { value: '1.2' },
@@ -906,17 +920,20 @@ export default defineConfig({
           tiny: { value: '26px' },
           touch: { value: '44px' },
         },
+        deploy: { value: '232px' },
         dialog: { DEFAULT: { value: '400px' }, form: { value: '560px' } },
         dot: { value: '7px' },
         drawer: { DEFAULT: { value: '272px' }, max: { value: 'calc(100vw - 48px)' } },
         field: {
           area: { value: '104px' },
+          compact: { value: '36px' },
           DEFAULT: { value: '40px' },
           drop: { value: '120px' },
           label: { value: '72px' },
           tiny: { value: '32px' },
         },
         file: { preview: { value: '48px' } },
+        filter: { value: '248px' },
         fit: { value: 'fit-content' },
         full: { value: '100%' },
         grab: { height: { value: '4px' }, width: { value: '36px' } },
@@ -955,14 +972,18 @@ export default defineConfig({
           wide: { value: 'calc({sizes.page} + {spacing.toc.gap} + {sizes.toc})' },
         },
         picker: {
+          cell: { value: '36px' },
           DEFAULT: { value: '260px' },
+          icon: { value: '304px' },
+          iconList: { value: '314px' },
           list: { value: '280px' },
           month: { value: '232px' },
           wide: { value: '360px' },
         },
         post: { date: { value: '110px' } },
-        rail: { value: '120px' },
+        rail: { compact: { value: '96px' }, DEFAULT: { value: '120px' } },
         resize: { handle: { value: '32px' } },
+        row: { date: { value: '132px' }, DEFAULT: { value: '40px' } },
         screen: { value: '100dvh' },
         scroll: { bar: { value: '6px' } },
         search: {
@@ -970,12 +991,12 @@ export default defineConfig({
           list: { value: 'min(56dvh, 480px)' },
           option: { compact: { value: '56px' }, DEFAULT: { value: '40px' } },
         },
+        swatch: { value: '18px' },
         switch: {
           height: { value: '20px' },
           thumb: { value: '16px' },
           width: { value: '36px' },
         },
-        taxonomy: { list: { value: 'min(52dvh, 440px)' }, slug: { value: '96px' } },
         thumb: { value: '120px' },
         tile: { md: { value: '28px' }, sm: { value: '22px' } },
         toc: { value: '168px' },

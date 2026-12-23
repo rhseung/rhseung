@@ -22,7 +22,7 @@ import { collectBacklinks, noteMentions, outline } from '../src/shared/lib/markd
 import { Temporal } from '../src/shared/lib/temporal';
 import { snapshot } from './content-db';
 import { fetchContributions } from './contributions';
-import { resolveIcon } from './icons';
+import { withIcons } from './icons';
 import { moduleSource } from './module-source';
 
 const moduleId = 'virtual:content';
@@ -95,18 +95,13 @@ export function content(): Plugin {
           awards: await listAwards(db),
           builtAt: Temporal.Now.instant(),
           contributions: await fetchContributions((message) => this.warn(message)),
-          linkKinds: await Promise.all(
-            (await listLinkKinds(db)).map(async (kind) => ({
-              ...kind,
-              icon: await resolveIcon(kind.icon),
-            })),
-          ),
+          linkKinds: await withIcons(await listLinkKinds(db)),
           noteBodies: notes.bodies,
           notes: notes.entries,
           positions: await listPositions(db),
           postBodies: posts.bodies,
           posts: posts.entries,
-          projectCategories: await listProjectCategories(db),
+          projectCategories: await withIcons(await listProjectCategories(db)),
           projects,
           redirects: await listRedirects(db),
           relations: await listRelations(db),

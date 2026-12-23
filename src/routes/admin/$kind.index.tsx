@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { AdminListPage, isAdminKind } from '@/pages/admin';
-import { getAdminRows } from '@/pages/admin/server/functions';
+import { getAdminList } from '@/pages/admin/server/functions';
 import { notFoundError } from '@/shared/lib/route';
 
 export const Route = createFileRoute('/admin/$kind/')({
@@ -9,11 +9,11 @@ export const Route = createFileRoute('/admin/$kind/')({
     if (!isAdminKind(params.kind)) {
       throw notFoundError();
     }
-    return { kind: params.kind, rows: await getAdminRows({ data: { kind: params.kind } }) };
+    return { kind: params.kind, list: await getAdminList({ data: { kind: params.kind } }) };
   },
 });
 
 function AdminListRoute() {
-  const { kind, rows } = Route.useLoaderData();
-  return <AdminListPage key={kind} kind={kind} rows={rows} />;
+  const { kind, list } = Route.useLoaderData();
+  return <AdminListPage key={kind} kind={kind} list={list} />;
 }
