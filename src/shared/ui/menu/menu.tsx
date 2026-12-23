@@ -54,6 +54,7 @@ function MenuPopup({
 
 const label = css({
   color: 'text.neutral',
+  lineHeight: 'denseMeta',
   paddingBlockEnd: 'xs',
   paddingBlockStart: 'sm',
   paddingInline: 'control.inline.tiny',
@@ -86,6 +87,7 @@ const inlineItem = css({
   display: 'inline-flex',
   gap: 'xs',
   height: 'control.tiny',
+  lineHeight: 'denseMeta',
   outline: 'none',
   paddingInline: 'control.inline.tiny',
   smDown: {

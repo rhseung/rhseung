@@ -858,6 +858,7 @@ export default defineConfig({
         comfortable: { value: '1.7' },
         compact: { value: '1.3' },
         dense: { value: '20px' },
+        denseMeta: { value: '16px' },
         field: { value: '1.5' },
         h1: { value: '1.12' },
         h2: { value: '1.2' },

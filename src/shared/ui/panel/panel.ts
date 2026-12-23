@@ -32,6 +32,7 @@ export const option = cva({
     cursor: 'pointer',
     display: 'flex',
     gap: 'option.gap',
+    lineHeight: 'dense',
     minHeight: 'option',
     outline: 'none',
     paddingInline: 'control.inline.tiny',
