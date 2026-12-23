@@ -3,9 +3,25 @@ import { Temporal } from '../lib/temporal';
 import type { Database } from './database';
 import { openMemory } from './local.server';
 import type { DocumentInput } from './mutations';
-import { documentWrites, freeSlug, movedWrites, removeWrites, revisionLimit } from './mutations';
+import {
+  categoryWrites,
+  documentWrites,
+  freeSlug,
+  linkKindWrites,
+  movedWrites,
+  removeWrites,
+  revisionLimit,
+} from './mutations';
 import { getDocumentEntry, getLatestRevision } from './queries';
-import { posts, redirects, relations, revisions } from './schema';
+import {
+  linkKinds,
+  posts,
+  projectCategories,
+  projects,
+  redirects,
+  relations,
+  revisions,
+} from './schema';
 
 let db: Database;
 
@@ -145,4 +161,59 @@ test('each entry keeps only its latest revisions', async () => {
   expect(bodies).toHaveLength(revisionLimit);
   expect(bodies.at(-1)).toBe(JSON.stringify(bodyWith(String(revisionLimit + 4))));
   expect(bodies[0]).toBe(JSON.stringify(bodyWith('5')));
+});
+
+const label = { en: 'x', ko: 'x' };
+const month = { month: 1, year: 2026 };
+
+function taxonomyItem(slug: string) {
+  return { hue: 'teal' as const, icon: 'keyline-icons:box', label, slug };
+}
+
+test('removing a category moves its projects to the chosen one', async () => {
+  await db.insert(projectCategories).values([taxonomyItem('old'), taxonomyItem('kept')]);
+  await db.insert(projects).values({
+    category: 'old',
+    progress: 'done',
+    slug: 'p',
+    start: month,
+    summary: label,
+    title: label,
+  });
+  for (const write of categoryWrites(db, [taxonomyItem('kept')], ['old'], { old: 'kept' })) {
+    await write;
+  }
+  const slugs = (await db.select().from(projectCategories)).map(({ slug }) => slug);
+  expect(slugs).not.toContain('old');
+  expect((await db.select().from(projects)).map(({ category }) => category)).toEqual(['kept']);
+});
+
+test('removing a link kind rewrites only the links that used it', async () => {
+  await db.insert(linkKinds).values(taxonomyItem('old'));
+  await db.insert(projects).values({
+    category: 'lab',
+    links: [
+      { kind: 'old', url: '/a' },
+      { kind: 'repo', url: '/b' },
+    ],
+    progress: 'done',
+    slug: 'p',
+    start: month,
+    summary: label,
+    title: label,
+  });
+  const linked = { positions: [], projects: await db.select().from(projects), research: [] };
+  for (const write of linkKindWrites(
+    db,
+    [taxonomyItem('kept')],
+    ['old'],
+    { old: 'kept' },
+    linked,
+  )) {
+    await write;
+  }
+  expect((await db.select().from(projects))[0]?.links).toEqual([
+    { kind: 'kept', url: '/a' },
+    { kind: 'repo', url: '/b' },
+  ]);
 });

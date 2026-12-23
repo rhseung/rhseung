@@ -12,3 +12,7 @@ export async function resolveIcon(name: string): Promise<SvgIcon> {
   const { attributes, body } = iconToSVG(data);
   return { body, viewBox: attributes.viewBox };
 }
+
+export function withIcons<T extends { icon: string }>(rows: T[]) {
+  return Promise.all(rows.map(async (row) => ({ ...row, icon: await resolveIcon(row.icon) })));
+}

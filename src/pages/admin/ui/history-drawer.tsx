@@ -10,7 +10,7 @@ import { Drawer } from '@/shared/ui/drawer';
 import { Spinner } from '@/shared/ui/pending';
 import type { DocumentKind } from '../model/entry';
 import { listAdminRevisions } from '../server/functions';
-import { metaItem } from './meta-fields';
+import { metaItem } from './meta-item';
 
 const styles = {
   current: css({ color: 'text.neutral.subtle' }),

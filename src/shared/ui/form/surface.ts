@@ -50,6 +50,12 @@ export const surface = cva({
     shape: { field: {}, round: {} },
     size: {
       base: {},
+      compact: {
+        borderRadius: 'field.tiny',
+        height: 'field.compact',
+        paddingInline: 'stack',
+        textStyle: 'body.b3',
+      },
       tiny: {
         '& svg': { height: 'icon.tiny', width: 'icon.tiny' },
         borderRadius: 'field.tiny',

@@ -3,7 +3,6 @@ import { getSchema } from '@tiptap/core';
 import type { JSONContent } from '@tiptap/core';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod/mini';
-import type { AdminContent } from '@/shared/db';
 import { builtAt } from '@/shared/db';
 import {
   awardUpdate,
@@ -41,37 +40,12 @@ import { adminOverview, changedSince } from '../model/overview';
 import type { AdminRecord } from '../model/record';
 import { recordSave, recordTables, recordTypes, tableOfType } from '../model/record';
 import { adminList } from '../model/rows';
-import { removedSlugs, taxonomySave } from '../model/taxonomy';
+import { taxonomyOf } from '../model/taxonomy/content';
+import { removedSlugs, strandedSlugs, taxonomySave } from '../model/taxonomy/item';
 import { adminOnly } from './access';
 import { buildLogUrl, buildsConfigured, listBuilds } from './builds';
 
 const schema = getSchema(documentExtensions);
-
-function usedLinkKinds(content: AdminContent) {
-  return new Set(
-    [...content.projects, ...content.research, ...content.positions].flatMap((item) =>
-      item.links.map((link) => link.kind),
-    ),
-  );
-}
-
-function taxonomyOf(content: AdminContent) {
-  const usedCategories = new Set(content.projects.map((project) => project.category));
-  const usedKinds = usedLinkKinds(content);
-  return {
-    categories: content.categories.map(({ label, slug }) => ({
-      label,
-      slug,
-      used: usedCategories.has(slug),
-    })),
-    linkKinds: content.linkKinds.map(({ icon, label, slug }) => ({
-      icon,
-      label,
-      slug,
-      used: usedKinds.has(slug),
-    })),
-  };
-}
 
 function checkDocument(document: JSONContent | undefined) {
   if (document) {
@@ -133,12 +107,6 @@ export const getAdminEntry = createServerFn({ method: 'GET' })
     const db = openD1(env.DB);
     const content = await listAdminContent(db);
     const context: EditorContext = {
-      categories: content.categories.map((item) => ({ label: item.label.ko, slug: item.slug })),
-      linkKinds: content.linkKinds.map(({ icon, label, slug }) => ({
-        icon,
-        label: label.ko,
-        slug,
-      })),
       notes: content.notes.map((item) => ({ slug: item.slug, title: item.title })),
       slugs: content[data.kind].map((item) => item.slug),
       tags: [...new Set([...content.posts, ...content.notes].flatMap((item) => item.tags))],
@@ -269,17 +237,17 @@ export const saveTaxonomy = createServerFn({ method: 'POST' })
     const db = openD1(env.DB);
     const content = await listAdminContent(db);
     const current = taxonomyOf(content)[data.kind];
+    if (strandedSlugs(current, data.items, data.moves).length > 0) {
+      throw new Error('a used item was removed without a place to move to');
+    }
     const removed = removedSlugs(
       current.map(({ slug }) => slug),
       data.items,
     );
-    if (current.some(({ slug, used }) => used && removed.includes(slug))) {
-      throw new Error('a used item cannot be removed');
-    }
     const [first, ...rest] =
       data.kind === 'categories'
-        ? categoryWrites(db, data.items, removed)
-        : linkKindWrites(db, data.items, removed);
+        ? categoryWrites(db, data.items, removed, data.moves)
+        : linkKindWrites(db, data.items, removed, data.moves, content);
     if (first) {
       await db.batch([first, ...rest]);
     }
@@ -287,7 +255,6 @@ export const saveTaxonomy = createServerFn({ method: 'POST' })
   });
 
 export interface RecordContext {
-  linkKinds: EditorContext['linkKinds'];
   slugs: string[];
   taxonomy: EditorContext['taxonomy']['linkKinds'];
 }
@@ -326,11 +293,6 @@ export const getAdminRecord = createServerFn({ method: 'GET' })
     }
     return {
       context: {
-        linkKinds: content.linkKinds.map(({ icon, label, slug }) => ({
-          icon,
-          label: label.ko,
-          slug,
-        })),
         slugs: content[data.table].map((item) => item.slug),
         taxonomy: taxonomyOf(content).linkKinds,
       },

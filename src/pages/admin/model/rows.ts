@@ -11,6 +11,8 @@ import {
 import type { Temporal } from '@/shared/lib/temporal';
 import type { AdminKindId } from './kinds';
 import type { CareerType } from './record';
+import { taxonomyOf } from './taxonomy/content';
+import type { TaxonomyItem } from './taxonomy/item';
 
 export interface AdminRow {
   category?: string;
@@ -21,19 +23,15 @@ export interface AdminRow {
   org?: { logo: string | null; name: string };
   slug: string;
   summary: string;
+  tags?: string[];
   title: string;
   type?: CareerType;
   updated: number;
   year: number;
 }
 
-export interface AdminCategory {
-  label: string;
-  slug: string;
-}
-
 export interface AdminList {
-  categories: AdminCategory[];
+  categories: TaxonomyItem[];
   rows: AdminRow[];
 }
 
@@ -90,6 +88,7 @@ export function adminRows(kind: AdminKindId, content: AdminContent): AdminRow[] 
         note: item.tags.join(', '),
         slug: item.slug,
         summary: item.summary,
+        tags: item.tags,
         title: item.title,
         updated: epoch(item.updatedAt),
         year: yearOf(item.publishedAt ?? item.updatedAt),
@@ -134,10 +133,7 @@ export function adminRows(kind: AdminKindId, content: AdminContent): AdminRow[] 
 
 export function adminList(kind: AdminKindId, content: AdminContent): AdminList {
   return {
-    categories:
-      kind === 'projects'
-        ? content.categories.map(({ label, slug }) => ({ label: label.ko, slug }))
-        : [],
+    categories: kind === 'projects' ? taxonomyOf(content).categories : [],
     rows: adminRows(kind, content),
   };
 }

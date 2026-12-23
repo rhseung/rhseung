@@ -5,25 +5,67 @@ import type { RecipeVariantProps } from 'styled-system/css';
 import { css, cx } from 'styled-system/css';
 import ChevronRightIcon from '~icons/keyline-icons/chevron-right';
 import { option, panel, separator } from '../panel';
+import { ScrollArea } from '../scroll-area';
 
 const popup = cx(panel, css({ minWidth: 'var(--anchor-width)' }));
 
-type PopupProps = Omit<ComponentProps<typeof BaseMenu.Popup>, 'className'> &
-  Pick<ComponentProps<typeof BaseMenu.Positioner>, 'align' | 'side' | 'sideOffset'>;
+const filterPopup = cx(
+  panel,
+  css({
+    '& [role=menuitemcheckbox]': { smDown: { fontSize: 'h6', minHeight: '[38px]' } },
+    maxHeight: 'var(--available-height)',
+    smDown: { width: 'var(--available-width)' },
+    width: 'filter',
+  }),
+);
 
-function MenuPopup({ align = 'start', side, sideOffset = 6, ...props }: PopupProps) {
+const scroll = css({ display: 'flex', flexDirection: 'column' });
+
+type PopupProps = Omit<ComponentProps<typeof BaseMenu.Popup>, 'className'> &
+  Pick<ComponentProps<typeof BaseMenu.Positioner>, 'align' | 'side' | 'sideOffset'> & {
+    size?: 'base' | 'filter';
+  };
+
+function MenuPopup({
+  align = 'start',
+  children,
+  side,
+  sideOffset = 6,
+  size = 'base',
+  ...props
+}: PopupProps) {
+  const filter = size === 'filter';
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner
         align={align}
         className={css({ zIndex: 'popup' })}
+        collisionPadding={filter ? 24 : 5}
         side={side}
         sideOffset={sideOffset}
       >
-        <BaseMenu.Popup {...props} className={popup} />
+        <BaseMenu.Popup {...props} className={filter ? filterPopup : popup}>
+          {filter ? <ScrollArea className={scroll}>{children}</ScrollArea> : children}
+        </BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   );
+}
+
+const label = css({
+  color: 'text.neutral',
+  paddingBlockEnd: 'xs',
+  paddingBlockStart: 'sm',
+  paddingInline: 'control.inline.tiny',
+  textStyle: 'meta.c1',
+});
+
+function MenuCheckboxItem(props: Omit<ComponentProps<typeof BaseMenu.CheckboxItem>, 'className'>) {
+  return <BaseMenu.CheckboxItem {...props} className={option()} />;
+}
+
+function MenuGroupLabel(props: Omit<ComponentProps<typeof BaseMenu.GroupLabel>, 'className'>) {
+  return <BaseMenu.GroupLabel {...props} className={label} />;
 }
 
 type ItemProps = Omit<ComponentProps<typeof BaseMenu.Item>, 'className'> &
@@ -31,6 +73,37 @@ type ItemProps = Omit<ComponentProps<typeof BaseMenu.Item>, 'className'> &
 
 function MenuItem({ tone, ...props }: ItemProps) {
   return <BaseMenu.Item {...props} className={option({ tone })} />;
+}
+
+const inlineItem = css({
+  '&[data-highlighted]': { color: 'text.neutral.strong' },
+  '& svg': { height: 'icon.chip', width: 'icon.chip' },
+  alignItems: 'center',
+  borderRadius: 'full',
+  color: 'text.neutral',
+  cornerShape: 'round',
+  cursor: 'pointer',
+  display: 'inline-flex',
+  gap: 'xs',
+  height: 'control.tiny',
+  outline: 'none',
+  paddingInline: 'control.inline.tiny',
+  smDown: {
+    _after: {
+      content: '""',
+      insetBlockEnd: '-toc.item',
+      insetBlockStart: '-block.copy',
+      insetInline: 'none',
+      position: 'absolute',
+    },
+  },
+  stateLayer: 'base',
+  textStyle: 'meta.c1',
+  userSelect: 'none',
+});
+
+function MenuInlineItem(props: Omit<ComponentProps<typeof BaseMenu.Item>, 'className'>) {
+  return <BaseMenu.Item {...props} className={inlineItem} />;
 }
 
 function MenuSeparator() {
@@ -62,6 +135,10 @@ function ContextMenuPopup(props: Omit<ComponentProps<typeof BaseContextMenu.Popu
 }
 
 export const Menu = {
+  CheckboxItem: MenuCheckboxItem,
+  Group: BaseMenu.Group,
+  GroupLabel: MenuGroupLabel,
+  InlineItem: MenuInlineItem,
   Item: MenuItem,
   Popup: MenuPopup,
   Root: BaseMenu.Root,

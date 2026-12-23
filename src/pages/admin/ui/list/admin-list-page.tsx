@@ -4,16 +4,15 @@ import SearchXIcon from '~icons/keyline-icons/search-x';
 import { m } from '@/shared/i18n';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { pageTarget } from '../../model/create-target';
-import { filterRows, isFiltered, noFilter } from '../../model/filter';
+import { facetsOf, withoutStale } from '../../model/filter/facets';
+import { filterRows, isFiltered, noFilter } from '../../model/filter/filter';
 import { groupRows } from '../../model/groups';
 import type { AdminKindId } from '../../model/kinds';
 import { adminKinds } from '../../model/kinds';
 import type { AdminList } from '../../model/rows';
 import { CreateButton } from './create-button';
+import { ListFilter } from './filter/list-filter';
 import { ListGroup } from './list-group';
-import { ListTools } from './list-tools';
-
-const rowsWithoutTools = 10;
 
 const styles = {
   count: css({ color: 'text.neutral.subtle', fontVariantNumeric: 'tabular-nums' }),
@@ -36,7 +35,9 @@ const styles = {
 
 export function AdminListPage({ kind, list }: { kind: AdminKindId; list: AdminList }) {
   const { icon: Icon, label } = adminKinds[kind];
-  const [filter, setFilter] = useState(noFilter);
+  const [chosen, setChosen] = useState(noFilter);
+  const facets = facetsOf(kind, list);
+  const filter = withoutStale(facets, chosen);
   const target = pageTarget(kind);
   const total = list.rows.length;
   const groups = groupRows(kind, filterRows(list.rows, filter)).filter(
@@ -52,8 +53,14 @@ export function AdminListPage({ kind, list }: { kind: AdminKindId; list: AdminLi
         </h1>
         {target ? <CreateButton target={target} /> : null}
       </div>
-      {total > rowsWithoutTools ? (
-        <ListTools filter={filter} label={label()} list={list} onChange={setFilter} />
+      {total > 0 ? (
+        <ListFilter
+          facets={facets}
+          filter={filter}
+          label={label()}
+          list={list}
+          onChange={setChosen}
+        />
       ) : null}
       {groups.length === 0 ? (
         <EmptyState icon={total === 0 ? Icon : SearchXIcon}>

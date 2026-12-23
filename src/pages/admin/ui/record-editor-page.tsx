@@ -2,8 +2,6 @@ import { useNavigate, useRouter } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
-import EyeIcon from '~icons/keyline-icons/eye';
-import EyeOffIcon from '~icons/keyline-icons/eye-off';
 import { m } from '@/shared/i18n';
 import { DetailLayout } from '@/shared/ui/detail-layout';
 import { Field, TextArea, TextField } from '@/shared/ui/form';
@@ -21,9 +19,10 @@ import { fieldStyles, LineField } from './line-field';
 import { LinesField } from './lines-field';
 import { LinksField } from './links-field';
 import type { SlugProblem } from './meta-fields';
-import { metaRow, MonthField, PeriodField, Remove, Slug, Toggle } from './meta-fields';
+import { metaRow, MonthField, PeriodField, Remove, Slug } from './meta-fields';
 import type { SaveStatus } from './save-status';
 import { Status } from './save-status';
+import { VisibilityField } from './visibility-field';
 
 type Locale = 'en' | 'ko';
 
@@ -313,7 +312,6 @@ export function RecordEditorPage({
           />
         ) : null}
         <LinksField
-          kinds={context.linkKinds}
           links={record.links}
           onChange={(links) => {
             const current = latest.current;
@@ -360,13 +358,9 @@ export function RecordEditorPage({
               value={subtitle}
             />
             <div className={metaRow}>
-              <Toggle
-                icon={EyeIcon}
-                off={m.editor_draft()}
-                offIcon={EyeOffIcon}
-                on={m.editor_public()}
-                onChange={(visible) => change({ ...latest.current, wip: !visible })}
-                value={!record.wip}
+              <VisibilityField
+                onChange={(wip) => change({ ...latest.current, wip })}
+                wip={record.wip}
               />
               {record.table === 'awards' ? (
                 <MonthField

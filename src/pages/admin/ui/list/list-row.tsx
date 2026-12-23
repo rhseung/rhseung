@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import { css, cx } from 'styled-system/css';
-import EyeOffIcon from '~icons/keyline-icons/eye-off';
 import { m } from '@/shared/i18n';
 import { OrgAvatar } from '@/shared/ui/org-avatar';
 import { entryLink } from '../../model/entry-link';
 import type { AdminKindId } from '../../model/kinds';
 import type { AdminRow } from '../../model/rows';
+import { visibility } from '../../model/state';
+import { TintedIcon } from '../icon/icon-glyph';
 
 const styles = {
   avatar: css({ display: 'inline-flex', smDown: { display: 'none' } }),
@@ -98,8 +99,8 @@ export function ListRow({ kind, row }: { kind: AdminKindId; row: AdminRow }) {
       </span>
       {row.draft ? (
         <span className={styles.draft}>
-          <EyeOffIcon aria-hidden />
-          <span className={styles.draftText}>{m.admin_draft()}</span>
+          <TintedIcon hue={visibility.draft.hue} icon={visibility.draft.icon} />
+          <span className={styles.draftText}>{visibility.draft.label()}</span>
         </span>
       ) : null}
       {row.date ? (
