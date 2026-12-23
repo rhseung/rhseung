@@ -270,19 +270,20 @@ const emptyAward = { issuer: '', title: '' };
 
 export function createRecord(
   db: Database,
-  table: 'awards' | 'positions' | 'research',
+  type: 'awards' | 'education' | 'experience' | 'research',
   slug: string,
   month: YearMonth,
 ) {
-  switch (table) {
+  switch (type) {
     case 'awards': {
       return db
         .insert(awards)
         .values({ date: month, slug, text: { en: emptyAward, ko: emptyAward }, wip: true });
     }
-    case 'positions': {
+    case 'education':
+    case 'experience': {
       return db.insert(positions).values({
-        kind: 'experience',
+        kind: type,
         slug,
         start: month,
         text: { en: emptyPosition, ko: emptyPosition },

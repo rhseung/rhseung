@@ -12,6 +12,8 @@ import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import { Tooltip, TooltipProvider } from '@/shared/ui/tooltip';
 import type { AdminKindId } from '../model/kinds';
 import { adminKindOrder, adminKinds, isAdminKind } from '../model/kinds';
+import { DeployPill } from './deploy/deploy-pill';
+import { DeployProvider } from './deploy/deploy-provider';
 
 const styles = {
   actions: css({ alignItems: 'center', display: 'inline-flex', marginInlineEnd: '-sm' }),
@@ -100,43 +102,46 @@ export function AdminShell({ children }: { children: ReactNode }) {
   });
   return (
     <TooltipProvider>
-      <div
-        className={styles.page}
-        data-scheme={kind ? (adminKinds[kind].hue ?? 'neutral') : 'neutral'}
-      >
-        <div className={cx(styles.column, wide && styles.wide)}>
-          <header className={styles.nav}>
-            <nav aria-label={m.nav_location()} className={styles.location}>
-              <Link className={styles.name} to="/admin">
-                {m.site_name()}
-              </Link>
-              <ChevronRightIcon aria-hidden className={styles.slash} />
-              <SectionDial active={kind ?? 'overview'} sections={dialItems} />
-              {crumb ? (
-                <span className={styles.crumb}>
-                  <ChevronRightIcon aria-hidden className={styles.slash} />
-                  <span aria-current="page" className={styles.crumbText}>
-                    {crumb}
+      <DeployProvider>
+        <div
+          className={styles.page}
+          data-scheme={kind ? (adminKinds[kind].hue ?? 'neutral') : 'neutral'}
+        >
+          <div className={cx(styles.column, wide && styles.wide)}>
+            <header className={styles.nav}>
+              <nav aria-label={m.nav_location()} className={styles.location}>
+                <Link className={styles.name} to="/admin">
+                  {m.admin_title()}
+                </Link>
+                <ChevronRightIcon aria-hidden className={styles.slash} />
+                <SectionDial active={kind ?? 'overview'} sections={dialItems} />
+                {crumb ? (
+                  <span className={styles.crumb}>
+                    <ChevronRightIcon aria-hidden className={styles.slash} />
+                    <span aria-current="page" className={styles.crumbText}>
+                      {crumb}
+                    </span>
                   </span>
-                </span>
-              ) : null}
-            </nav>
-            <div className={styles.actions}>
-              <Tooltip label={m.admin_view_site()}>
-                <IconButton
-                  aria-label={m.admin_view_site()}
-                  nativeButton={false}
-                  render={<a href={publicPath(kind, params.slug)} />}
-                >
-                  <ArrowUpRightIcon aria-hidden />
-                </IconButton>
-              </Tooltip>
-              <ThemeToggle />
-            </div>
-          </header>
-          <main className={styles.main}>{children}</main>
+                ) : null}
+              </nav>
+              <div className={styles.actions}>
+                {kind ? <DeployPill /> : null}
+                <Tooltip label={m.admin_view_site()}>
+                  <IconButton
+                    aria-label={m.admin_view_site()}
+                    nativeButton={false}
+                    render={<a href={publicPath(kind, params.slug)} />}
+                  >
+                    <ArrowUpRightIcon aria-hidden />
+                  </IconButton>
+                </Tooltip>
+                <ThemeToggle />
+              </div>
+            </header>
+            <main className={styles.main}>{children}</main>
+          </div>
         </div>
-      </div>
+      </DeployProvider>
     </TooltipProvider>
   );
 }

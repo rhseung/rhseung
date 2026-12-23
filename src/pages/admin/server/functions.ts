@@ -33,13 +33,14 @@ import {
 import { documentExtensions } from '@/shared/lib/document/schema';
 import { notFoundError } from '@/shared/lib/route';
 import { Temporal } from '@/shared/lib/temporal';
-import { typicalDuration } from '../model/deploy';
+import { lastDuration, typicalDuration } from '../model/deploy';
 import type { AdminEntry, EditorContext } from '../model/entry';
 import { documentInput, documentKinds, editableKinds, saveInput } from '../model/entry';
 import { adminKindIds } from '../model/kinds';
+import { adminOverview, changedSince } from '../model/overview';
 import type { AdminRecord } from '../model/record';
-import { recordSave, recordTables } from '../model/record';
-import { adminOverview, adminRows, changedSince } from '../model/rows';
+import { recordSave, recordTables, recordTypes, tableOfType } from '../model/record';
+import { adminList } from '../model/rows';
 import { removedSlugs, taxonomySave } from '../model/taxonomy';
 import { adminOnly } from './access';
 import { buildLogUrl, buildsConfigured, listBuilds } from './builds';
@@ -85,9 +86,9 @@ export const getAdminOverview = createServerFn({ method: 'GET' })
     return {
       ...adminOverview(content),
       deploy: {
+        built: builtAt.epochMilliseconds,
         pending: changedSince(content, builtAt),
         ready: Boolean(env.DEPLOY_HOOK),
-        tracked: buildsConfigured(),
       },
     };
   });
@@ -102,7 +103,7 @@ export const deploySite = createServerFn({ method: 'POST' })
     if (!response.ok) {
       throw new Error(`deploy hook answered ${String(response.status)}`);
     }
-    return { requested: true };
+    return { tracked: buildsConfigured() };
   });
 
 export const getDeployProgress = createServerFn({ method: 'GET' })
@@ -115,14 +116,15 @@ export const getDeployProgress = createServerFn({ method: 'GET' })
     const latest = builds[0] ?? null;
     return {
       expected: typicalDuration(builds),
+      last: lastDuration(builds),
       latest: latest ? { ...latest, log: buildLogUrl(latest.id) } : null,
     };
   });
 
-export const getAdminRows = createServerFn({ method: 'GET' })
+export const getAdminList = createServerFn({ method: 'GET' })
   .middleware([adminOnly])
   .validator(z.object({ kind: z.enum(adminKindIds) }))
-  .handler(async ({ data }) => adminRows(data.kind, await listAdminContent(openD1(env.DB))));
+  .handler(async ({ data }) => adminList(data.kind, await listAdminContent(openD1(env.DB))));
 
 export const getAdminEntry = createServerFn({ method: 'GET' })
   .middleware([adminOnly])
@@ -378,14 +380,14 @@ export const saveAdminRecord = createServerFn({ method: 'POST' })
 
 export const createAdminRecord = createServerFn({ method: 'POST' })
   .middleware([adminOnly])
-  .validator(z.object({ table: z.enum(recordTables) }))
+  .validator(z.object({ type: z.enum(recordTypes) }))
   .handler(async ({ data }) => {
     const db = openD1(env.DB);
     const content = await listAdminContent(db);
-    const slug = freeSlug(content[data.table].map((item) => item.slug));
+    const slug = freeSlug(content[tableOfType(data.type)].map((item) => item.slug));
     const today = Temporal.Now.plainDateISO('Asia/Seoul');
-    await createRecord(db, data.table, slug, { month: today.month, year: today.year });
-    return { slug, table: data.table };
+    await createRecord(db, data.type, slug, { month: today.month, year: today.year });
+    return { slug };
   });
 
 export const deleteAdminRecord = createServerFn({ method: 'POST' })

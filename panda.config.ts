@@ -493,6 +493,23 @@ export default defineConfig({
         },
       },
       list: {
+        note: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'b3',
+            fontWeight: 'regular',
+            letterSpacing: 'none',
+            lineHeight: 'normal',
+          },
+        },
+        row: {
+          value: {
+            fontFamily: 'sans',
+            fontSize: 'b2',
+            fontWeight: 'semibold',
+            lineHeight: 'normal',
+          },
+        },
         title: {
           value: {
             fontFamily: 'sans',
@@ -758,7 +775,7 @@ export default defineConfig({
           placeholder: {
             value: 'color-mix(in oklab, {colors.neutral.8} 42%, {colors.neutral.1})',
           },
-          progress: { value: 'color-mix(in oklab, {colors.neutral.9} 6%, {colors.neutral.3})' },
+          progress: { value: 'color-mix(in oklab, {colors.neutral.9} 13%, {colors.neutral.4})' },
           subtle: { value: 'color-mix(in oklab, {colors.neutral.8} 65%, {colors.neutral.1})' },
         },
         paper: {
@@ -905,6 +922,7 @@ export default defineConfig({
           tiny: { value: '26px' },
           touch: { value: '44px' },
         },
+        deploy: { value: '232px' },
         dialog: { DEFAULT: { value: '400px' }, form: { value: '560px' } },
         dot: { value: '7px' },
         drawer: { DEFAULT: { value: '272px' }, max: { value: 'calc(100vw - 48px)' } },
@@ -960,8 +978,9 @@ export default defineConfig({
           wide: { value: '360px' },
         },
         post: { date: { value: '110px' } },
-        rail: { value: '120px' },
+        rail: { compact: { value: '96px' }, DEFAULT: { value: '120px' } },
         resize: { handle: { value: '32px' } },
+        row: { date: { value: '132px' }, DEFAULT: { value: '40px' } },
         screen: { value: '100dvh' },
         scroll: { bar: { value: '6px' } },
         search: {

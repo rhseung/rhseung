@@ -2,20 +2,16 @@ import { useNavigate, useRouter } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { css } from 'styled-system/css';
-import BriefcaseIcon from '~icons/keyline-icons/briefcase';
-import ChevronDownIcon from '~icons/keyline-icons/chevron-down';
 import EyeIcon from '~icons/keyline-icons/eye';
 import EyeOffIcon from '~icons/keyline-icons/eye-off';
-import GraduationCapIcon from '~icons/keyline-icons/graduation-cap';
 import { m } from '@/shared/i18n';
 import { DetailLayout } from '@/shared/ui/detail-layout';
 import { Field, TextArea, TextField } from '@/shared/ui/form';
-import { Menu } from '@/shared/ui/menu';
 import { Segmented } from '@/shared/ui/segmented';
 import { adminKinds } from '../model/kinds';
 import type { AdminRecord, AwardRecord, PositionRecord, ResearchRecord } from '../model/record';
 import type { RecordKind } from '../model/record';
-import { recordTitle, recordUntitled } from '../model/record';
+import { recordSearch, recordTitle, recordUntitled } from '../model/record';
 import type { RecordContext } from '../server/functions';
 import { deleteAdminRecord, saveAdminRecord } from '../server/functions';
 import { EditBar } from './edit-bar';
@@ -25,7 +21,7 @@ import { fieldStyles, LineField } from './line-field';
 import { LinesField } from './lines-field';
 import { LinksField } from './links-field';
 import type { SlugProblem } from './meta-fields';
-import { metaItem, metaRow, MonthField, PeriodField, Remove, Slug, Toggle } from './meta-fields';
+import { metaRow, MonthField, PeriodField, Remove, Slug, Toggle } from './meta-fields';
 import type { SaveStatus } from './save-status';
 import { Status } from './save-status';
 
@@ -207,35 +203,6 @@ function AwardBody({
   );
 }
 
-function PositionKind({
-  onChange,
-  value,
-}: {
-  onChange: (value: PositionRecord['kind']) => void;
-  value: PositionRecord['kind'];
-}) {
-  const Icon = value === 'education' ? GraduationCapIcon : BriefcaseIcon;
-  return (
-    <Menu.Root>
-      <Menu.Trigger className={metaItem({ as: 'control' })}>
-        <Icon aria-hidden />
-        {value === 'education' ? m.editor_education() : m.editor_experience()}
-        <ChevronDownIcon aria-hidden />
-      </Menu.Trigger>
-      <Menu.Popup>
-        <Menu.Item onClick={() => onChange('experience')}>
-          <BriefcaseIcon aria-hidden />
-          {m.editor_experience()}
-        </Menu.Item>
-        <Menu.Item onClick={() => onChange('education')}>
-          <GraduationCapIcon aria-hidden />
-          {m.editor_education()}
-        </Menu.Item>
-      </Menu.Popup>
-    </Menu.Root>
-  );
-}
-
 export function RecordEditorPage({
   context,
   identity,
@@ -279,7 +246,7 @@ export function RecordEditorPage({
           void navigate({
             params: { kind, slug: next.slug },
             replace: true,
-            search: next.table === 'awards' ? { type: 'award' } : {},
+            search: recordSearch(next.table),
             state: (state) => ({ ...state, editor: identity }),
             to: '/admin/$kind/$slug',
           });
@@ -401,17 +368,6 @@ export function RecordEditorPage({
                 onChange={(visible) => change({ ...latest.current, wip: !visible })}
                 value={!record.wip}
               />
-              {record.table === 'positions' ? (
-                <PositionKind
-                  onChange={(next) => {
-                    const current = latest.current;
-                    if (current.table === 'positions') {
-                      change({ ...current, kind: next });
-                    }
-                  }}
-                  value={record.kind}
-                />
-              ) : null}
               {record.table === 'awards' ? (
                 <MonthField
                   hue={hue}

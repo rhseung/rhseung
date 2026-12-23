@@ -1,35 +1,48 @@
 import type { AdminContent } from '@/shared/db';
 import { m } from '@/shared/i18n';
-import { dayLabel, periodLabel } from '@/shared/lib/period';
+import { splitOrg } from '@/shared/lib/org';
+import {
+  dayLabel,
+  isOngoing,
+  periodLabel,
+  siteTimeZone,
+  yearMonthLabel,
+} from '@/shared/lib/period';
 import type { Temporal } from '@/shared/lib/temporal';
 import type { AdminKindId } from './kinds';
-import { adminKindIds } from './kinds';
+import type { CareerType } from './record';
 
 export interface AdminRow {
-  award?: boolean;
-  cover?: string;
+  category?: string;
   date: string;
   draft: boolean;
-  meta: string;
+  note: string;
   ongoing?: boolean;
+  org?: { logo: string | null; name: string };
   slug: string;
   summary: string;
   title: string;
+  type?: CareerType;
   updated: number;
-  year?: number;
+  year: number;
+}
+
+export interface AdminCategory {
+  label: string;
+  slug: string;
+}
+
+export interface AdminList {
+  categories: AdminCategory[];
+  rows: AdminRow[];
 }
 
 function epoch(instant: Temporal.Instant) {
   return instant.epochMilliseconds;
 }
 
-function published(instant: Temporal.Instant | null) {
-  return instant
-    ? {
-        date: dayLabel(instant),
-        year: instant.toZonedDateTimeISO('Asia/Seoul').year,
-      }
-    : { date: '' };
+function yearOf(instant: Temporal.Instant) {
+  return instant.toZonedDateTimeISO(siteTimeZone).year;
 }
 
 function career(content: AdminContent): AdminRow[] {
@@ -40,21 +53,24 @@ function career(content: AdminContent): AdminRow[] {
       present: m.period_current(),
     }),
     draft: item.wip,
-    meta: item.kind === 'education' ? m.admin_education() : m.admin_experience(),
+    note: item.text.ko.role,
+    ongoing: item.kind === 'experience' && isOngoing(item.end),
+    org: { logo: item.logo, name: splitOrg(item.text.ko.org).name },
     slug: item.slug,
     summary: item.text.ko.org,
     title: item.text.ko.role,
+    type: item.kind,
     updated: epoch(item.updatedAt),
     year: item.start.year,
   }));
   const awards = content.awards.map((item) => ({
-    award: true,
-    date: periodLabel(item.date, item.date, { ongoing: false, present: '' }),
+    date: yearMonthLabel(item.date),
     draft: item.wip,
-    meta: item.text.ko.issuer,
+    note: '',
     slug: item.slug,
-    summary: item.text.ko.summary ?? '',
+    summary: item.text.ko.issuer,
     title: item.text.ko.title,
+    type: 'awards' as const,
     updated: epoch(item.updatedAt),
     year: item.date.year,
   }));
@@ -69,25 +85,25 @@ export function adminRows(kind: AdminKindId, content: AdminContent): AdminRow[] 
     case 'notes':
     case 'posts': {
       return content[kind].map((item) => ({
-        ...published(item.publishedAt),
+        date: item.publishedAt ? dayLabel(item.publishedAt) : '',
         draft: item.wip,
-        meta: item.tags.join(', '),
+        note: item.tags.join(', '),
         slug: item.slug,
         summary: item.summary,
         title: item.title,
         updated: epoch(item.updatedAt),
+        year: yearOf(item.publishedAt ?? item.updatedAt),
       }));
     }
     case 'projects': {
       return content.projects.map((item) => ({
-        ...(item.cover ? { cover: item.cover } : null),
+        category: item.category,
         date: periodLabel(item.start, item.end, {
           ongoing: item.progress === 'in-progress',
           present: m.period_present(),
         }),
         draft: item.wip,
-        meta:
-          content.categories.find((category) => category.slug === item.category)?.label.ko ?? '',
+        note: content.categories.find(({ slug }) => slug === item.category)?.label.ko ?? '',
         ongoing: item.progress === 'in-progress',
         slug: item.slug,
         summary: item.summary.ko,
@@ -104,7 +120,8 @@ export function adminRows(kind: AdminKindId, content: AdminContent): AdminRow[] 
           present: m.period_current(),
         }),
         draft: item.wip,
-        meta: item.text.ko.org,
+        note: item.text.ko.org,
+        ongoing: isOngoing(item.end),
         slug: item.slug,
         summary: item.text.ko.summary,
         title: item.text.ko.title,
@@ -115,30 +132,12 @@ export function adminRows(kind: AdminKindId, content: AdminContent): AdminRow[] 
   }
 }
 
-export interface AdminOverview {
-  counts: Partial<Record<AdminKindId, number>>;
-  recent: (AdminRow & { kind: AdminKindId })[];
-}
-
-export interface DeployState {
-  pending: number;
-  ready: boolean;
-  tracked: boolean;
-}
-
-export function changedSince(content: AdminContent, since: Temporal.Instant) {
-  return adminKindIds
-    .flatMap((kind) => adminRows(kind, content))
-    .filter((row) => row.updated > since.epochMilliseconds).length;
-}
-
-export function adminOverview(content: AdminContent, recent = 5): AdminOverview {
-  const rows = adminKindIds.map((kind) => [kind, adminRows(kind, content)] as const);
+export function adminList(kind: AdminKindId, content: AdminContent): AdminList {
   return {
-    counts: Object.fromEntries(rows.map(([kind, list]) => [kind, list.length])),
-    recent: rows
-      .flatMap(([kind, list]) => list.map((row) => ({ ...row, kind })))
-      .toSorted((a, b) => b.updated - a.updated)
-      .slice(0, recent),
+    categories:
+      kind === 'projects'
+        ? content.categories.map(({ label, slug }) => ({ label: label.ko, slug }))
+        : [],
+    rows: adminRows(kind, content),
   };
 }

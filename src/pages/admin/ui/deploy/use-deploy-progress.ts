@@ -1,8 +1,8 @@
 import { useRouter } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
-import type { Build } from '../model/deploy';
-import { buildStage, isActive } from '../model/deploy';
-import { deploySite, getDeployProgress } from '../server/functions';
+import type { Build } from '../../model/deploy';
+import { buildStage, isActive } from '../../model/deploy';
+import { deploySite, getDeployProgress } from '../../server/functions';
 
 type TrackedBuild = Build & { log: string };
 
@@ -56,18 +56,20 @@ function advance(current: DeployPhase, progress: Progress, now: number): DeployP
   return current;
 }
 
-export function useDeployProgress(tracked: boolean) {
+export function useDeployProgress() {
   const router = useRouter();
   const [phase, setPhase] = useState<DeployPhase>({ kind: 'idle' });
+  const [last, setLast] = useState<null | number>(null);
 
   useEffect(() => {
-    if (!tracked) {
-      return;
-    }
     let cancelled = false;
     getDeployProgress()
       .then((progress) => {
-        if (!cancelled && progress?.latest && isActive(progress.latest)) {
+        if (cancelled || !progress) {
+          return;
+        }
+        setLast(progress.last);
+        if (progress.latest && isActive(progress.latest)) {
           setPhase({ build: progress.latest, expected: progress.expected, kind: 'active' });
         }
       })
@@ -75,7 +77,7 @@ export function useDeployProgress(tracked: boolean) {
     return () => {
       cancelled = true;
     };
-  }, [tracked]);
+  }, []);
 
   const polling = phase.kind === 'active' || phase.kind === 'waiting';
   useEffect(() => {
@@ -84,7 +86,12 @@ export function useDeployProgress(tracked: boolean) {
     }
     const timer = setInterval(() => {
       getDeployProgress()
-        .then((progress) => setPhase((current) => advance(current, progress, Date.now())))
+        .then((progress) => {
+          setPhase((current) => advance(current, progress, Date.now()));
+          if (progress) {
+            setLast(progress.last);
+          }
+        })
         .catch(() => setPhase((current) => advance(current, null, Date.now())));
     }, pollEvery);
     return () => clearInterval(timer);
@@ -93,18 +100,18 @@ export function useDeployProgress(tracked: boolean) {
   const succeeded = phase.kind === 'succeeded';
   useEffect(() => {
     if (succeeded) {
-      void router.invalidate();
+      void router.invalidate({ filter: (match) => match.routeId === '/admin/' });
     }
   }, [router, succeeded]);
 
   const deploy = () => {
     setPhase({ kind: 'requesting' });
     deploySite()
-      .then(() =>
+      .then(({ tracked }) =>
         setPhase(tracked ? { kind: 'waiting', since: Date.now() } : { kind: 'untracked' }),
       )
       .catch(() => setPhase({ kind: 'unstarted' }));
   };
 
-  return { deploy, phase };
+  return { deploy, last, phase };
 }
