@@ -37,7 +37,7 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: 'post.head',
-    marginBlockEnd: 'prose.section',
+    marginBlockEnd: 'prose.header',
   }),
   highlight: css({ color: 'text.neutral.strong' }),
   linked: css({
