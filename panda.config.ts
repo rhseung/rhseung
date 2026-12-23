@@ -307,7 +307,7 @@ export default defineConfig({
           value: { fontFamily: 'mono', fontSize: 'b3', letterSpacing: 'none', lineHeight: 'block' },
         },
         code: {
-          value: { fontFamily: 'mono', fontSize: 'b2', letterSpacing: 'none', lineHeight: 'block' },
+          value: { fontFamily: 'mono', fontSize: 'b3', letterSpacing: 'none', lineHeight: 'block' },
         },
         copy: {
           value: { fontFamily: 'mono', fontSize: 'c1', letterSpacing: 'none', lineHeight: 'none' },
@@ -579,7 +579,7 @@ export default defineConfig({
         code: {
           value: {
             fontFamily: 'mono',
-            fontSize: '0.88em',
+            fontSize: '0.85em',
             fontVariantLigatures: 'none',
             fontWeight: '450',
             letterSpacing: '-0.01em',
@@ -606,7 +606,7 @@ export default defineConfig({
             fontSize: 'prose.h3',
             fontWeight: 'semibold',
             letterSpacing: 'h5',
-            lineHeight: 'prose',
+            lineHeight: 'prose.h3',
           },
         },
         h4: {
@@ -802,9 +802,9 @@ export default defineConfig({
         h5: { value: '16px' },
         h6: { value: '15px' },
         prose: {
-          h1: { value: '28px' },
-          h2: { value: '24px' },
-          h3: { value: '20px' },
+          h1: { value: '32px' },
+          h2: { value: '26px' },
+          h3: { value: '22px' },
           h4: { value: '18px' },
         },
         resume: {
@@ -853,8 +853,9 @@ export default defineConfig({
         paper: { value: '1.6' },
         prose: {
           DEFAULT: { value: '28px' },
-          h1: { value: '36px' },
-          h2: { value: '32px' },
+          h1: { value: '40px' },
+          h2: { value: '34px' },
+          h3: { value: '30px' },
           h5: { value: '24px' },
         },
         relaxed: { value: '1.8' },
@@ -1042,7 +1043,13 @@ export default defineConfig({
           row: { value: '26px' },
           rowCompact: { value: '22px' },
         },
-        prose: { section: { value: '36px' }, subsection: { value: '28px' } },
+        prose: {
+          chapter: { value: '48px' },
+          header: { value: '36px' },
+          nested: { value: '24px' },
+          section: { value: '40px' },
+          subsection: { value: '28px' },
+        },
         resume: {
           cols: { value: '28px' },
           compact: { end: { value: '28px' }, top: { value: '32px' }, x: { value: '22px' } },

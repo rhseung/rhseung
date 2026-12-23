@@ -14,6 +14,7 @@ const styles = {
     width: 'full',
   }),
   figure: css({
+    '&[data-align=center]': { '& input': { textAlign: 'center' }, textAlign: 'center' },
     '&[data-align=left]': { float: 'left', marginInlineEnd: 'lg', maxWidth: '1/2' },
     '&[data-align=right]': { float: 'right', marginInlineStart: 'lg', maxWidth: '1/2' },
     '&[data-align=wide] img': { width: 'full' },

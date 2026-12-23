@@ -95,6 +95,7 @@ export const prose = css({
     padding: 'none',
     textStyle: 'prose.headingCode',
   },
+  '& :is(h1, h2, h3, h4, h5, h6) a:not([class], [data-footnote-ref])': { fontWeight: 'inherit' },
   '& :is(h5, h6)': { textStyle: 'prose.h5' },
   '& :is(li + li, li > * + *, blockquote > * + *)': { marginBlockStart: 'sm' },
   '& :is(ol, ul)': { paddingInlineStart: 'lg' },
@@ -143,21 +144,22 @@ export const prose = css({
   '& [data-hue=orange]': { color: 'text.orange' },
   '& [data-hue=red]': { color: 'text.red' },
   '& [data-hue=violet]': { color: 'text.violet' },
-  '& > :is(h1, h2, h3, h4, h5, h6) + :is(h1, h2, h3, h4, h5, h6)': { marginBlockStart: 'heading' },
-  '& > :is(h1, h2, h3, h4, h5, h6) + :not(h1, h2, h3, h4, h5, h6)': { marginBlockStart: 'heading' },
-  '& > :not(h1, h2, h3, h4, h5, h6) + :is(h1, h2)': { marginBlockStart: 'prose.section' },
-  '& > :not(h1, h2, h3, h4, h5, h6) + :is(h3, h4, h5, h6)': {
+  '& > :is(h1, h2, h3, h4, h5, h6) + *': { marginBlockStart: 'heading' },
+  '& > :is(h1, h2) + :is(h1, h2, h3, h4, h5, h6)': { marginBlockStart: 'prose.nested' },
+  '& > :not(h1, h2, h3, h4, h5, h6) + :is(h1, h2)': { marginBlockStart: 'prose.chapter' },
+  '& > :not(h1, h2, h3, h4, h5, h6) + :is(h4, h5, h6)': {
     marginBlockStart: 'prose.subsection',
   },
   '& > :not(h1, h2, h3, h4, h5, h6) + :not(h1, h2, h3, h4, h5, h6)': { marginBlockStart: 'row' },
+  '& > :not(h1, h2, h3, h4, h5, h6) + h3': { marginBlockStart: 'prose.section' },
   '& > hr': { bg: 'border.neutral', borderWidth: 'none', height: 'hairline' },
   '& a:not([class], [data-footnote-ref])': {
     _hover: { textDecorationColor: 'currentColor' },
     fontWeight: 'medium',
     textDecorationColor: 'text.neutral.strong/40',
     textDecorationLine: 'underline',
-    textDecorationThickness: '0.075em',
-    textUnderlineOffset: '0.22em',
+    textDecorationThickness: '1.5px',
+    textUnderlineOffset: '0.14em',
   },
   '& blockquote': {
     borderInlineStartColor: 'border.neutral',
@@ -167,6 +169,10 @@ export const prose = css({
     paddingInlineStart: 'md',
   },
   '& figcaption': { color: 'text.neutral', textStyle: 'block.dense' },
+  '& figure:not([data-code], [data-align])': {
+    '& img': { marginInline: 'auto' },
+    textAlign: 'center',
+  },
   '& figure:not([data-code])': { display: 'flex', flexDirection: 'column', gap: 'sm' },
   '& figure[data-align=left]': {
     float: 'left',
