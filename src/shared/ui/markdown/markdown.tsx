@@ -158,8 +158,8 @@ export const prose = css({
     fontWeight: 'medium',
     textDecorationColor: 'text.neutral.strong/40',
     textDecorationLine: 'underline',
-    textDecorationThickness: '0.075em',
-    textUnderlineOffset: '0.22em',
+    textDecorationThickness: '1.5px',
+    textUnderlineOffset: '0.14em',
   },
   '& blockquote': {
     borderInlineStartColor: 'border.neutral',

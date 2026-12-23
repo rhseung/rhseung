@@ -45,8 +45,8 @@ const linkLike = css({
   color: 'text.neutral.strong',
   textDecorationColor: 'text.neutral/40',
   textDecorationLine: 'underline',
-  textDecorationThickness: '[0.075em]',
-  textUnderlineOffset: '[0.2em]',
+  textDecorationThickness: '[1.5px]',
+  textUnderlineOffset: '[0.14em]',
 });
 
 export const NoteTitles = createContext<ReadonlyMap<string, string>>(new Map());
